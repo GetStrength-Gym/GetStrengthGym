@@ -43,6 +43,10 @@ Give visitors a clear way to join right after the prices, and drop the unconfirm
   minimum term with the gym." lines. This departs from ADR-006 (Q1). The live site is unaffected:
   it shows no prices until `prices.json` is confirmed, and "Contact us for pricing" until then.
   (decided by: Kevin)
+- **D4** — Changes D3 on 2026-11-30, in Johnson's review commit `61045be`: the "Unconfirmed prices
+  and terms — preview only. Confirm current details with the gym." line is back on the preview
+  prices, per ADR-006. Kevin accepted it the same day. The sample cards' "Confirm the minimum term
+  with the gym." lines stay removed. Answers Q1. (decided by: Johnson, accepted by Kevin)
 
 ## Actions
 | # | Action | Owner | Due |
@@ -53,6 +57,7 @@ Give visitors a clear way to join right after the prices, and drop the unconfirm
 - **Q1** — Without the label, anyone viewing the preview (including the client) may read the
   sample prices as real. Accept that in a superseding ADR, or bring back a quieter label?
   (needs: Kevin)
+  **Answered 2026-11-30 by D4:** the label is back; ADR-006 stands.
 
 ## Client-supplied facts
 - None. No price, term or gym fact was added or changed.
@@ -61,4 +66,5 @@ Give visitors a clear way to join right after the prices, and drop the unconfirm
 - D1, D2 → `frontend/components/PriceList.tsx`, `frontend/app/globals.css` (`.join-panel`),
   `docs/requirements.md` (memberships paragraph) and `docs/design/five-page-journey.md` §6, §7
 - D3 → `frontend/components/PriceList.tsx`, `frontend/content/prices.sample.json`
+- D4 → `frontend/components/PriceList.tsx` (label restored); project brief Q19 resolved
 - Q1 → project brief Q19

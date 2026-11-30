@@ -123,10 +123,9 @@ contacts or account ownership without current-owner confirmation.
   Powerlifting Federation as its partners and sponsors, with their exact names, and permission to
   show each logo? Since 2026-11-23 Home's partners band shows on the live site, not only in
   preview (`docs/meetings/2026-11-23-visual-polish.md` D12), so confirm before launch.
-- **Q19** Since 2026-11-25 the preview's sample prices carry no "Unconfirmed … preview only"
-  label (`docs/meetings/2026-11-25-join-under-pricing.md` D3), which departs from ADR-006. Anyone
-  viewing the preview, the client included, may read them as real. Accept it in a superseding ADR,
-  or bring back a quieter label.
+- **Q19 — resolved 2026-11-30:** the preview's sample prices are labelled "Unconfirmed … preview
+  only" again, per ADR-006 (`docs/meetings/2026-11-25-join-under-pricing.md` D4). The label was
+  removed on 2026-11-25 (same minutes, D3) and restored in Johnson's review.
 - **Q20** About's three "What we offer" services (gym membership, personal training and coaching,
   competition prep) show on the live site since 2026-11-23 but the gym has not confirmed them;
   `requirements.md` says About shows confirmed services. Confirm before launch
@@ -136,6 +135,7 @@ contacts or account ownership without current-owner confirmation.
   `docs/meetings/2026-11-23-coach-joe-profile.md` Q1).
 
 ## Changelog
+- 2026-11-30 — Q19 resolved: the sample-price label is back on the preview (ADR-006 stands).
 - 2026-11-25 — Q20, Q21 added from the 2026-11-23 minutes: unconfirmed services on About, and the coaches' biographies.
 - 2026-11-25 — Q19 added: the preview's sample prices are no longer labelled.
 - 2026-11-23 — Q18 reopened: the partners band is back and shows on the live site; confirm names and logo permission before launch.
