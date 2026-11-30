@@ -23,6 +23,7 @@ export default function PriceList() {
           <p className="eyebrow">Memberships</p>
           <h2 id="memberships-heading" className="section-heading">Choose how you train.</h2>
           <p className="body-large">Compare the plans below, then sign up online through the Join GS Gym link at the end.</p>
+          {prices.sample && <p className="text-grey">Unconfirmed prices and terms — preview only. Confirm current details with the gym.</p>}
         </div>
         <ul className="membership-grid">
           {prices.plans.map(plan => (

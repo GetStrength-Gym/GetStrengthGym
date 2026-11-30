@@ -39,11 +39,20 @@ body {
   outline-offset: 2px;
 }
 
+/* Reduced motion drops movement but keeps feedback: colour and fade transitions still run,
+   nothing moves. */
 @media (prefers-reduced-motion: reduce) {
   * {
-    transition: none !important;
+    transition-property: color, background-color, border-color, outline-color, opacity !important;
     animation: none !important;
   }
+}
+
+/* Easing from Emil Kowalski's animation standards: a strong ease-out for things that appear or
+   respond, a strong ease-in-out for things moving across the screen. */
+:root {
+  --motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 /* Motion. Everything here is decoration: with reduced motion, or in a browser without
@@ -53,13 +62,17 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   /* The hero's heading, text and buttons rise in once on load, one after another. */
   .hero-copy > *, .page-hero-copy > *, .next-comp { animation: rise 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-  .hero-copy > :nth-child(2), .page-hero-copy > :nth-child(2) { animation-delay: 100ms; }
-  .hero-copy > :nth-child(3), .page-hero-copy > :nth-child(3) { animation-delay: 200ms; }
-  .page-hero-copy > :nth-child(4), .next-comp { animation-delay: 300ms; }
+  .hero-copy > :nth-child(2), .page-hero-copy > :nth-child(2) { animation-delay: 70ms; }
+  .hero-copy > :nth-child(3), .page-hero-copy > :nth-child(3) { animation-delay: 140ms; }
+  .page-hero-copy > :nth-child(4), .next-comp { animation-delay: 210ms; }
   /* Each section's content rises in as it scrolls into view. The hero is left out: it is on
      screen from the start. */
   @supports (animation-timeline: view()) {
-    main section:not(.home-hero, .page-hero) > .page-width:not(:has(> .gallery-grid)) { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+    main section:not(.home-hero, .page-hero) > .page-width:not(:has(> .gallery-grid, > .benefit-grid, > .membership-grid)) { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+    /* Sections whose cards rise one by one don't also rise as a whole, or the cards would move
+       twice and their text would stay half-faded low on the screen. Everything around the cards
+       rises on its own instead, as the gallery does below. */
+    main section:not(.home-hero, .page-hero) > .page-width:has(> .benefit-grid, > .membership-grid) > :not(.benefit-grid, .membership-grid, .pass-row) { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
     /* Cards in a row arrive one after another: each starts a little further into the scroll.
        On phones the cards stack, so each simply rises as it arrives. */
     :is(.benefit-grid, .membership-grid, .pass-row) > * { animation: rise linear both; animation-timeline: view(); animation-range: entry 10% entry 60%; }
@@ -84,7 +97,7 @@ body {
   }
   /* Photos ease in a little closer under the pointer. */
   .benefit-photo, .gallery-grid .photo, .member-photo { transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1); }
-  @media (hover: hover) and (min-width: 600px) {
+  @media (hover: hover) and (pointer: fine) and (min-width: 600px) {
     .benefit-card:hover .benefit-photo, .gallery-grid li:hover .photo, .member-card:hover .member-photo { transform: scale(1.05); }
   }
 }
@@ -96,15 +109,19 @@ html { scroll-padding-top: 88px; }
 .section-space { padding-block: 48px; }
 .section-stack { display: flex; flex-direction: column; gap: 24px; }
 .section-heading { font-size: 32px; font-weight: 800; line-height: 38px; letter-spacing: -0.01em; }
-.body-large { color: var(--color-grey); font-size: 18px; line-height: 28px; }
+/* Running text stops at about 70 characters a line (56ch in Inter), so long lines stay easy to read. */
+.body-large { max-width: 56ch; color: var(--color-grey); font-size: 18px; line-height: 28px; }
 /* A small kicker above a section heading, the same pattern as the Events hero. The heading stays the loudest line. */
 .eyebrow { display: flex; align-items: center; gap: 10px; margin-bottom: -12px; color: var(--color-red); font-size: 13px; font-weight: 700; line-height: 18px; letter-spacing: 0.08em; text-transform: uppercase; }
 .eyebrow::before { content: ""; flex: none; width: 24px; height: 3px; background: var(--color-red); }
-.gs-button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 14px 24px; border: 1px solid transparent; border-radius: 4px; font-size: 16px; font-weight: 600; line-height: 22px; text-align: center; transition: background-color 150ms, color 150ms, transform 120ms ease-out; }
-.gs-button > [aria-hidden="true"] { display: inline-block; transition: transform 200ms ease-out; }
+.gs-button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 14px 24px; border: 1px solid transparent; border-radius: 4px; font-size: 16px; font-weight: 600; line-height: 22px; text-align: center; transition: background-color 150ms, color 150ms, transform 160ms var(--motion-ease-out); }
+.gs-button > [aria-hidden="true"] { display: inline-block; transition: transform 200ms var(--motion-ease-out); }
 /* Buttons press in slightly when clicked, and a trailing arrow nudges forward on hover. */
 @media (prefers-reduced-motion: no-preference) {
   .gs-button:active:not(:disabled) { transform: scale(0.97); }
+}
+/* Only a real pointer hovers: on a phone, a tap would leave the arrow stuck forward. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .gs-button:hover > [aria-hidden="true"] { transform: translateX(3px); }
 }
 .gs-button-primary { color: var(--color-white); background: var(--color-red); }
@@ -139,17 +156,24 @@ html { scroll-padding-top: 88px; }
 /* A white ground, so each partner's own logo colours read as they were drawn. */
 .marquee { position: relative; color: var(--color-charcoal); background: var(--color-white); border-bottom: 1px solid var(--color-line); }
 .marquee { display: flex; align-items: stretch; }
-.marquee-label { display: flex; flex: none; align-items: center; padding-inline: 24px 16px; border-right: 1px solid var(--color-line); color: var(--color-grey); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.marquee-label { display: flex; flex: none; align-items: center; padding-inline: 24px 16px; border-right: 1px solid var(--color-line); color: var(--color-grey); font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 .marquee-window { display: flex; flex: 1; min-width: 0; overflow: hidden; margin-right: 48px; }
 .marquee-logo { width: auto; height: 40px; }
 .marquee-track { display: flex; flex: none; align-items: center; min-width: 100%; justify-content: space-around; animation: marquee 32s linear infinite; }
 .marquee-track li { display: flex; align-items: center; gap: 12px; padding: 12px 0 12px 28px; font-size: 14px; font-weight: 700; letter-spacing: 0.1em; line-height: 20px; text-transform: uppercase; white-space: nowrap; }
 .marquee-track li::after { content: ""; margin-left: 16px; width: 6px; height: 6px; border-radius: 50%; background: var(--color-red); }
-.marquee:hover .marquee-track, .marquee.is-paused .marquee-track { animation-play-state: paused; }
+.marquee.is-paused .marquee-track { animation-play-state: paused; }
+@media (hover: hover) and (pointer: fine) { .marquee:hover .marquee-track { animation-play-state: paused; } }
 .marquee-pause { position: absolute; inset-block: 0; right: 0; display: grid; place-items: center; width: 48px; cursor: pointer; background: var(--color-white); }
+/* Reduced motion shows the partners as a still list with its label above, and names wrap, so
+   nothing is cut off on a phone. */
 @media (prefers-reduced-motion: reduce) {
-  .marquee-window { margin-right: 0; }
-  .marquee-track { flex: 1; flex-wrap: wrap; justify-content: center; }
+  .marquee { flex-direction: column; }
+  .marquee-label { justify-content: center; padding-block: 16px 0; border-right: 0; }
+  .marquee-window { margin-right: 0; overflow: visible; }
+  .marquee-track { flex: 1; flex-wrap: wrap; justify-content: center; column-gap: 24px; padding-inline: 24px; }
+  .marquee-track li { padding-left: 0; white-space: normal; }
+  .marquee-track li::after { display: none; }
   .marquee-track[aria-hidden], .marquee-pause { display: none; }
 }
 .photo { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 4px; }
@@ -187,9 +211,10 @@ html { scroll-padding-top: 88px; }
 .coach-row, .location-row { display: grid; align-items: center; gap: 24px; }
 .coach-list { display: grid; gap: 48px; }
 .coach-copy { display: flex; flex-direction: column; align-items: stretch; gap: 20px; }
+.coach-copy > .text-grey { max-width: 56ch; }
 .placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px 24px; color: var(--color-charcoal); background: var(--color-neutral); text-align: center; }
 .placeholder > p:first-child { font-size: 24px; font-weight: 700; line-height: 32px; }
-.placeholder .placeholder-detail { font-size: 12px; font-weight: 600; line-height: 18px; color: var(--color-grey); }
+.placeholder .placeholder-detail { font-size: 13px; font-weight: 600; line-height: 18px; color: var(--color-grey); }
 .coach-photo { min-height: 300px; }
 /* Member cycle: every card shares one grid cell and is moved sideways by its place in the cycle
    (--offset, set by MemberRow). The current card sits in the middle; its neighbours peek in smaller
@@ -200,14 +225,17 @@ html { scroll-padding-top: 88px; }
 .member-carousel { --member-gap: 16px; }
 .member-stage { position: relative; }
 .member-row { display: grid; justify-items: center; padding-block: 12px; }
-.member-row > li { grid-area: 1 / 1; width: min(780px, calc(100cqw - 96px)); cursor: pointer; filter: brightness(0.45) saturate(0.5);
+.member-row > li { grid-area: 1 / 1; width: min(780px, calc(100cqw - 96px)); cursor: pointer;
   /* 92.5% is the width of a card shrunk to 85%, so the gap between cards stays --member-gap */
   transform: translateX(calc(var(--offset, 0) * (92.5% + var(--member-gap)))) scale(0.85);
-  transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 500ms ease, filter 500ms ease; }
-/* Side cards are darkened, not faded, and only their photo shows. */
-.member-row > li > :is(p, h3) { transition: opacity 300ms ease; }
+  transition: transform 250ms var(--motion-ease-in-out), opacity 250ms var(--motion-ease-in-out); }
+/* Side cards are darkened, not faded, and only their photo shows. The darkening is an overlay
+   that fades, not a filter, so a move animates only transform and opacity. */
+.member-row > li::before { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; background: rgb(13 11 9 / 0.55); pointer-events: none; transition: opacity 250ms var(--motion-ease-in-out); }
+.member-row > li.is-current::before { opacity: 0; }
+.member-row > li > :is(p, h3) { transition: opacity 250ms var(--motion-ease-in-out); }
 .member-row > li:not(.is-current) > :is(p, h3) { opacity: 0; }
-.member-row > li.is-current { z-index: 1; cursor: auto; filter: none; transform: none; }
+.member-row > li.is-current { z-index: 1; cursor: auto; transform: none; }
 .member-row > li.is-far { opacity: 0; pointer-events: none; }
 .member-card { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; min-height: 320px; padding: 28px; overflow: hidden; border-radius: 4px; color: var(--color-white); background: var(--color-charcoal); }
 .member-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -225,14 +253,16 @@ html { scroll-padding-top: 88px; }
 /* One dot per card. The current one is a bar that fills over --member-advance; when it is full the
    cycle moves on (MemberRow). It holds while the pointer or keyboard focus is on the cycle, or paused. */
 .member-dots { display: flex; justify-content: center; margin-top: 12px; }
-.member-dot { display: grid; place-items: center; min-width: 24px; height: 24px; padding-inline: 4px; cursor: pointer; }
+.member-dot { display: grid; place-items: center; min-width: 24px; height: 24px; padding-inline: 0; cursor: pointer; }
 .member-dot::before { grid-area: 1 / 1; }
-.member-dot::before { content: ""; width: 8px; height: 8px; border-radius: 4px; background: #b5aea7; transition: width 300ms ease; }
-.member-dot[aria-current]::before { width: 32px; }
+/* Every dot keeps a 32px slot, so the row never reflows; the current one opens into a bar by
+   clip-path, not by changing its width. */
+.member-dot::before { content: ""; width: 32px; height: 8px; border-radius: 4px; background: #b5aea7; clip-path: inset(0 12px round 4px); transition: clip-path 250ms var(--motion-ease-out); }
+.member-dot[aria-current]::before { clip-path: inset(0 round 4px); }
 .member-dot-fill { grid-area: 1 / 1; justify-self: start; width: 32px; height: 8px; border-radius: 4px; background: var(--color-red); transform-origin: left; animation: member-fill var(--member-advance) linear both; }
 @keyframes member-fill { from { transform: scaleX(0); } }
 .member-carousel.is-paused .member-dot-fill, .member-carousel:has(:focus-visible) .member-dot-fill { animation-play-state: paused; }
-@media (hover: hover) { .member-carousel:hover .member-dot-fill { animation-play-state: paused; } }
+@media (hover: hover) and (pointer: fine) { .member-carousel:hover .member-dot-fill { animation-play-state: paused; } }
 /* Pause sits in the section's own top-right corner. */
 .member-auto { position: absolute; top: 16px; right: 16px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--color-charcoal); border-radius: 50%; color: var(--color-charcoal); background: transparent; cursor: pointer; }
 .member-auto:hover { color: var(--color-white); background: var(--color-charcoal); }
@@ -278,11 +308,11 @@ html { scroll-padding-top: 88px; }
   .day-pass { padding: 14px; }
   .home .day-pass h3 { font-size: 16px; line-height: 22px; }
   .day-pass .membership-price { margin-bottom: 6px; font-size: 24px; line-height: 30px; }
-  .day-pass > .text-grey { font-size: 13px; line-height: 18px; }
+  .day-pass > .text-grey { font-size: 14px; line-height: 20px; }
 }
 /* "Ready to join?" closes the memberships section: a dark panel with the red rule the price cards use. */
 .join-panel { display: flex; flex-direction: column; gap: 20px; padding: 28px 24px; border-top: 3px solid var(--color-red); border-radius: 0 0 4px 4px; color: var(--color-white); background: var(--color-charcoal); }
-.join-panel-copy { display: flex; flex-direction: column; gap: 8px; }
+.join-panel-copy { display: flex; flex-direction: column; gap: 8px; max-width: 56ch; }
 .join-panel h3 { font-size: 26px; font-weight: 800; line-height: 32px; }
 .join-panel p { color: var(--color-muted-on-dark); }
 .join-panel-actions { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
@@ -312,7 +342,7 @@ html { scroll-padding-top: 88px; }
 .social-icon { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 50%; transition: background-color 150ms, color 150ms; }
 .social-icon svg { width: 24px; height: 24px; }
 .footer-socials .social-icon:hover { color: var(--color-charcoal); background: var(--color-footer-text); }
-.footer-legal { display: flex; flex-direction: column; gap: 16px; font-size: 12px; font-weight: 600; line-height: 18px; color: var(--color-footer-muted); }
+.footer-legal { display: flex; flex-direction: column; gap: 16px; font-size: 13px; font-weight: 600; line-height: 18px; color: var(--color-footer-muted); }
 .footer-legal a { display: inline-flex; min-height: 44px; align-items: center; }
 .section-heading.page-title { font-size: 36px; line-height: 42px; }
 .bg-neutral .placeholder { background: var(--color-white); }
@@ -344,7 +374,7 @@ html { scroll-padding-top: 88px; }
 .details-card { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 24px; border: 1px solid var(--color-line); border-radius: 4px; }
 .details-card h2 { font-size: 22px; font-weight: 700; line-height: 33px; }
 .details-card dl { display: flex; flex-direction: column; gap: 12px; }
-.details-card dt { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--color-grey); }
+.details-card dt { font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--color-grey); }
 /* The phone and email are full-height tap targets, not 19px lines of text. */
 .details-card dd a { display: inline-flex; min-height: 44px; align-items: center; }
 .details-card address { font-style: normal; }
@@ -367,7 +397,7 @@ html { scroll-padding-top: 88px; }
 .page-hero-copy .body-large, .events-sample-note { color: var(--color-muted-on-dark); }
 .page-hero-kicker { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-neutral); }
 .page-hero-kicker::before { content: ""; width: 32px; height: 4px; background: var(--color-red); }
-.events-label { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; line-height: 18px; text-transform: uppercase; color: var(--color-grey); }
+.events-label { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; line-height: 18px; text-transform: uppercase; color: var(--color-grey); }
 .next-comp { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 20px; border-radius: 4px; color: var(--color-charcoal); background: var(--color-white); }
 .next-comp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
 .next-comp-count { display: flex; align-items: baseline; gap: 10px; font-weight: 600; color: var(--color-grey); }
@@ -375,7 +405,7 @@ html { scroll-padding-top: 88px; }
 .next-comp-title { font-size: 22px; font-weight: 700; line-height: 1.25; }
 .next-comp:hover .next-comp-title { text-decoration: underline; }
 .next-comp-meta, .event-meta { font-size: 14px; color: var(--color-grey); }
-.status-badge { display: inline-flex; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; line-height: 18px; white-space: nowrap; }
+.status-badge { display: inline-flex; padding: 3px 8px; border-radius: 4px; font-size: 13px; font-weight: 700; line-height: 18px; white-space: nowrap; }
 .status-open { color: var(--color-white); background: var(--color-red); }
 .status-soon, .status-upcoming { color: var(--color-charcoal); background: var(--color-white); box-shadow: inset 0 0 0 1.5px var(--color-charcoal); }
 .status-closed { color: var(--color-charcoal); background: var(--color-line); }
@@ -385,7 +415,7 @@ html { scroll-padding-top: 88px; }
 .type-mark { display: inline-block; flex: none; width: 10px; height: 10px; }
 .type-mark-competition { border-radius: 2px; background: var(--color-red); }
 .type-mark-gym { border: 2px solid var(--color-charcoal); border-radius: 50%; }
-.event-type { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; line-height: 18px; text-transform: uppercase; color: var(--color-grey); }
+.event-type { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; line-height: 18px; text-transform: uppercase; color: var(--color-grey); }
 .events-body { display: flex; flex-direction: column; gap: 20px; padding-block: 24px 48px; }
 .events-month { display: flex; flex-direction: column; gap: 12px; }
 .events .calendar-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; padding: 12px 16px; border: 1.5px solid var(--color-charcoal); border-radius: 4px; font-size: 15px; font-weight: 600; }

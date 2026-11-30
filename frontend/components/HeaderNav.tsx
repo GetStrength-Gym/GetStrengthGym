@@ -25,7 +25,9 @@ export default function HeaderNav({ links }: { links: NavLink[] }) {
 
   return (
     <nav ref={nav} aria-label="Main" className={"header-menu" + (open ? " is-open" : "")}
-      onKeyDown={event => { if (event.key === "Escape" && open) close(true); }}>
+      onKeyDown={event => { if (event.key === "Escape" && open) close(true); }}
+      // Tabbing out of the open menu closes it, so focus never lands on content hidden under it.
+      onBlur={event => { if (open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
       <button ref={button} type="button" className="header-menu-button" aria-expanded={open} aria-controls="header-links"
         onClick={() => setOpen(!open)}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
