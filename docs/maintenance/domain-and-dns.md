@@ -28,7 +28,7 @@ this repo.
 - **Certificate:** ACM in **us-east-1**, for `getstrengthgym.co.nz` and
   `*.getstrengthgym.co.nz`, DNS-validated. Renews automatically while its validation CNAME
   stays in the Cloudflare zone; the expiry date is kept in the private access record. **Never delete that record.**
-- **No mail** on this domain: `TXT @ "v=spf1 -all"` and `TXT _dmarc "v=DMARC1; p=reject;"`.
+- **No mail** on this domain: `TXT @ "v=spf1 -all"` and `TXT _dmarc "v=DMARC1; p=reject"`.
   If mail is ever wanted, replace both and add MX before anyone uses an address.
 
 ## Preview: `preview.getstrengthgym.co.nz`
@@ -52,7 +52,7 @@ dig +short CNAME preview.getstrengthgym.co.nz       # <preview-distribution-doma
 curl -sI https://preview.getstrengthgym.co.nz/      # 200, and an x-robots-tag line with noindex
 curl -sI https://preview.getstrengthgym.co.nz/about # 301, location: /about/
 dig +short TXT getstrengthgym.co.nz                 # "v=spf1 -all"
-dig +short TXT _dmarc.getstrengthgym.co.nz          # "v=DMARC1; p=reject;"
+dig +short TXT _dmarc.getstrengthgym.co.nz          # "v=DMARC1; p=reject"
 curl -sI https://<preview-distribution-domain>/     # still 200
 ```
 
@@ -83,7 +83,7 @@ curl -sI https://getstrengthgym.co.nz/              # 200, no x-robots-tag
 curl -sI https://www.getstrengthgym.co.nz/          # 301, location: https://getstrengthgym.co.nz/
 curl -sI https://getstrengthgym.co.nz/about         # 301, location: /about/
 dig +short TXT getstrengthgym.co.nz                 # still "v=spf1 -all"
-dig +short TXT _dmarc.getstrengthgym.co.nz          # still "v=DMARC1; p=reject;"
+dig +short TXT _dmarc.getstrengthgym.co.nz          # still "v=DMARC1; p=reject"
 curl -sI https://preview.getstrengthgym.co.nz/      # preview still 200, still noindex
 ```
 

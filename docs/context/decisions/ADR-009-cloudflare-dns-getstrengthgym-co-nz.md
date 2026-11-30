@@ -63,7 +63,7 @@ Mail: none on getstrengthgym.co.nz (SPF -all, DMARC reject)
 | TLS | ACM public certificate in **us-east-1** for `getstrengthgym.co.nz` and `*.getstrengthgym.co.nz`, DNS-validated. Renews automatically while the validation CNAME stays in the zone; the expiry date is kept in the private access record. |
 | Preview | `preview.getstrengthgym.co.nz`: an alternate domain name on the **existing preview distribution**, DNS-only CNAME to `<preview-distribution-domain>`. `noindex` only (an `x-robots-tag` response header); no access control. Done and verified 2026-11-30. |
 | Production | GS-43 builds the production bucket and distribution (no `noindex`). GS-33 attaches the certificate and adds the apex and `www` records. Production deploys are a deliberate step. |
-| Email | No mail on this domain. `TXT @ "v=spf1 -all"` and `TXT _dmarc "v=DMARC1; p=reject;"` are set. If mail is ever wanted, replace both along with adding MX. |
+| Email | No mail on this domain. `TXT @ "v=spf1 -all"` and `TXT _dmarc "v=DMARC1; p=reject"` are set. If mail is ever wanted, replace both along with adding MX. |
 | Rollback | Delete the new records. |
 
 **`www` → bare redirect** is a generic "strip a leading `www.`" rule in the CloudFront
