@@ -41,8 +41,8 @@ and a drone video from the client's 2026-11-09 album run through Home and About 
 
 The site is gym-only: no merch, harness, Record Board or Amazon links. Instagram is
 `https://www.instagram.com/getstrengthgym/`; Facebook is removed and YouTube requires a
-confirmed current-gym destination. Maintenance-team content changes, contact form,
-email-preserving domain work, client change-request guide and developer handover remain.
+confirmed current-gym destination. Maintenance-team content changes, Instagram contact CTA and form removal (GS-39),
+domain set-up on getstrengthgym.co.nz (ADR-009), client change-request guide and developer handover remain.
 No store, checkout, member login, payments, booking or timetable is built here.
 
 ## Remaining content/access confirmations
@@ -68,9 +68,11 @@ No store, checkout, member login, payments, booking or timetable is built here.
   because gym staff do not code. Resolves decision 3 in `docs/requirements.md`.
 - **ADR-004 (accepted):** **hosting on AWS — S3 + CloudFront.** Docker is local dev/test
   only. Replaces ADR-002's Netlify hosting and Netlify Forms.
-- **ADR-007 (accepted 2026-10-10):** Route 53 DNS, ACM cert, private S3 + OAC + a CloudFront
-  Function for `/x/` → `/x/index.html`. ~US$1/month. The preview only needs the AWS account;
-  Route 53 and the email records matter at launch.
+- **ADR-007 (accepted 2026-10-10):** ACM cert, private S3 + OAC + a CloudFront
+  Function for `/x/` → `/x/index.html`. Its Route 53 DNS part is superseded by ADR-009.
+- **ADR-009 (accepted 2026-11-30):** the site launches on `getstrengthgym.co.nz`, DNS at
+  Cloudflare, every record DNS only. The preview already runs at `preview.getstrengthgym.co.nz`;
+  steps in `docs/maintenance/domain-and-dns.md`.
 - **ADR-005 (accepted):** **Next.js with static export.** Lead's decision, taken against an
   Eleventy recommendation — the dissent is recorded in the ADR, not hidden.
 
@@ -97,15 +99,15 @@ Constraints the build still has to satisfy:
 - Mobile-first, accessible, unique page titles and one H1 per page
 
 ## Watch-outs
-- 🔴 **Do not let the client cancel WPX, or "deregister" anything, before the DNS move.** Raised
-  2026-10-11: the client wants rid of the ~$40/month WPX bill and an action says "deregister current
-  site". WPX holds the DNS zone with the gym's email records. Cancel WPX only **after** Route 53 is
-  live with MX/SPF/DKIM/DMARC rebuilt (ADR-007). Never deregister the domain itself.
-- **Keep getstrength.com.** A new domain was floated on 2026-10-11. It contradicts the signed
-  document, splits web from email, and saves nothing: Route 53 is ~US$0.50/month. Q10 in the brief.
-- **Email is the biggest hazard.** MX points at Google Workspace, but the DNS zone lives in
-  **WPX's** panel, which we cannot open. Reconstruct every record before touching
-  nameservers, or the gym's email dies. This is the one irreversible mistake available.
+- 🔴 **Do not let getstrength.com lapse, or its WPX DNS be removed, while anyone uses
+  `@getstrength.com` addresses.** Raised 2026-10-11: the client wants rid of the ~$40/month WPX
+  bill and an action says "deregister current site". WPX holds the DNS zone with the gym's email
+  records. The client keeps WPX (ADR-009); the new site does not move getstrength.com.
+- **The site launches on getstrengthgym.co.nz**, not getstrength.com (decided by Johnson, GS-27,
+  2026-11-19; ADR-009). Q10 in the brief. Client sign-off minutes TODO(confirm).
+- **Email.** getstrengthgym.co.nz carries no mail (SPF `-all`, DMARC `reject`). The gym's
+  Google Workspace mail stays on getstrength.com, in **WPX's** DNS, which nothing here touches.
+  If mail is ever wanted on the new domain, replace both records first (ADR-009).
 - **"Unlimited feedback" pulls against "5 weeks".** The two-week checkpoints are the
   protection — if direction is still changing at week 4, move the date, not the price.
 - **No deposit** means the team carries the full risk. Hold the "Not included" line.
@@ -121,7 +123,7 @@ Constraints the build still has to satisfy:
 | `docs/requirements.md` | **Client-facing requirements + quote.** Single source of truth. |
 | `docs/context/project-brief.md` | Scope, constraints, third-party systems, open questions |
 | `docs/context/current-site-audit.md` | Technical audit of the old site — evidence behind the decisions |
-| `docs/context/decisions/` | ADR-001 to ADR-007 — read the index `README.md` there |
+| `docs/context/decisions/` | ADR-001 to ADR-009 — read the index `README.md` there |
 | `docs/maintenance/` | Change-request guide (client) and content-changes runbook (developers) — ADR-006 |
 | `docs/context/stakeholders.md` | Team and client roles |
 | `docs/pricing.md` | **Internal.** Market research, per-person split, effective rate. Do not share. |

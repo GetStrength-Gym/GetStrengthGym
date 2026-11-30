@@ -31,7 +31,7 @@ no blog (removed per the 2026-10-18 meeting); its replacement is the events cale
 The current address is **20/10 Olive Road, Penrose, Auckland 1061**, confirmed in Figma's
 2026-10-12 notes. Instagram is `https://www.instagram.com/getstrengthgym/`. Remove Facebook;
 YouTube needs a confirmed current-gym destination. The site is gym-only, without merch,
-harness, Record Board or Amazon links. Contact form, email-preserving domain work,
+harness, Record Board or Amazon links. Instagram contact CTA and form removal (GS-39), domain set-up on getstrengthgym.co.nz (ADR-009),
 change-request guide and developer handover remain in scope.
 
 ## Scope (out)
@@ -72,8 +72,8 @@ contacts or account ownership without current-owner confirmation.
 | Teespring / Amazon | Old-owner product sales | Old business | Excluded from gym-only site |
 | YouTube | Videos/testimonials | Current-gym ownership unconfirmed | Use only a confirmed destination; embed, do not self-host |
 | Instagram — `https://www.instagram.com/getstrengthgym/` | Current gym profile, recorded in Figma | Current gym | Link out; no Facebook |
-| WPX hosting | Old site + **the DNS zone holding the email records** (~$40/month) | GetStrength | **Cancel only after DNS has moved to Route 53** |
-| Google Workspace | Gym email — MX records live in WPX DNS | GetStrength | **Must not break** |
+| WPX hosting | Old site + **the DNS zone holding the email records** (~$40/month) | GetStrength | **Kept by the client** (ADR-009); getstrength.com is not moved |
+| Google Workspace | Gym email on getstrength.com — MX records live in WPX DNS; none on getstrengthgym.co.nz | GetStrength | **Must not break** |
 | WooCommerce store on old site | Unknown if still taking orders | — | Unresolved (D1) |
 
 ## Open questions
@@ -90,7 +90,9 @@ contacts or account ownership without current-owner confirmation.
 - **Q9** Members' login URL — GS-9 is marked Done but nothing was recorded.
 - **Q10** Domain: keep getstrength.com (recommended; it's in the signed document, it carries the gym's
   email, and it costs ~US$0.50/month in Route 53) or move to a new domain such as getstrengthstream.com
-  (a scope change)? Raised 2026-10-11; not decided.
+  (a scope change)? Raised 2026-10-11. **Decided by Johnson, GS-27, 2026-11-19; client sign-off
+  minutes TODO(confirm):** launch on getstrengthgym.co.nz, DNS at Cloudflare (ADR-009);
+  getstrength.com is not moved.
 - **Q11** Privacy policy — the client was asked to supply one. Writing it is outside scope.
   It must mention the Google Maps embed on Home and Contact (third-party; may set cookies).
   The client said on 2026-11-16 they will send it (`docs/meetings/2026-11-16-client-meeting.md` D1).
@@ -135,6 +137,8 @@ contacts or account ownership without current-owner confirmation.
   `docs/meetings/2026-11-23-coach-joe-profile.md` Q1).
 
 ## Changelog
+- 2026-11-30 — Q10 decided: launch on getstrengthgym.co.nz with DNS at Cloudflare (ADR-009);
+  getstrength.com and WPX stay as they are. Preview live at preview.getstrengthgym.co.nz.
 - 2026-11-30 — Q19 resolved: the sample-price label is back on the preview (ADR-006 stands).
 - 2026-11-25 — Q20, Q21 added from the 2026-11-23 minutes: unconfirmed services on About, and the coaches' biographies.
 - 2026-11-25 — Q19 added: the preview's sample prices are no longer labelled.

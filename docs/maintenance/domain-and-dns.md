@@ -1,0 +1,114 @@
+# Domain and DNS — runbook
+
+How the site's domain, DNS and certificate are set up and checked. Why it works this way:
+ADR-009 (domain and DNS at Cloudflare) and ADR-007 (CloudFront, OAC, the function).
+
+The site launches on **`getstrengthgym.co.nz`**. The bare domain is canonical and `www`
+returns 301 to it. The old `getstrength.com` is not moved: it stays at WPX with the gym's
+email, and nothing here touches it.
+
+Every value in `<...>` is a placeholder. **Never commit the real values**: the repo is public.
+
+## Who does what
+
+| Who | Does |
+|---|---|
+| Johnson | Account-level steps in AWS and Cloudflare: certificates, distributions, alternate names, DNS records, access |
+| Ticket owner | Writes the change up, runs every check below, and records the result on the ticket |
+
+Who holds which AWS and Cloudflare access, and when it is removed, is kept privately, not in
+this repo.
+
+## How it fits together
+
+- **Domain and DNS:** Cloudflare, in GetStrength's account. Cloudflare Registrar needs its own
+  nameservers, so Route 53 is not used for this domain.
+- **Every record is DNS only** (grey cloud), never proxied. CloudFront serves the site.
+- **TTL stays on Auto.**
+- **Certificate:** ACM in **us-east-1**, for `getstrengthgym.co.nz` and
+  `*.getstrengthgym.co.nz`, DNS-validated. Renews automatically while its validation CNAME
+  stays in the Cloudflare zone; the expiry date is kept in the private access record. **Never delete that record.**
+- **No mail** on this domain: `TXT @ "v=spf1 -all"` and `TXT _dmarc "v=DMARC1; p=reject"`.
+  If mail is ever wanted, replace both and add MX before anyone uses an address.
+
+## Preview: `preview.getstrengthgym.co.nz`
+
+Done and verified 2026-11-30. The name is an alternate domain name on the **existing preview
+distribution**. It is `noindex` only (an `x-robots-tag` response header) and has no access
+control: anyone with the address can open it.
+
+Steps (Johnson):
+1. In ACM, **us-east-1**, request the certificate above and add its validation CNAME at
+   Cloudflare, DNS only.
+2. Wait for the certificate to show **Issued**.
+3. On the preview distribution, add `preview.getstrengthgym.co.nz` as an alternate domain name
+   and attach the certificate.
+4. At Cloudflare, add `CNAME preview` → `<preview-distribution-domain>`, DNS only.
+
+Checks (ticket owner):
+
+```sh
+dig +short CNAME preview.getstrengthgym.co.nz       # <preview-distribution-domain>.
+curl -sI https://preview.getstrengthgym.co.nz/      # 200, and an x-robots-tag line with noindex
+curl -sI https://preview.getstrengthgym.co.nz/about # 301, location: /about/
+dig +short TXT getstrengthgym.co.nz                 # "v=spf1 -all"
+dig +short TXT _dmarc.getstrengthgym.co.nz          # "v=DMARC1; p=reject"
+curl -sI https://<preview-distribution-domain>/     # still 200
+```
+
+- In ACM, us-east-1, the certificate's status is **Issued**.
+- After the next merge to `main` that changes `frontend/`, **Actions → Deploy preview** is
+  green and the change shows at `https://preview.getstrengthgym.co.nz/`.
+
+## Launch: `getstrengthgym.co.nz` and `www`
+
+Not done yet. Production deploys are a deliberate step, never a side effect of a merge.
+
+1. **GS-43** (Johnson): build the production bucket and distribution the same way as the
+   preview (ADR-007): private bucket, OAC, the CloudFront Function, 403 → `/404.html`, HTTP
+   redirected to HTTPS, WAF on. **No `noindex` header.** First upload follows
+   [Live site: manual](content-changes.md#live-site-manual), with `SITE_ENV=production`.
+2. **Before GS-33:** the CloudFront Function must strip a leading `www.` with a 301 to the
+   bare domain (ADR-009). It is a generic rule with tests and no domain in the code, merged in
+   its own PR. Without it, `www` serves the site instead of redirecting.
+3. **GS-33** (Johnson): on the production distribution, add `getstrengthgym.co.nz` and
+   `www.getstrengthgym.co.nz` as alternate domain names and attach the same certificate. At
+   Cloudflare, add `CNAME @` (flattened) and `CNAME www`, both → `<production-distribution-domain>`,
+   both DNS only.
+
+Checks (ticket owner):
+
+```sh
+curl -sI https://getstrengthgym.co.nz/              # 200, no x-robots-tag
+curl -sI https://www.getstrengthgym.co.nz/          # 301, location: https://getstrengthgym.co.nz/
+curl -sI https://getstrengthgym.co.nz/about         # 301, location: /about/
+dig +short TXT getstrengthgym.co.nz                 # still "v=spf1 -all"
+dig +short TXT _dmarc.getstrengthgym.co.nz          # still "v=DMARC1; p=reject"
+curl -sI https://preview.getstrengthgym.co.nz/      # preview still 200, still noindex
+```
+
+## Rollback
+
+Delete the records you added at Cloudflare. The distributions keep working on their
+CloudFront addresses, and `getstrength.com` is unaffected because nothing here touched it.
+Never delete the certificate's validation CNAME as part of a rollback.
+
+## Common problems
+
+- **Certificate stuck on Pending validation.** The validation CNAME is missing, mistyped, or
+  proxied. Check it exists at Cloudflare exactly as ACM shows it, and is DNS only.
+- **Name already in use** when adding an alternate domain name. Another distribution already
+  has that name. Remove it there first.
+- **The certificate doesn't appear in the distribution's list.** It was requested outside
+  **us-east-1**. CloudFront only uses certificates from us-east-1; request it there.
+
+## Rules kept
+
+- **No Route 53 changes** for this domain.
+- **WAF stays on** on every distribution.
+- **No S3 static website hosting**; buckets stay private behind OAC.
+- **No access keys.** Deploys use OIDC (ADR-008).
+- **No IDs in the repo**: no account ID, distribution ID, certificate ARN, CloudFront address
+  or bucket name. Use placeholders.
+- Do not let `getstrength.com` lapse or its WPX DNS be removed while anyone uses
+  `@getstrength.com` addresses.

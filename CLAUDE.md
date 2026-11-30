@@ -59,10 +59,11 @@ Read the ADRs; this is a summary, not the decision.
 - **ADR-004 (accepted):** **hosting on AWS — S3 origin, CloudFront CDN.** Docker is local
   development and testing only, no production containers. Bucket stays private behind OAC;
   TLS cert in `us-east-1`; invalidate CloudFront on deploy.
-- **ADR-007 (accepted):** **Route 53** for DNS, **ACM** cert in `us-east-1`, private S3 behind
+- **ADR-007 (accepted):** **ACM** cert in `us-east-1`, private S3 behind
   OAC plus a **CloudFront Function** that maps `/x/` to `/x/index.html` (a default root object
-  only covers `/`), and 403 → `/404.html`. Switching DNS to Route 53 is the email hazard —
-  rebuild MX, SPF, DKIM and DMARC first. The preview needs none of the DNS work.
+  only covers `/`), and 403 → `/404.html`. Its Route 53 DNS part is superseded by ADR-009.
+- **ADR-009 (accepted):** launch on **`getstrengthgym.co.nz`**, DNS at **Cloudflare**, every
+  record DNS only; no Route 53. Runbook: `docs/maintenance/domain-and-dns.md`.
 - **ADR-006 (accepted):** content as files — prices in `frontend/content/prices.json`, site
   details in `frontend/content/site.json`, events in `frontend/content/events.json`, validated at build time (its blog-post parts are
   unused since the blog was removed). **`SITE_ENV=production` is required for production
@@ -92,9 +93,11 @@ Binding constraints the build has to keep satisfying:
 - Mobile-first at 375px, WCAG 2.2 AA basics, unique page title and one H1 per page
 
 ## Hard hazard — DNS and email
-The gym's email (Google Workspace MX) is served from DNS we do not control, in WPX's
-panel. Reconstruct every record before any nameserver change. Getting this wrong kills
-the client's email and is not quietly reversible.
+The gym's email (Google Workspace MX) stays on getstrength.com, in WPX's DNS panel, which we
+do not control; the client keeps WPX and nothing we do touches it. The hazard comes back only if
+the new domain is to carry mail: then replace its SPF and DMARC records and add MX first.
+Do not cancel WPX or let getstrength.com lapse while anyone uses an @getstrength.com address,
+because that mail depends on WPX's DNS.
 
 ## Client-facing docs are duplicated
 `docs/requirements.md` also lives as a Google Doc (link in `HANDOVER.md`). Change one,

@@ -35,8 +35,8 @@ maintenance team, who change a file here and redeploy
 
 > [!NOTE]
 > **Status (November 2026): pre-launch.** The preview site is live and redeploys on merge.
-> The first production deploy and the DNS move are still to come, and the contact form is a
-> preview-only layout until its sending method is decided. What's left is on the
+> The first production deploy, on getstrengthgym.co.nz with no DNS move (ADR-009), is still to
+> come, and the contact form is being removed in favour of Instagram (GS-39). What's left is on the
 > [roadmap](https://github.com/GetStrength-Gym/GetStrengthGym/wiki/Roadmap).
 
 ## Getting started
@@ -93,7 +93,7 @@ on every pull request.
 
 ## How it works
 
-![How a visit is served. Visitors reach CloudFront over HTTPS, and CloudFront reads the private S3 bucket through Origin Access Control. At launch, Route 53 answers DNS for the gym's domain and holds the gym's email records, and ACM provides the certificate. Joining happens on Debit Success, and the map on Home and Contact is a Google Maps embed.](docs/diagrams/request-path.png)
+![How a visit is served. Visitors reach CloudFront over HTTPS, and CloudFront reads the private S3 bucket through Origin Access Control. At launch, Route 53 answers DNS for the gym's domain and holds the gym's email records, and ACM provides the certificate. (The diagram predates ADR-009: DNS is at Cloudflare, DNS only, and the new domain carries no email.) Joining happens on Debit Success, and the map on Home and Contact is a Google Maps embed.](docs/diagrams/request-path.png)
 
 - **Static export** ([ADR-005](docs/context/decisions/ADR-005-nextjs-static-export.md)).
   Next.js 16, React 19, TypeScript and Tailwind CSS 4 build plain HTML, CSS and JS. No
@@ -105,8 +105,9 @@ on every pull request.
 - **Delivery** ([ADR-007](docs/context/decisions/ADR-007-aws-delivery-route53-oac.md)). A
   private S3 bucket sits behind CloudFront. A CloudFront Function serves `/about/` from
   `about/index.html` and redirects `/about` to `/about/`. Missing pages get the site's 404.
-  Route 53 and the certificate arrive at launch; until then the preview uses its CloudFront
-  address.
+  DNS is at Cloudflare, DNS only ([ADR-009](docs/context/decisions/ADR-009-cloudflare-dns-getstrengthgym-co-nz.md)).
+  The preview runs at `preview.getstrengthgym.co.nz`; the live site launches on
+  `getstrengthgym.co.nz`. See the [domain and DNS runbook](docs/maintenance/domain-and-dns.md).
 - **Third parties.** Joining links out to Debit Success, and the map on Home and Contact is
   a Google Maps embed. Nothing else loads from outside the site.
 
@@ -143,8 +144,8 @@ a plain `npm run build`, is a preview build.
 - AWS identifiers live in the repository's secrets and variables, never in files here.
 
 > [!WARNING]
-> The gym's email depends on DNS records held at the old host. Rebuild every record in
-> Route 53 before any nameserver change, or the gym loses its email. See
+> The gym's email depends on getstrength.com's DNS records at the old host. Nothing here
+> moves that domain; never let it lapse or its DNS be removed while the gym uses it. See
 > [HANDOVER.md](HANDOVER.md#watch-outs).
 
 Both diagrams are generated from [`docs/diagrams/architecture.py`](docs/diagrams/architecture.py)
