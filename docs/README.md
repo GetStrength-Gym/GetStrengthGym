@@ -27,6 +27,7 @@ New here? Read [HANDOVER.md](../HANDOVER.md) first, then the [requirements](requ
 | Document | What it covers |
 |---|---|
 | [Developer runbook](maintenance/content-changes.md) | Changing content, checking it, deploying, and rolling back |
+| [Domain and DNS runbook](maintenance/domain-and-dns.md) | The domain, Cloudflare DNS and the certificate: setting up, checking, and rolling back |
 | [Change-request guide](maintenance/change-request-guide.md) | For the gym: how to ask for a change |
 | [Site inventory](content/site-inventory.md) | The old site's pages and what happens to each one |
 
