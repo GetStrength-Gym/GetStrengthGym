@@ -74,4 +74,23 @@ for (const host of ['awww.example.test', 'shop.www.example.test', 'wwwexample.te
 }
 assert.equal(run('/about', 'example.test').headers.location.value, '/about/');
 
+// No-slash redirect keeps the query string, and adds no "?" when there is none.
+const slash = (uri, host, querystring) => {
+  const res = run(uri, host, querystring);
+  assert.equal(res.statusCode, 301, uri);
+  return res.headers.location.value;
+};
+assert.equal(slash('/contact', undefined, { utm_source: { value: 'flyer' } }), '/contact/?utm_source=flyer');
+assert.equal(slash('/contact'), '/contact/');
+assert.equal(
+  slash('/about', undefined, {
+    tag: { value: 'a', multiValue: [{ value: 'a' }, { value: 'b%20c' }] },
+    x: { value: '1' },
+  }),
+  '/about/?tag=a&tag=b%20c&x=1',
+);
+// Both hops keep the query: www.x/about?x=1 -> https://x/about?x=1 -> /about/?x=1.
+assert.equal(www('/about', 'www.example.test', { x: { value: '1' } }), 'https://example.test/about?x=1');
+assert.equal(slash('/about', 'example.test', { x: { value: '1' } }), '/about/?x=1');
+
 console.log('viewer-request: all tests passed');

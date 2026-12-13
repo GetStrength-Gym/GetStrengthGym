@@ -13,7 +13,8 @@ function handler(event) {
   }
   if (uri.split('/').pop().indexOf('.') === -1) { // /about -> 301 /about/
     return { statusCode: 301, statusDescription: 'Moved Permanently',
-             headers: { location: { value: uri + '/' } } };
+             headers: { location: { value: uri + '/' +
+                                           queryString(request.querystring) } } };
   }
   return request;                                 // assets pass through
 }

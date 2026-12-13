@@ -77,22 +77,46 @@ production the default (0.75), which would fail every everyday build until price
 | DNS | Route 53 hosted zone in GetStrength's account. Apex and `www` as alias records to the distribution. |
 | Viewer protocol | Redirect HTTP to HTTPS |
 
-**CloudFront Function** — tested against 9 cases (root, nested slash, no-slash redirect,
-`/_next/` assets, images, `404.html`) before being recorded here:
+**CloudFront Function** — covered by the tests in `frontend/cloudfront/viewer-request.test.mjs`, which are the source of truth for the cases:
+
+`frontend/cloudfront/viewer-request.js` is the source of truth; this copy is a snapshot (2026-12-13, GS-43).
 
 ```js
 function handler(event) {
   var request = event.request;
   var uri = request.uri;
+  var host = request.headers.host && request.headers.host.value;
+  if (host && host.toLowerCase().indexOf('www.') === 0) {  // www.x/p -> 301 https://x/p
+    return { statusCode: 301, statusDescription: 'Moved Permanently',
+             headers: { location: { value: 'https://' + host.slice(4) + uri +
+                                           queryString(request.querystring) } } };
+  }
   if (uri.endsWith('/')) {                       // /about/ -> /about/index.html
     request.uri = uri + 'index.html';
     return request;
   }
   if (uri.split('/').pop().indexOf('.') === -1) { // /about -> 301 /about/
     return { statusCode: 301, statusDescription: 'Moved Permanently',
-             headers: { location: { value: uri + '/' } } };
+             headers: { location: { value: uri + '/' +
+                                           queryString(request.querystring) } } };
   }
   return request;                                 // assets pass through
+}
+
+// Rebuilds "?a=1&b=2&b=3" from CloudFront's querystring object.
+// Assumes CloudFront hands over names and values still percent-encoded as the
+// viewer sent them, so they are joined back unchanged rather than re-encoded
+// (re-encoding would turn %20 into %2520). A bare "?flag" arrives with an empty
+// value and comes back as "flag=".
+function queryString(qs) {
+  var parts = [];
+  for (var name in qs) {
+    var values = qs[name].multiValue || [qs[name]];
+    for (var i = 0; i < values.length; i++) {
+      parts.push(name + '=' + values[i].value);
+    }
+  }
+  return parts.length ? '?' + parts.join('&') : '';
 }
 ```
 
