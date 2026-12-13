@@ -9,7 +9,10 @@ const context = {};
 vm.runInNewContext(readFileSync(new URL('./viewer-request.js', import.meta.url), 'utf8'), context);
 const { handler } = context;
 
-const run = (uri) => handler({ request: { method: 'GET', uri, querystring: {}, headers: {} } });
+// host and querystring are optional; omitting host sends no host header at all.
+const run = (uri, host, querystring = {}) => handler({
+  request: { method: 'GET', uri, querystring, headers: host ? { host: { value: host } } : {} },
+});
 
 const rewrites = {
   '/': '/index.html',
@@ -37,5 +40,38 @@ for (const uri of passThrough) {
   assert.equal(res.uri, uri, uri);
   assert.equal(res.statusCode, undefined, uri);
 }
+
+// www -> bare host (GS-43). Hosts are placeholders: no real domain in the repo (ADR-008).
+const www = (uri, host, querystring) => {
+  const res = run(uri, host, querystring);
+  assert.equal(res.statusCode, 301, host + uri);
+  return res.headers.location.value;
+};
+assert.equal(www('/', 'www.example.test'), 'https://example.test/');
+assert.equal(www('/about/', 'www.example.test'), 'https://example.test/about/');
+// Two hops by design: www redirect first, then /about -> /about/ on the bare host.
+assert.equal(www('/about', 'www.example.test'), 'https://example.test/about');
+assert.equal(
+  www('/contact/', 'www.example.test', { utm_source: { value: 'flyer' }, ref: { value: '' } }),
+  'https://example.test/contact/?utm_source=flyer&ref=',
+);
+assert.equal(
+  www('/', 'www.example.test', {
+    tag: { value: 'a', multiValue: [{ value: 'a' }, { value: 'b%20c' }] },
+    x: { value: '1' },
+  }),
+  'https://example.test/?tag=a&tag=b%20c&x=1',
+);
+assert.equal(www('/about/', 'WWW.Example.Test'), 'https://Example.Test/about/');
+
+// Bare host, no host header, and "www" not at the start: no www redirect.
+assert.equal(run('/about/', 'example.test').uri, '/about/index.html');
+assert.equal(run('/about/').uri, '/about/index.html');
+for (const host of ['awww.example.test', 'shop.www.example.test', 'wwwexample.test']) {
+  const res = run('/about/', host, { a: { value: '1' } });
+  assert.equal(res.statusCode, undefined, host);
+  assert.equal(res.uri, '/about/index.html', host);
+}
+assert.equal(run('/about', 'example.test').headers.location.value, '/about/');
 
 console.log('viewer-request: all tests passed');
