@@ -77,9 +77,9 @@ Read the ADRs; this is a summary, not the decision.
 still promises the form is free), the week-1 preview mechanism on AWS, and the ongoing
 content-update terms.
 
-**The client has not yet agreed to AWS running costs.** `docs/requirements.md` now states a
-small monthly cost on GetStrength's own AWS account, but the Google Doc the client reads still
-says hosting is free until it is re-uploaded. Never imply the client has agreed until they have.
+**The client agreed to AWS running costs** (reported 2026-12-14,
+`docs/meetings/2026-12-14-price-and-running-cost-confirmation.md`; date and written form
+TODO(confirm)). Make sure the Google Doc the client reads matches `docs/requirements.md`.
 
 Binding constraints the build has to keep satisfying:
 
