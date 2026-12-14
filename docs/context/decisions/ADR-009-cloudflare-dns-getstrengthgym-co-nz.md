@@ -66,9 +66,9 @@ Mail: none on getstrengthgym.co.nz (SPF -all, DMARC reject)
 | Email | No mail on this domain. `TXT @ "v=spf1 -all"` and `TXT _dmarc "v=DMARC1; p=reject"` are set. If mail is ever wanted, replace both along with adding MX. |
 | Rollback | Delete the new records. |
 
-**`www` → bare redirect** is a generic "strip a leading `www.`" rule in the CloudFront
-Function, with tests. No domain name goes into the code. It is not built yet and is not part
-of this ADR's pull request.
+**`www` → bare redirect** is a generic "strip a leading `www.`" rule, built in the CloudFront
+Function (`frontend/cloudfront/viewer-request.js`), with tests. No domain name goes into the
+code. It is published by hand, to the preview distribution first and then to production.
 
 ## Consequences
 
