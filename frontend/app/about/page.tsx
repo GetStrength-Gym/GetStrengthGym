@@ -8,6 +8,7 @@ import { getPhotos, getSite } from "@/lib/content";
 export const metadata: Metadata = {
   title: { absolute: "About GetStrength Gym — Our Story and Coaching" },
   description: "Serious strength training. A welcoming community. About GetStrength Gym in Penrose, Auckland.",
+  alternates: { canonical: "/about/" },
 };
 
 // What we offer shows on the live site since 2026-11-23 (visual-polish minutes D13). The coaches come from site.json.

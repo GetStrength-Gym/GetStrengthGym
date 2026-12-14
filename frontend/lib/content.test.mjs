@@ -5,6 +5,7 @@ import path from 'node:path';
 
 const originalDirectory = process.cwd();
 const originalMode = process.env.SITE_ENV;
+const originalEnv = { SITE_URL: process.env.SITE_URL, CI: process.env.CI };
 const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'gs15-content-'));
 const content = path.join(fixture, 'content');
 fs.mkdirSync(content);
@@ -22,12 +23,39 @@ const write = (name, value) => fs.writeFileSync(path.join(content, name), JSON.s
 
 try {
   process.chdir(fixture);
-  const { getPhotos, getPrices, getSite } = await import('./content.ts');
+  const { getPhotos, getPrices, getSite, getSiteUrl } = await import('./content.ts');
   const { formatPrice, telUrl } = await import('./format.ts');
   assert.equal(telUrl('09 622 2885'), 'tel:+6496222885');
   assert.equal(formatPrice({ price: 27.99, period: 'week' }, 'NZD'), '$27.99 / week');
   assert.equal(formatPrice({ price: null, period: null }, 'NZD'), 'Contact us for pricing');
   assert.equal(formatPrice({ price: 30, period: 'visit' }, 'NZD'), '$30 / visit');
+  // SITE_URL (GS-43). Each case starts from SITE_URL, CI and SITE_ENV all unset.
+  const siteUrl = env => {
+    for (const name of ['SITE_URL', 'CI', 'SITE_ENV']) delete process.env[name];
+    Object.assign(process.env, env);
+    return getSiteUrl();
+  };
+  const prod = { SITE_ENV: 'production' };
+  assert.equal(siteUrl({}), 'http://localhost:3000', 'unset on a local preview build');
+  assert.equal(siteUrl({ SITE_URL: '' }), 'http://localhost:3000', '"" is unset');
+  assert.throws(() => siteUrl({ CI: 'true' }), /SITE_URL: is not set/);
+  assert.throws(() => siteUrl({ SITE_URL: '', CI: 'true' }), /SITE_URL: is not set/, 'GitHub gives "" for an unset variable');
+  assert.throws(() => siteUrl(prod), /SITE_URL: is not set/);
+  assert.throws(() => siteUrl({ SITE_URL: 'example.test' }), /is not a URL/);
+  assert.throws(() => siteUrl({ SITE_URL: 'http://example.test' }), /must start with https:\/\//);
+  assert.throws(() => siteUrl({ SITE_URL: 'https://example.test/' }), /must not end with a slash/);
+  assert.throws(() => siteUrl({ SITE_URL: 'https://example.test/gym' }), /no path/);
+  assert.throws(() => siteUrl({ SITE_URL: 'https://example.test?a=1' }), /no path, query/);
+  assert.throws(() => siteUrl({ SITE_URL: 'https://Example.test' }), /exactly as https:\/\/example\.test/);
+  assert.equal(siteUrl({ SITE_URL: ' https://example.test ', CI: 'true' }), 'https://example.test');
+  assert.equal(siteUrl({ SITE_URL: 'https://example.test', ...prod }), 'https://example.test');
+  assert.equal(siteUrl({ SITE_URL: 'https://preview.example.test' }), 'https://preview.example.test');
+  assert.throws(() => siteUrl({ SITE_URL: 'https://preview.example.test', ...prod }), /cannot be used in a production build/);
+  assert.throws(() => siteUrl({ SITE_URL: 'https://www.example.test', ...prod }), /the bare domain is canonical \(ADR-009\); www redirects to it/);
+  assert.equal(siteUrl({ SITE_URL: 'http://localhost:3000' }), 'http://localhost:3000');
+  assert.throws(() => siteUrl({ SITE_URL: 'http://localhost:3000', ...prod }), /must start with https:\/\//);
+  assert.throws(() => siteUrl({ SITE_URL: 'https://localhost', ...prod }), /cannot be used in a production build/);
+
   process.env.SITE_ENV = 'preview';
   const preview = getPrices();
   assert.equal(preview.sample, true);
@@ -144,6 +172,10 @@ try {
   process.chdir(originalDirectory);
   if (originalMode === undefined) delete process.env.SITE_ENV;
   else process.env.SITE_ENV = originalMode;
+  for (const [name, value] of Object.entries(originalEnv)) {
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
+  }
   assert.equal(path.dirname(path.resolve(fixture)), path.resolve(os.tmpdir()));
   fs.rmSync(fixture, { recursive: true, force: true });
 }

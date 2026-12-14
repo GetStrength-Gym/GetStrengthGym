@@ -25,6 +25,44 @@ export function isPreviewBuild(): boolean {
   return process.env.SITE_ENV !== "production";
 }
 
+/**
+ * The site's origin, e.g. https://example.test, from the SITE_URL variable (GS-43). Robots,
+ * sitemap and canonical URLs are built from it; the domain itself is never committed (ADR-008).
+ * Unset (or "") is allowed only on a local preview build, which gets http://localhost:3000.
+ */
+export function getSiteUrl(): string {
+  const raw = (process.env.SITE_URL ?? "").trim();
+  const production = !isPreviewBuild();
+  const example = "Set it to the site's origin, e.g. SITE_URL=https://example.test";
+  if (raw === "") {
+    if (production || process.env.CI) fail("SITE_URL", `is not set, and this build needs it. ${example}`);
+    return "http://localhost:3000";
+  }
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    fail("SITE_URL", `"${raw}" is not a URL. ${example}`);
+  }
+  const localhost = url.hostname === "localhost";
+  if (url.protocol !== "https:" && !(url.protocol === "http:" && localhost && !production)) {
+    fail("SITE_URL", `"${raw}" must start with https:// (http://localhost is allowed in preview only)`);
+  }
+  if (raw.endsWith("/")) fail("SITE_URL", `"${raw}" must not end with a slash`);
+  if (url.pathname !== "/" || raw.includes("?") || raw.includes("#")) {
+    fail("SITE_URL", `"${raw}" must be an origin only: no path, query or #fragment`);
+  }
+  if (production && (localhost || url.hostname.startsWith("preview."))) {
+    fail("SITE_URL", `"${raw}" is a preview or local address, so it cannot be used in a production build`);
+  }
+  if (production && url.hostname.startsWith("www.")) {
+    fail("SITE_URL", `"${raw}" must not start with www.: the bare domain is canonical (ADR-009); www redirects to it`);
+  }
+  // Anything else new URL() would quietly change: a user:password@, a default port, capitals.
+  if (url.origin !== raw) fail("SITE_URL", `"${raw}" must be written exactly as ${url.origin}`);
+  return url.origin;
+}
+
 // ---------------------------------------------------------------------------
 // Validation helpers
 // ---------------------------------------------------------------------------

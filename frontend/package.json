@@ -7,9 +7,10 @@
     "dev": "next dev",
     "prebuild": "node --experimental-strip-types scripts/write-ics.mjs",
     "build": "next build",
+    "check:seo": "node --experimental-strip-types scripts/check-seo.mjs",
     "start": "npx serve out",
     "lint": "eslint",
-    "test": "node --experimental-strip-types lib/content.test.mjs && node cloudfront/viewer-request.test.mjs"
+    "test": "node --experimental-strip-types lib/content.test.mjs && node cloudfront/viewer-request.test.mjs && node scripts/check-seo.test.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
