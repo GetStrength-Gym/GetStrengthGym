@@ -68,9 +68,10 @@ Not done yet. Production deploys are a deliberate step, never a side effect of a
    preview (ADR-007): private bucket, OAC, the CloudFront Function, 403 → `/404.html`, HTTP
    redirected to HTTPS, WAF on. **No `noindex` header.** First upload follows
    [Live site: manual](content-changes.md#live-site-manual), with `SITE_ENV=production`.
-2. **Before GS-33:** the CloudFront Function must strip a leading `www.` with a 301 to the
-   bare domain (ADR-009). It is a generic rule with tests and no domain in the code, merged in
-   its own PR. Without it, `www` serves the site instead of redirecting.
+2. **Before GS-33:** the `www.` → bare-domain 301 (ADR-009) is built in the CloudFront Function,
+   `frontend/cloudfront/viewer-request.js`: a generic rule with tests and no domain in the code.
+   It is published by hand, to the preview distribution first and then to production. Without
+   it on production, `www` serves the site instead of redirecting.
 3. **GS-33** (Johnson): on the production distribution, add `getstrengthgym.co.nz` and
    `www.getstrengthgym.co.nz` as alternate domain names and attach the same certificate. At
    Cloudflare, add `CNAME @` (flattened) and `CNAME www`, both → `<production-distribution-domain>`,
@@ -82,6 +83,9 @@ Checks (ticket owner):
 curl -sI https://getstrengthgym.co.nz/              # 200, no x-robots-tag
 curl -sI https://www.getstrengthgym.co.nz/          # 301, location: https://getstrengthgym.co.nz/
 curl -sI https://getstrengthgym.co.nz/about         # 301, location: /about/
+# Query strings survive both redirects. Run at launch: the preview has no www name.
+curl -sI 'https://www.getstrengthgym.co.nz/?q=a%20b'          # 301, location exactly: https://getstrengthgym.co.nz/?q=a%20b (still %20, not a space or +)
+curl -sI 'https://getstrengthgym.co.nz/contact?utm_source=flyer' # 301, location: /contact/?utm_source=flyer
 dig +short TXT getstrengthgym.co.nz                 # still "v=spf1 -all"
 dig +short TXT _dmarc.getstrengthgym.co.nz          # still "v=DMARC1; p=reject"
 curl -sI https://preview.getstrengthgym.co.nz/      # preview still 200, still noindex
