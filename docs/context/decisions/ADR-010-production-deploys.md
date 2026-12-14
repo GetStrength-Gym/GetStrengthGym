@@ -73,10 +73,12 @@ Below.
 No real identifier from this setup goes in the repo; docs use placeholders.
 
 ### CloudFront Function: its own copy
-Production gets **its own** CloudFront Function, separate from preview's.
+Production gets **its own** CloudFront Function, separate from preview's: a **viewer-request**
+function on the **`cloudfront-js-2.0`** runtime, as in ADR-007.
 `frontend/cloudfront/viewer-request.js` is the **source of truth**; the console copies follow it.
-A change is published by hand **to preview first**, and **to production only after its PR is
-reviewed and merged**. The console code is never edited without the repo file changing too.
+A change is published by hand **only after its PR is reviewed and merged**: **to preview first**,
+then **to production**. The console code is never edited without the repo file changing too.
+Production's copy must include the `www` rule from PR #44 before GS-33 attaches the domain.
 
 ### Response headers: AWS managed `SecurityHeadersPolicy`
 | Header | Value |
@@ -95,8 +97,9 @@ Manual `workflow_dispatch` only, deploying **one specific commit SHA** given as 
 workflow file itself is not part of this ADR's pull request.
 
 1. **`verify` job** checks that the SHA is on `main` and that a **successful
-   `deploy-preview.yml` run exists for that SHA**. Production can only get what the preview has
-   already shown.
+   `deploy-preview.yml` run exists for that SHA**. Preview builds without `SITE_ENV`, so that run
+   proves the code builds and deploys; it does not prove the production build (the price check,
+   no "preview only" labels). Steps 3 and 4 below check those.
 2. **`deploy` job** runs in the protected GitHub environment **`production`**:
    - deployment branches: `main` only;
    - a required reviewer, with **prevent self-review** on and **administrator bypass off**.
@@ -112,6 +115,10 @@ workflow file itself is not part of this ADR's pull request.
 6. Upload is the **same three-pass `aws s3 sync`** as preview, with the same `Cache-Control`
    headers (`_next/static/` immutable for a year; pages `max-age=0,s-maxage=86400,must-revalidate`),
    then a **`/*` invalidation**.
+
+**Rollback:** run the workflow again with the last good SHA; it already has a successful preview
+run. **After any production deploy**, run the launch checks (`curl`) in
+`docs/maintenance/domain-and-dns.md`.
 
 **The preview job stays as it is and must not use a GitHub environment** (ADR-008).
 
@@ -144,7 +151,8 @@ sync and `/*` invalidation as above.
 **Makes easy**
 - Every production deploy is deliberate, approved by a second person, and names the exact commit.
   The Actions log records who asked, who approved and what went out.
-- Production only receives a commit that already deployed successfully to preview.
+- Production only receives a commit that already built and deployed successfully as a preview.
+  That is not a test of the production build; the build and guard in the `deploy` job are.
 - The preview pipeline is untouched; its trust policy and automatic deploys keep working.
 - No AWS keys anywhere. The production role reaches nothing but production.
 - Security headers come from a managed policy, so nothing to maintain in code.
@@ -158,10 +166,11 @@ sync and `/*` invalidation as above.
   administrator bypass is off. While Johnson is the only reviewer, a run he triggers cannot be
   approved by anyone, so a **second reviewer is needed whenever Johnson triggers a deploy**.
   TODO(confirm), for Johnson: who the second reviewer is.
-- **The SHA must have had a successful preview run.** `verify` rejects any other SHA, and
-  docs-only commits have none (`deploy-preview.yml` only runs on `frontend/**` changes). So the
-  launch deploy, and any later one, must use the latest commit that changed `frontend/`, or one
-  that otherwise had a successful preview run.
+- **The SHA must have a successful preview run.** `verify` rejects any other SHA.
+  `deploy-preview.yml` runs on a push to `main` that changes `frontend/**` or
+  `.github/workflows/deploy-preview.yml`, and on a manual `workflow_dispatch`; a docs-only commit
+  gets no run. After one, trigger **Deploy preview** by hand on the current `main` to give that
+  SHA a run, then deploy it.
 - **The environment's branch rule checks the ref the workflow runs from, not the SHA input.**
   That is why `verify` checks the SHA is on `main` itself; that check must not be removed.
 - **HSTS for a year.** Once the domain is attached (GS-33), browsers refuse plain HTTP to it for a

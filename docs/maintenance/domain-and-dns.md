@@ -64,10 +64,11 @@ curl -sI https://<preview-distribution-domain>/     # still 200
 
 Not done yet. Production deploys are a deliberate step, never a side effect of a merge.
 
-1. **GS-43** (Johnson): build the production bucket and distribution the same way as the
-   preview (ADR-007): private bucket, OAC, the CloudFront Function, 403 → `/404.html`, HTTP
-   redirected to HTTPS, WAF on. **No `noindex` header.** First upload follows
-   [Live site: manual](content-changes.md#live-site-manual), with `SITE_ENV=production`.
+1. **GS-43** (Johnson): build the production bucket and distribution as ADR-010 sets out:
+   private bucket, OAC, production's own copy of the CloudFront Function, 403 → `/404.html`,
+   HTTP redirected to HTTPS, the AWS managed `SecurityHeadersPolicy`, WAF on. **No `noindex`
+   header.** The first real upload goes through the production workflow
+   (`deploy-production.yml`, ADR-010) at launch, once prices are confirmed (GS-46).
 2. **Before GS-33:** the CloudFront Function must strip a leading `www.` with a 301 to the
    bare domain (ADR-009). It is a generic rule with tests and no domain in the code, merged in
    its own PR. Without it, `www` serves the site instead of redirecting.

@@ -245,10 +245,14 @@ Before you start:
    docker compose run --rm -e SITE_ENV=production frontend npm run build
    ```
 
-2. Sign in, refuse a preview build, then upload. The three passes and their `Cache-Control`
-   headers mirror `.github/workflows/deploy-preview.yml`, run from `frontend/` as it does.
-   Run the three `aws s3 sync` lines with `--dryrun` added first and read what they would
-   change.
+2. Sign in, refuse a preview build, then upload and **invalidate CloudFront** (without the
+   invalidation, visitors keep seeing the old pages). If the build is a preview build, the
+   guard prints "refusing" and skips both the uploads and the invalidation; the `if` keeps a
+   pasted terminal open, where a bare `exit 1` would close it. The three passes and their
+   `Cache-Control` headers mirror `.github/workflows/deploy-preview.yml`, run from
+   `frontend/` as it does. First run the three `aws s3 sync` lines on their own with
+   `--dryrun` added, and read what they would change; not the whole block, which would also
+   invalidate.
 
    ```sh
    export AWS_REGION=ap-southeast-2
@@ -260,16 +264,11 @@ Before you start:
      aws s3 sync out/_next/static/ "s3://$PROD_BUCKET/_next/static/" --cache-control "public,max-age=31536000,immutable"
      aws s3 sync out/ "s3://$PROD_BUCKET" --delete --exclude "_next/static/*" --cache-control "public,max-age=0,s-maxage=86400,must-revalidate"
      aws s3 sync out/_next/static/ "s3://$PROD_BUCKET/_next/static/" --delete --cache-control "public,max-age=31536000,immutable"
+     aws cloudfront create-invalidation --distribution-id "$PROD_DISTRIBUTION_ID" --paths "/*"
    fi
    ```
 
-3. **Invalidate CloudFront**, or visitors keep seeing the old pages:
-
-   ```sh
-   aws cloudfront create-invalidation --distribution-id "$PROD_DISTRIBUTION_ID" --paths "/*"
-   ```
-
-4. Check the live page, then email the client that the change is live.
+3. Check the live page, then email the client that the change is live.
 
 ## How page URLs work on AWS
 
