@@ -38,4 +38,10 @@ jobs:
       - run: npm run lint
       - run: npm test
       - name: Build (preview; also type-checks)
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
         run: npm run build
+      - name: Check robots.txt, sitemap and canonicals
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: npm run check:seo

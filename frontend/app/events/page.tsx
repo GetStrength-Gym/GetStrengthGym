@@ -6,6 +6,7 @@ import { todayInAuckland } from "@/lib/events";
 export const metadata: Metadata = {
   title: { absolute: "Events & Competitions — GetStrength Gym, Penrose" },
   description: "Powerlifting competitions, entry dates and events at GetStrength Gym in Penrose, Auckland.",
+  alternates: { canonical: "/events/" },
 };
 
 // Replaces the blog (brief Q14, decided 2026-11-11). Events come from content/events.json;

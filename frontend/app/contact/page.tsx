@@ -9,6 +9,7 @@ import { directionsUrl, telUrl } from "@/lib/format";
 export const metadata: Metadata = {
   title: { absolute: "Contact GetStrength Gym — Penrose, Auckland" },
   description: "Questions about training, coaching or GetStrength Gym in Penrose, Auckland?",
+  alternates: { canonical: "/contact/" },
 };
 
 export default function Contact() {

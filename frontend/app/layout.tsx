@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
+import { getSiteUrl } from "@/lib/content";
 import "./globals.css";
 
 // next/font downloads Inter at build time and serves it from our own files, so visitors
@@ -12,7 +13,10 @@ const inter = Inter({
 });
 
 // Pages set their own title; the template adds the gym's name (unique title per page).
+// metadataBase turns each page's relative canonical into a full URL. Canonicals are set per
+// page, never here: a layout's canonical would be inherited by the 404 page too.
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: {
     template: "%s — GetStrength Gym",
     default: "GetStrength Gym",

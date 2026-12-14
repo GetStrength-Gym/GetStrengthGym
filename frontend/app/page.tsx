@@ -15,6 +15,7 @@ import { directionsUrl } from "@/lib/format";
 export const metadata: Metadata = {
   title: { absolute: "GetStrength Gym — Strength Gym in Penrose, Auckland" },
   description: "Build strength. Find your community. Explore GetStrength Gym in Penrose, Auckland, and find your membership.",
+  alternates: { canonical: "/" },
 };
 
 export default function Home() {
