@@ -13,7 +13,7 @@
     "test": "node --experimental-strip-types lib/content.test.mjs && node cloudfront/viewer-request.test.mjs && node scripts/check-seo.test.mjs"
   },
   "dependencies": {
-    "next": "16.4.6",
+    "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
