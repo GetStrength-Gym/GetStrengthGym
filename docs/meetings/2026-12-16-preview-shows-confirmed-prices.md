@@ -1,0 +1,39 @@
+---
+date: 2026-12-16
+type: internal
+attendees: [Kevin]
+---
+
+# Preview shows the confirmed prices — 2026-12-16
+
+A follow-up to the confirmed prices (GS-46), asked for by Kevin. Not a client meeting; no price or
+term changes.
+
+## Purpose
+Show the gym's confirmed prices on the preview site, not only in the live build.
+
+## Discussion
+- The confirmed prices reached `main` with PR #47, but the preview site still showed
+  `prices.sample.json`: the "Unconfirmed prices" label, the old name "Student / sub-junior", and no
+  cancellation period. Preview builds always read the sample file, confirmed or not.
+- ADR-006 uses the sample file so that nobody mistakes unconfirmed prices for real ones. The gym
+  approved the prices on 2026-12-14 (`2026-12-14-price-and-running-cost-confirmation.md` D1).
+
+## Decisions
+- **D1** — Once `confirmedWithClient` in `prices.json` has a date, preview builds show `prices.json`
+  without the label, the same as the live site. While it is null, previews still show the labelled
+  sample and a production build still fails. (decided by: Kevin; Johnson to confirm in review)
+
+## Actions
+- None.
+
+## Open questions
+- None.
+
+## Client-supplied facts
+- None. The prices are those approved on 2026-12-14.
+
+## Promoted to
+- D1 → `frontend/lib/content.ts` (`getPrices`), ADR-006 (dated note),
+  `docs/maintenance/content-changes.md`, `README.md`, `CLAUDE.md`, the glossary and the project
+  brief changelog

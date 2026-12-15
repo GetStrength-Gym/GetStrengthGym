@@ -137,6 +137,7 @@ contacts or account ownership without current-owner confirmation.
   `docs/meetings/2026-11-23-coach-joe-profile.md` Q1).
 
 ## Changelog
+- 2026-12-16 — Q19 follow-up: with the prices confirmed (2026-12-14), the preview shows them instead of the labelled sample prices.
 - 2026-11-30 — Q10 decided: launch on getstrengthgym.co.nz with DNS at Cloudflare (ADR-009);
   getstrength.com and WPX stay as they are. Preview live at preview.getstrengthgym.co.nz.
 - 2026-11-30 — Q19 resolved: the sample-price label is back on the preview (ADR-006 stands).

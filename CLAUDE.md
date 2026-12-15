@@ -67,7 +67,8 @@ Read the ADRs; this is a summary, not the decision.
 - **ADR-006 (accepted):** content as files — prices in `frontend/content/prices.json`, site
   details in `frontend/content/site.json`, events in `frontend/content/events.json`, validated at build time (its blog-post parts are
   unused since the blog was removed). **`SITE_ENV=production` is required for production
-  builds**; anything else is a preview build with sample prices and labelled placeholders.
+  builds**; anything else is a preview build with labelled placeholders, and sample prices only
+  while `confirmedWithClient` in `prices.json` is null.
 - **ADR-005 (accepted):** **Next.js with `output: 'export'`.** Static `out/` uploaded to AWS.
   No server runtime. Needs `trailingSlash: true` for clean URLs on S3/CloudFront, and
   `next/image` needs `unoptimized: true` or a custom loader — there is no optimizer at runtime.

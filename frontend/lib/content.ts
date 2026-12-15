@@ -197,26 +197,25 @@ function readPricesFile(filename: string): Prices {
 
 /**
  * Prices for this build.
- * - Production: content/prices.json, and the build fails unless the client has confirmed
- *   them (the launch check). The sample file is never read.
- * - Preview: content/prices.sample.json. prices.json is still validated so mistakes in it
- *   show up on everyday builds, not first at deploy time.
+ * - Once the client has confirmed them ("confirmedWithClient" has a date), every build shows
+ *   content/prices.json, so the preview matches the live site.
+ * - Until then, production fails (the launch check) and preview shows the labelled
+ *   content/prices.sample.json.
  */
 export function getPrices(): Prices {
   const real = readPricesFile("prices.json");
   if (real.sample) fail("content/prices.json", `"sample" must not be true in the real price list`);
 
+  if (real.confirmedWithClient !== null) return real;
+
   if (!isPreviewBuild()) {
-    if (real.confirmedWithClient === null) {
-      fail(
-        "content/prices.json",
-        `prices not confirmed with the client. "confirmedWithClient" is null, so this ` +
-          `production build has been stopped. Confirm the prices with GetStrength, then set ` +
-          `"confirmedWithClient" to the date they confirmed (YYYY-MM-DD). ` +
-          `See docs/maintenance/content-changes.md.`,
-      );
-    }
-    return real;
+    fail(
+      "content/prices.json",
+      `prices not confirmed with the client. "confirmedWithClient" is null, so this ` +
+        `production build has been stopped. Confirm the prices with GetStrength, then set ` +
+        `"confirmedWithClient" to the date they confirmed (YYYY-MM-DD). ` +
+        `See docs/maintenance/content-changes.md.`,
+    );
   }
 
   const sample = readPricesFile("prices.sample.json");

@@ -27,14 +27,14 @@ The build mode comes from the `SITE_ENV` environment variable.
 
 | | Preview (default) | Production (`SITE_ENV=production`) |
 |---|---|---|
-| Prices | `prices.sample.json`, labelled "Unconfirmed prices and terms — preview only" | `prices.json` |
+| Prices | `prices.json` once `confirmedWithClient` has a date; until then `prices.sample.json`, labelled "Unconfirmed prices and terms — preview only" | `prices.json` |
 | Events | `events.sample.json`, labelled "Sample events — preview only" | `events.json` |
 | Unconfirmed content (email, staffed hours) | labelled placeholders | left out |
 | Launch check | — | build **fails** if `confirmedWithClient` is `null` |
 
 **Anything other than `SITE_ENV=production` counts as preview**, including a plain
 `npm run build`. Never upload a build made without `SITE_ENV=production` to the live site,
-or the sample prices and placeholders go live with it.
+or the sample events and placeholders go live with it.
 
 There is no blog: it was removed per the 2026-10-18 meeting. Use only the words and facts
 the client sent. Don't fill gaps; ask them.
@@ -53,6 +53,7 @@ the client sent. Don't fill gaps; ask them.
 6. Keep `prices.sample.json` in the same shape. Its current numbers are the unconfirmed
    observations recorded in Figma on 2026-10-12, displayed only in labelled previews.
    They are not client approval and must not be copied into production without confirmation.
+   They show only if `confirmedWithClient` is set back to `null`.
 
 ## Update Home and shared details
 
