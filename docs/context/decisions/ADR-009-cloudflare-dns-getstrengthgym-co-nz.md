@@ -7,6 +7,11 @@
 - **Source:** GS-27 and GS-26 comments, 2026-11-19 to 2026-11-30. No meeting minutes yet;
   client sign-off minutes TODO(confirm). Answers the first "Revisit if" in ADR-007: the
   client keeps DNS somewhere we can actually be given access to.
+- **Note 2026-12-15 (correction of fact, not of this decision):** the gym's Google Workspace
+  email is on `getstrengthgym.com`, DNS at WPX, not on `getstrength.com` as this ADR says; the
+  gym has no access to `getstrength.com` (`docs/meetings/2026-12-15-email-domain-correction.md`).
+  Read this ADR's `getstrength.com` email lines as applying to `getstrengthgym.com`. Mail on
+  `getstrengthgym.co.nz` is proposed in ADR-012.
 
 ## Context
 ADR-007 chose Route 53 because the only domain then in play, `getstrength.com`, had its DNS

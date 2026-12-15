@@ -4,8 +4,9 @@ How the site's domain, DNS and certificate are set up and checked. Why it works 
 ADR-009 (domain and DNS at Cloudflare) and ADR-007 (CloudFront, OAC, the function).
 
 The site launches on **`getstrengthgym.co.nz`**. The bare domain is canonical and `www`
-returns 301 to it. The old `getstrength.com` is not moved: it stays at WPX with the gym's
-email, and nothing here touches it.
+returns 301 to it. The gym's email is Google Workspace on `getstrengthgym.com`, whose DNS is
+at WPX; nothing here touches it. (Corrected 2026-12-15: this used to say `getstrength.com`,
+which the gym has no access to.)
 
 Every value in `<...>` is a placeholder. **Never commit the real values**: the repo is public.
 
@@ -30,6 +31,8 @@ this repo.
   stays in the Cloudflare zone; the expiry date is kept in the private access record. **Never delete that record.**
 - **No mail** on this domain: `TXT @ "v=spf1 -all"` and `TXT _dmarc "v=DMARC1; p=reject"`.
   If mail is ever wanted, replace both and add MX before anyone uses an address.
+  Planned: Cloudflare Email Routing (ADR-012, proposed). When it goes live, update this line
+  and the `dig` checks below that expect `-all`.
 
 ## Preview: `preview.getstrengthgym.co.nz`
 
@@ -96,7 +99,8 @@ curl -sI https://preview.getstrengthgym.co.nz/      # preview still 200, still n
 ## Rollback
 
 Delete the records you added at Cloudflare. The distributions keep working on their
-CloudFront addresses, and `getstrength.com` is unaffected because nothing here touched it.
+CloudFront addresses, and the gym's email on `getstrengthgym.com` is unaffected because
+nothing here touched it.
 Never delete the certificate's validation CNAME as part of a rollback.
 
 ## Common problems
@@ -116,5 +120,5 @@ Never delete the certificate's validation CNAME as part of a rollback.
 - **No access keys.** Deploys use OIDC (ADR-008).
 - **No IDs in the repo**: no account ID, distribution ID, certificate ARN, CloudFront address
   or bucket name. Use placeholders.
-- Do not let `getstrength.com` lapse or its WPX DNS be removed while anyone uses
-  `@getstrength.com` addresses.
+- Do not let `getstrengthgym.com` lapse or its WPX DNS be removed while the gym uses its
+  Google Workspace email.

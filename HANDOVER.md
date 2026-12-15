@@ -99,15 +99,20 @@ Constraints the build still has to satisfy:
 - Mobile-first, accessible, unique page titles and one H1 per page
 
 ## Watch-outs
-- 🔴 **Do not let getstrength.com lapse, or its WPX DNS be removed, while anyone uses
-  `@getstrength.com` addresses.** Raised 2026-10-11: the client wants rid of the ~$40/month WPX
-  bill and an action says "deregister current site". WPX holds the DNS zone with the gym's email
-  records. The client keeps WPX (ADR-009); the new site does not move getstrength.com.
+- 🔴 **Do not cancel WPX, remove getstrengthgym.com's DNS there, or let getstrengthgym.com
+  lapse.** The gym's Google Workspace (`info@getstrengthgym.com`) is on getstrengthgym.com,
+  and its MX records are in WPX's DNS. Raised 2026-10-11: the client wants rid of the
+  ~$40/month WPX bill. Corrected 2026-12-15: this used to name getstrength.com, which the gym
+  has no access to (`docs/meetings/2026-12-15-email-domain-correction.md`).
+  TODO(confirm): who at the gym has the WPX login.
 - **The site launches on getstrengthgym.co.nz**, not getstrength.com (decided by Johnson, GS-27,
   2026-11-19; ADR-009). Q10 in the brief. Client sign-off minutes TODO(confirm).
-- **Email.** getstrengthgym.co.nz carries no mail (SPF `-all`, DMARC `reject`). The gym's
-  Google Workspace mail stays on getstrength.com, in **WPX's** DNS, which nothing here touches.
-  If mail is ever wanted on the new domain, replace both records first (ADR-009).
+- **Email.** getstrengthgym.co.nz carries no mail yet (SPF `-all`, DMARC `reject`). Plan:
+  Cloudflare Email Routing forwards it to a Gmail inbox Joe chooses, then the site's contact
+  email switches to the new address, only after a test passes (ADR-012, proposed).
+  The quote line "Moving getstrength.com across, keeping your email working" in
+  `docs/requirements.md` may no longer apply: TODO(confirm) with Johnson before changing it,
+  because the client's Google Doc must change with it.
 - **"Unlimited feedback" pulls against "5 weeks".** The two-week checkpoints are the
   protection — if direction is still changing at week 4, move the date, not the price.
 - **No deposit** means the team carries the full risk. Hold the "Not included" line.
