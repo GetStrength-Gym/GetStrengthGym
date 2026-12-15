@@ -3,10 +3,8 @@
 - **Status:** accepted. **Blog parts unused since 2026-10-18:** the client removed the blog
   (`docs/meetings/2026-10-18-website-launch-feature-review.md`, D1). The rest, including
   prices in one data file, still applies.
-- **Note 2026-12-16:** a preview build shows `prices.json` once `confirmedWithClient` has a date,
-  and the labelled sample file only until then (point 5). The launch check is unchanged: no
-  unconfirmed price can reach the live site, and none shows unlabelled in the preview
-  (`docs/meetings/2026-12-16-preview-shows-confirmed-prices.md`).
+  **Note 2026-12-16:** ADR-013 (proposed) supersedes which prices a preview build shows (point 5,
+  first bullet).
 - **Date:** 2026-10-11
 - **Deciders:** Desmond Li, with Johnson Zhang (lead)
 - **Source:** GS-17, scope agreed with the lead. No meeting minutes.

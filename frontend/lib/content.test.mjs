@@ -64,6 +64,10 @@ try {
   const preview = getPrices();
   assert.equal(preview.sample, true, 'preview falls back to the labelled sample until prices are confirmed');
   write('prices.json', confirmedPrices);
+  const samplePrices = read('prices.sample.json');
+  write('prices.sample.json', { ...samplePrices, sample: false });
+  assert.throws(getPrices, /prices\.sample\.json/, 'preview still checks the sample file once prices are confirmed');
+  write('prices.sample.json', samplePrices);
   assert.deepEqual(preview.plans.map(plan => plan.price), [27.99, 35.99, 54.99, 18.99]);
   assert.equal(preview.dayPass.price, 30);
   assert.equal(preview.weeklyPass.price, 45);

@@ -53,7 +53,7 @@ the client sent. Don't fill gaps; ask them.
 6. Keep `prices.sample.json` in the same shape. Its current numbers are the unconfirmed
    observations recorded in Figma on 2026-10-12, displayed only in labelled previews.
    They are not client approval and must not be copied into production without confirmation.
-   They show only if `confirmedWithClient` is set back to `null`.
+   They show only if `confirmedWithClient` is set back to `null` (ADR-013).
 
 ## Update Home and shared details
 
