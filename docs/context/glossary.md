@@ -6,7 +6,7 @@ Add a row the first time a term appears in minutes.
 | Term | Means |
 |------|-------|
 | ADR | Architecture Decision Record: one file per significant decision, in `docs/context/decisions/`. |
-| Preview build | Any build without `SITE_ENV=production`. Shows sample prices and labelled placeholders. Never goes to the live site. |
+| Preview build | Any build without `SITE_ENV=production`. Shows labelled placeholders, and sample prices until the gym has confirmed the real ones. Never goes to the live site. |
 | Production build | A build with `SITE_ENV=production`. Shows only confirmed content, and fails until the prices are confirmed. |
 | Preview site | The copy of the site that deploys automatically on every merge to `main` (ADR-008). Its public address is `preview.` plus the domain, with a `noindex` header so search engines skip it. It is not password protected (ADR-009). |
 | Live site | The public site on the gym's domain. Not launched yet. |
