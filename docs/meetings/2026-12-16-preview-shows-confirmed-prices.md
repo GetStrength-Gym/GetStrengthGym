@@ -23,8 +23,8 @@ Show the gym's confirmed prices on the preview site, not only in the live build.
 - **D1** — Once `confirmedWithClient` in `prices.json` has a date, preview builds show `prices.json`
   without the label, the same as the live site. While it is null, previews still show the labelled
   sample and a production build still fails. This replaces one rule of ADR-006, so it needs
-  Johnson's confirmation. (proposed by: Kevin; Johnson's confirmation TODO(confirm))
-  **Confirmed by Johnson** on Discord, as recorded in the approval on PR #51.
+  Johnson's confirmation. (proposed by: Kevin; confirmed by: Johnson, on
+  Discord, as recorded in the approval on PR #51)
 
 ## Actions
 | # | Action | Owner | Due |
