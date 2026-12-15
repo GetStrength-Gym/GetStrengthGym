@@ -80,7 +80,8 @@ needs `alt` text describing what is visible; the hero video is decorative, so it
 The build fails if a file is missing, its path's case differs from the file, or alt text is empty.
 
 1. Use only photos the client has approved, with permission for anyone in them. Leave out
-   anything showing a number plate.
+   anything showing a number plate. Give each slot its own shot: a different crop of a photo
+   already on the site still reads as a repeat. `npm test` fails if one file fills two slots.
 2. Resize before adding, as JPEG:
    - 2880px wide for the full-width Train together and About story photos (about 400–700 KB);
    - 1600×800 for the member photos (`homeMembers`);

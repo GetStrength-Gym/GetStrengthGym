@@ -20,9 +20,24 @@ one is framed properly.
   were shown in a 220px-tall strip taken from the middle, which cut off the lifter's head on
   "Experienced coaching".
 
+### Repeated photos
+- Seven shots appeared two or three times, as different crops or near-identical frames: the
+  deadlift lockout, the lifter gripping the bar, the member deadlifting, the gym floor in use, the
+  two members chatting, the group between sets, and the lifter looking down. All five testimonial
+  photos repeated a shot used elsewhere, and so did the Contact and Events headers.
+- The "Inside the gym" close-up of loaded plates showed the same stand as About's header photo.
+- The client's shared album "Get Strength Gym" (47 photos and the drone video; link held by Kevin,
+  not in the public repo) has unused shots for these slots.
+
 ## Decisions
 - **D1** — From 600px these cards show their photo at 4:3, framed above centre, so faces stay in
   view. Phones keep the small photo beside the text. (decided by: Kevin)
+- **D2** — Each shot fills one slot. Ten unused album photos replace the repeats: two in the About
+  gallery, two on What we offer, all five testimonial cards and the Contact header. The Events
+  header takes the lifter gripping the bar. The eight crops no longer used are deleted.
+  (decided by: Kevin)
+- **D3** — What we offer's "Personal training & coaching" card shows coach Raynan Mishra, from a
+  different portrait than his profile. (proposed by Claude; Kevin to confirm in review)
 
 ## Actions
 - None.
@@ -35,3 +50,5 @@ one is framed properly.
 
 ## Promoted to
 - D1 → `frontend/app/globals.css` (`.benefit-photo`)
+- D2, D3 → `frontend/content/photos.json`, `frontend/public/images/gym/`, a check in
+  `frontend/lib/content.test.mjs`, and `docs/maintenance/content-changes.md`

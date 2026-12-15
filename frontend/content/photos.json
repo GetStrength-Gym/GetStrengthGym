@@ -21,8 +21,8 @@
       "alt": "Wide view of the gym floor with marked lifting platforms and squat racks"
     },
     {
-      "src": "/images/gym/loaded-squat-rack.jpg",
-      "alt": "Squat rack loaded with blue, yellow and red weight plates"
+      "src": "/images/gym/member-under-the-banners.jpg",
+      "alt": "Member resting by a rack in front of GetStrength banners"
     },
     {
       "src": "/images/gym/member-deadlifting.jpg",
@@ -37,22 +37,22 @@
       "alt": "Member standing by a loaded barbell on a marked platform"
     },
     {
-      "src": "/images/gym/racks-by-roller-door.jpg",
-      "alt": "Racks and loaded barbells near the roller door"
+      "src": "/images/gym/member-at-the-pulldown.jpg",
+      "alt": "Member training on a cable machine, seen from behind"
     },
     {
-      "src": "/images/gym/deadlift-close-up.jpg",
-      "alt": "Member gripping a loaded barbell before a deadlift"
+      "src": "/images/gym/racks-by-roller-door.jpg",
+      "alt": "Racks and loaded barbells near the roller door"
     }
   ],
   "aboutOffers": [
     {
-      "src": "/images/gym/members-training-tall.jpg",
-      "alt": "Members training across the gym floor"
+      "src": "/images/gym/gym-through-the-plates.jpg",
+      "alt": "View down the gym floor past red weight plates on a rack"
     },
     {
-      "src": "/images/gym/members-talking-at-the-bar.jpg",
-      "alt": "A member talking two others through a session at the bar"
+      "src": "/images/gym/coach-by-the-plates.jpg",
+      "alt": "Coach Raynan Mishra leaning on a weight plate stand"
     },
     {
       "src": "/images/gym/lifter-before-a-lift.jpg",
@@ -61,32 +61,32 @@
   ],
   "homeMembers": [
     {
-      "src": "/images/gym/lifter-gripping-bar-wide.jpg",
-      "alt": "Lifter gripping a loaded barbell before a deadlift"
+      "src": "/images/gym/member-on-the-rack-wide.jpg",
+      "alt": "Member in a lifting belt leaning on a rack between sets"
     },
     {
-      "src": "/images/gym/member-deadlifting-wide.jpg",
-      "alt": "Member deadlifting on a marked platform while others train behind"
+      "src": "/images/gym/machines-and-benches-wide.jpg",
+      "alt": "Cable machine and blue benches beside the dumbbell racks"
     },
     {
-      "src": "/images/gym/members-chatting-wide.jpg",
-      "alt": "Two members chatting and smiling between sets"
+      "src": "/images/gym/bench-press-blue-plate-wide.jpg",
+      "alt": "Member bench pressing with blue and red weight plates"
     },
     {
-      "src": "/images/gym/deadlift-lockout-wide.jpg",
-      "alt": "Lifter locking out a deadlift while a member watches"
+      "src": "/images/gym/lift-in-motion-wide.jpg",
+      "alt": "Lifter moving a loaded barbell, blurred by motion"
     },
     {
-      "src": "/images/gym/lifter-focus-wide.jpg",
-      "alt": "Lifter looking down, focusing before a lift"
+      "src": "/images/gym/dumbbells-and-benches-wide.jpg",
+      "alt": "Dumbbell rack and blue benches in the training area"
     }
   ],
   "eventsHero": {
-    "src": "/images/gym/deadlift-lockout-wide.jpg",
-    "alt": "Lifter locking out a deadlift while a member watches"
-  },
-  "contactHero": {
     "src": "/images/gym/lifter-gripping-bar-wide.jpg",
     "alt": "Lifter gripping a loaded barbell before a deadlift"
+  },
+  "contactHero": {
+    "src": "/images/gym/bench-uprights-wide.jpg",
+    "alt": "Bench press uprights lined up along the gym wall"
   }
 }
