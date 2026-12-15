@@ -23,4 +23,4 @@ Never edit an accepted ADR to change the decision. Write a new one and mark the 
 | [ADR-009](ADR-009-cloudflare-dns-getstrengthgym-co-nz.md) | Launch on getstrengthgym.co.nz, with DNS at Cloudflare (DNS only) | accepted 2026-11-30; production: see ADR-010 |
 | [ADR-010](ADR-010-production-deploys.md) | Production deploys: a fresh distribution, a manual approved workflow | proposed 2026-12-13 |
 | [ADR-011](ADR-011-shared-waf-web-acl.md) | Production reuses the preview's WAF web ACL | proposed 2026-12-13 |
-| [ADR-013](ADR-013-preview-shows-confirmed-prices.md) | The preview shows the confirmed prices once there are any | proposed 2026-12-16 |
+| [ADR-013](ADR-013-preview-shows-confirmed-prices.md) | The preview shows the confirmed prices once there are any | accepted 2026-12-16 |

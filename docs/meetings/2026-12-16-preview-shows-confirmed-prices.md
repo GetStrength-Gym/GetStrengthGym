@@ -23,21 +23,22 @@ Show the gym's confirmed prices on the preview site, not only in the live build.
 - **D1** — Once `confirmedWithClient` in `prices.json` has a date, preview builds show `prices.json`
   without the label, the same as the live site. While it is null, previews still show the labelled
   sample and a production build still fails. This replaces one rule of ADR-006, so it needs
-  Johnson's confirmation. (proposed by: Kevin; Johnson's confirmation TODO(confirm))
+  Johnson's confirmation. (proposed by: Kevin; confirmed by: Johnson, on
+  Discord, as recorded in the approval on PR #51)
 
 ## Actions
 | # | Action | Owner | Due |
 |---|--------|-------|-----|
-| A1 | Confirm D1 on GS-46 or PR #51, then mark ADR-013 accepted | Johnson | Before PR #51 merges |
+| A1 | Confirm D1 on GS-46 or PR #51, then mark ADR-013 accepted. **Done 2026-12-16** | Johnson | Before PR #51 merges |
 
 ## Open questions
 - **Q1** — Is Johnson happy for the preview to show the confirmed prices without the label?
-  (needs: Johnson)
+  (needs: Johnson) **Answered: yes** (PR #51 approval).
 
 ## Client-supplied facts
 - None. The prices are those approved on 2026-12-14.
 
 ## Promoted to
-- D1 → `frontend/lib/content.ts` (`getPrices`), ADR-013 (proposed; supersedes one rule of ADR-006),
+- D1 → `frontend/lib/content.ts` (`getPrices`), ADR-013 (accepted; supersedes one rule of ADR-006),
   `docs/maintenance/content-changes.md`, `README.md`, `CLAUDE.md`, the glossary and the project
   brief changelog
