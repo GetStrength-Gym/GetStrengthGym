@@ -60,7 +60,7 @@ out of the repo.
 ## Open items
 - Update the list prices above if AWS changes them.
 - **CloudFront's flat-rate pricing plans**, which bundle WAF, are compared under GS-40 **after
-  launch**, using list prices only (`docs/meetings/2026-12-15-production-deploy-decisions.md` D4).
+  launch** (`docs/meetings/2026-12-15-production-deploy-decisions.md` D4).
   Until then both distributions stay on pay-as-you-go (ADR-010). Two things block a plan today:
   - a plan can't use a web ACL shared with another distribution. Each distribution would need its
     own, which undoes this ADR;

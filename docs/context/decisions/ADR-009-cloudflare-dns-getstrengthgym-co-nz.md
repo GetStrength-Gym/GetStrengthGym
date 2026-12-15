@@ -12,6 +12,10 @@
   gym has no access to `getstrength.com` (`docs/meetings/2026-12-15-email-domain-correction.md`).
   Read this ADR's `getstrength.com` email lines as applying to `getstrengthgym.com`. Mail on
   `getstrengthgym.co.nz` is proposed in ADR-012.
+- **Note 2026-12-15 (open items, not this decision):** the sitemap, `robots.txt` and canonical
+  URL open item was resolved by PR #46 (built from the `SITE_URL` variable), and the production
+  deploy mechanism by ADR-010 (proposed) and PR #53. Both items are kept as written under Open
+  items.
 
 ## Context
 ADR-007 chose Route 53 because the only domain then in play, `getstrength.com`, had its DNS
@@ -130,11 +134,9 @@ any nameserver change). Both are accepted ADRs and are not edited.
 - TODO(confirm): `getstrength.co.nz`, and the gym's Google Maps listing's website link.
 - TODO(confirm): the enquiry address in `frontend/content/site.json` is on
   `getstrengthgym.com`, not this domain. This domain is set to refuse mail.
-- **Resolved 2026-12-15:** sitemap, `robots.txt` and canonical URLs are built from the GitHub
-  variable `SITE_URL`, so no domain is in code or config (PR #46; ADR-010, "robots.txt, sitemap
-  and canonical URLs").
-- **Resolved 2026-12-15:** production deploys through its own approved workflow (PR #53; ADR-010,
-  proposed).
+- TODO(confirm): sitemap, `robots.txt` and canonical URLs. A canonical URL or sitemap needs
+  the domain at build time, which ADR-008 keeps out of code and config.
+- TODO(confirm): the production deploy mechanism (ADR-008: its own workflow and ADR).
 
 ## Revisit if
 - The domain is transferred away from Cloudflare Registrar → the zone can move, and Route 53

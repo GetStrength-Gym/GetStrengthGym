@@ -50,8 +50,8 @@ Answer the open TODO(confirm) items in ADR-010 and ADR-011, and record how produ
   pass (decided by: Johnson).
 - **D3** — Manual access is through IAM Identity Center, with the SSO profile
   `getstrength-production`, set up with `aws configure sso` (decided by: Johnson).
-- **D4** — Flat-rate CloudFront plans are compared under GS-40 after launch, using list prices
-  only. Nothing changes before launch (decided by: Johnson).
+- **D4** — Flat-rate CloudFront plans are compared under GS-40 after launch. Nothing changes
+  before launch (decided by: Johnson).
 
 ## Actions
 | # | Action | Owner | Due |
