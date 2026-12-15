@@ -4,7 +4,10 @@
 #   secret   PRODUCTION_BUCKET (bucket name only, no s3://)
 #   secret   PRODUCTION_CLOUDFRONT_DISTRIBUTION_ID
 #   variable SITE_URL
-# Rollback: run it again with the last good commit.
+# Rollback: run it again with the last good commit. Use the full 40-character SHA.
+# The commit must be b4d3f2a (the #47 merge) or later: older commits fail a production
+# build because prices were not yet confirmed, and commits before 19a70ef also have no
+# check:seo or SITE_URL handling. It also needs a successful "Deploy preview" run.
 name: Deploy production
 
 on:
@@ -82,6 +85,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: production
+    # One deploy at a time. cancel-in-progress is false, so a running deploy is never stopped,
+    # but GitHub keeps only ONE waiting run: a third run cancels the second one while it waits.
+    # Check the Actions tab before starting another.
     concurrency:
       group: deploy-production
       cancel-in-progress: false
