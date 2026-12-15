@@ -38,6 +38,8 @@ one is framed properly.
   (decided by: Kevin)
 - **D3** — What we offer's "Personal training & coaching" card shows coach Raynan Mishra, from a
   different portrait than his profile. (proposed by Claude; Kevin to confirm in review)
+- **D4** — What we offer's "Competition prep" photo is cropped lower from the same shot, as the
+  card cut the lifter off at the chest. (decided by: Kevin)
 
 ## Actions
 - None.
@@ -50,5 +52,6 @@ one is framed properly.
 
 ## Promoted to
 - D1 → `frontend/app/globals.css` (`.benefit-photo`)
+- D4 → `frontend/public/images/gym/lifter-before-a-lift.jpg`
 - D2, D3 → `frontend/content/photos.json`, `frontend/public/images/gym/`, a check in
   `frontend/lib/content.test.mjs`, and `docs/maintenance/content-changes.md`
