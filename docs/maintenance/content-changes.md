@@ -27,14 +27,14 @@ The build mode comes from the `SITE_ENV` environment variable.
 
 | | Preview (default) | Production (`SITE_ENV=production`) |
 |---|---|---|
-| Prices | `prices.sample.json`, labelled "Unconfirmed prices and terms — preview only" | `prices.json` |
+| Prices | `prices.json` once `confirmedWithClient` has a date; until then `prices.sample.json`, labelled "Unconfirmed prices and terms — preview only" | `prices.json` |
 | Events | `events.sample.json`, labelled "Sample events — preview only" | `events.json` |
 | Unconfirmed content (email, staffed hours) | labelled placeholders | left out |
 | Launch check | — | build **fails** if `confirmedWithClient` is `null` |
 
 **Anything other than `SITE_ENV=production` counts as preview**, including a plain
 `npm run build`. Never upload a build made without `SITE_ENV=production` to the live site,
-or the sample prices and placeholders go live with it.
+or the sample events and placeholders go live with it.
 
 There is no blog: it was removed per the 2026-10-18 meeting. Use only the words and facts
 the client sent. Don't fill gaps; ask them.
@@ -53,6 +53,7 @@ the client sent. Don't fill gaps; ask them.
 6. Keep `prices.sample.json` in the same shape. Its current numbers are the unconfirmed
    observations recorded in Figma on 2026-10-12, displayed only in labelled previews.
    They are not client approval and must not be copied into production without confirmation.
+   They show only if `confirmedWithClient` is set back to `null` (ADR-013).
 
 ## Update Home and shared details
 
@@ -80,12 +81,16 @@ needs `alt` text describing what is visible; the hero video is decorative, so it
 The build fails if a file is missing, its path's case differs from the file, or alt text is empty.
 
 1. Use only photos the client has approved, with permission for anyone in them. Leave out
-   anything showing a number plate.
+   anything showing a number plate. Give each slot its own shot: a different crop of a photo
+   already on the site still reads as a repeat. `npm test` fails if one file fills two slots.
 2. Resize before adding, as JPEG:
    - 2880px wide for the full-width Train together and About story photos (about 400–700 KB);
-   - 1600×800 for the member photos (`homeMembers`);
+   - 1600×800 for the member photos (`homeMembers`) and the Events and Contact headers; pick a sharp
+     header photo with little detail on the left, where the text sits;
    - 1200×800 for the About gallery;
    - 800×1200 for the Why GS Gym cards and 800×1000 for What we offer (portrait).
+     For a whole lift, use a 1200×900 landscape with the lifter near the middle: these cards are
+     wide from 600px, and phones show only the middle of the photo.
 3. Remove location data. Keep the photographer's copyright (`qbkl.media` for the
    2026-11-09 album).
 4. Put the file in `frontend/public/images/gym/` and point the slot at it.
@@ -231,7 +236,8 @@ Before you start:
   these commands only as a fallback when it is unavailable.
 - **Only deploy a commit that has already deployed to preview** (a green **Deploy preview** run
   for that commit).
-- **A production build fails until prices are confirmed** (`confirmedWithClient`, GS-46).
+- **A production build fails while `confirmedWithClient` is `null`.** Prices were confirmed
+  2026-12-14 (GS-46).
 - Who is allowed to run this: TODO(confirm), for Johnson.
 - Sign in with IAM Identity Center (SSO), never access keys. The profile name and how a person
   gets one: TODO(confirm), for Johnson; no doc describes them yet.

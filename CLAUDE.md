@@ -67,7 +67,8 @@ Read the ADRs; this is a summary, not the decision.
 - **ADR-006 (accepted):** content as files — prices in `frontend/content/prices.json`, site
   details in `frontend/content/site.json`, events in `frontend/content/events.json`, validated at build time (its blog-post parts are
   unused since the blog was removed). **`SITE_ENV=production` is required for production
-  builds**; anything else is a preview build with sample prices and labelled placeholders.
+  builds**; anything else is a preview build with labelled placeholders, and sample prices only
+  while `confirmedWithClient` in `prices.json` is null.
 - **ADR-005 (accepted):** **Next.js with `output: 'export'`.** Static `out/` uploaded to AWS.
   No server runtime. Needs `trailingSlash: true` for clean URLs on S3/CloudFront, and
   `next/image` needs `unoptimized: true` or a custom loader — there is no optimizer at runtime.
@@ -77,9 +78,9 @@ Read the ADRs; this is a summary, not the decision.
 still promises the form is free), the week-1 preview mechanism on AWS, and the ongoing
 content-update terms.
 
-**The client has not yet agreed to AWS running costs.** `docs/requirements.md` now states a
-small monthly cost on GetStrength's own AWS account, but the Google Doc the client reads still
-says hosting is free until it is re-uploaded. Never imply the client has agreed until they have.
+**The client agreed to AWS running costs** (reported 2026-12-14,
+`docs/meetings/2026-12-14-price-and-running-cost-confirmation.md`; date and written form
+TODO(confirm)). Make sure the Google Doc the client reads matches `docs/requirements.md`.
 
 Binding constraints the build has to keep satisfying:
 

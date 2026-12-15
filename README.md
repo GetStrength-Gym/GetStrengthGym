@@ -29,7 +29,7 @@ maintenance team, who change a file here and redeploy
   except a CDN in front of a private bucket.
 - **Content as files.** Site details, prices and photos are JSON files, validated on every
   build.
-- **Two build modes.** A preview build shows sample prices and labelled placeholders. A
+- **Two build modes.** A preview build shows the confirmed prices and labelled placeholders. A
   production build shows only what the gym has confirmed.
 - **Automatic preview.** Every merge to `main` that changes the site redeploys the preview.
 
@@ -100,7 +100,7 @@ on every pull request.
   application server runs in production.
 - **Content as files** ([ADR-006](docs/context/decisions/ADR-006-content-as-files.md)).
   Site details live in `frontend/content/site.json` and photo choices in `photos.json`.
-  Real prices live in `prices.json`, and preview builds show `prices.sample.json` instead.
+  Prices live in `prices.json`; preview builds show `prices.sample.json` only while they are unconfirmed.
   The build validates the content and fails with the file and field at fault.
 - **Delivery** ([ADR-007](docs/context/decisions/ADR-007-aws-delivery-route53-oac.md)). A
   private S3 bucket sits behind CloudFront. A CloudFront Function serves `/about/` from
@@ -118,12 +118,12 @@ a plain `npm run build`, is a preview build.
 
 | | Preview (default) | Production (`SITE_ENV=production`) |
 |---|---|---|
-| Prices shown | `prices.sample.json`, labelled "preview only" | `prices.json` |
+| Prices shown | `prices.json` once confirmed; until then `prices.sample.json`, labelled "preview only" | `prices.json` |
 | Unconfirmed content (coach, services, email…) | labelled placeholders | left out |
 | Price checks | both price files validated; client confirmation not needed | `prices.json` validated; the build **fails** until the client has confirmed the prices |
 
 > [!CAUTION]
-> Never upload a preview build to the live site. The sample prices and placeholders would go
+> Never upload a preview build to the live site. The sample events and placeholders would go
 > live with it.
 
 ## Deploying

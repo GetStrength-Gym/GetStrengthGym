@@ -199,8 +199,9 @@ function readPricesFile(filename: string): Prices {
  * Prices for this build.
  * - Production: content/prices.json, and the build fails unless the client has confirmed
  *   them (the launch check). The sample file is never read.
- * - Preview: content/prices.sample.json. prices.json is still validated so mistakes in it
- *   show up on everyday builds, not first at deploy time.
+ * - Preview: the same prices once the client has confirmed them, and the labelled
+ *   content/prices.sample.json until then (ADR-013). Both files are always validated, so
+ *   mistakes in either show up on everyday builds, not first at deploy time.
  */
 export function getPrices(): Prices {
   const real = readPricesFile("prices.json");
@@ -221,7 +222,7 @@ export function getPrices(): Prices {
 
   const sample = readPricesFile("prices.sample.json");
   if (!sample.sample) fail("content/prices.sample.json", `"sample" must be true`);
-  return sample;
+  return real.confirmedWithClient === null ? sample : real;
 }
 
 // ---------------------------------------------------------------------------
