@@ -1,0 +1,172 @@
+# Deploy one approved commit to the LIVE site, by hand (ADR-010).
+# Needs these values in the GitHub `production` environment, never in this public repo:
+#   secret   PRODUCTION_AWS_ROLE_ARN
+#   secret   PRODUCTION_BUCKET (bucket name only, no s3://)
+#   secret   PRODUCTION_CLOUDFRONT_DISTRIBUTION_ID
+#   variable SITE_URL
+# Rollback: run it again with the last good commit.
+name: Deploy production
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Full 40-character commit SHA on main that has already deployed to preview
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Check the branch and the SHA format
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Run this workflow from main only."
+            exit 1
+          fi
+          if ! [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::sha must be the full 40-character lowercase commit SHA."
+            exit 1
+          fi
+
+      - name: Check out full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The environment's branch rule checks the ref this workflow runs from, not the SHA
+      # input, so this check must stay (ADR-010).
+      - name: Check the commit is on main
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          if ! git merge-base --is-ancestor "$SHA" origin/main; then
+            echo "::error::$SHA is not a commit on main."
+            exit 1
+          fi
+
+      - name: Check the commit deployed to preview
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ inputs.sha }}
+        run: |
+          runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-preview.yml/runs?head_sha=$SHA&branch=main&status=success&per_page=1" --jq .total_count)"
+          if ! [ "$runs" -ge 1 ]; then
+            echo "::error::No successful Deploy preview run on main for $SHA. Deploy it to preview first."
+            exit 1
+          fi
+
+      # Written here, not after the upload, so the approver sees it before approving.
+      - name: Write the summary
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          {
+            echo "### Production deploy requested"
+            echo "- Commit: \`$SHA\` (on main, deployed to preview)"
+            echo "- Triggered by: $GITHUB_TRIGGERING_ACTOR"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      # Passes only true/false to the script, so no value can reach the log. If SITE_URL is
+      # missing from the environment, GitHub falls back to the repository's preview value and
+      # this check passes; the production build then rejects it (getSiteUrl).
+      - name: Check the production environment values are set
+        env:
+          PRODUCTION_AWS_ROLE_ARN_SET: ${{ secrets.PRODUCTION_AWS_ROLE_ARN != '' }}
+          PRODUCTION_BUCKET_SET: ${{ secrets.PRODUCTION_BUCKET != '' }}
+          PRODUCTION_CLOUDFRONT_DISTRIBUTION_ID_SET: ${{ secrets.PRODUCTION_CLOUDFRONT_DISTRIBUTION_ID != '' }}
+          SITE_URL_SET: ${{ vars.SITE_URL != '' }}
+        run: |
+          missing=""
+          for name in PRODUCTION_AWS_ROLE_ARN PRODUCTION_BUCKET PRODUCTION_CLOUDFRONT_DISTRIBUTION_ID SITE_URL; do
+            flag="${name}_SET"
+            if [ "${!flag}" != "true" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Not set in the GitHub production environment:$missing"
+            exit 1
+          fi
+
+      - name: Check out the commit to deploy
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.sha }}
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22 # same major as frontend/Dockerfile (node:22-alpine)
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build (production)
+        working-directory: frontend
+        env:
+          SITE_ENV: production
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: npm run build
+
+      - name: Check robots.txt, sitemap and canonicals
+        working-directory: frontend
+        env:
+          SITE_ENV: production
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: npm run check:seo
+
+      - name: Refuse a preview build
+        working-directory: frontend
+        run: |
+          if grep -rqi "preview only" out; then
+            echo "::error::out/ contains \"preview only\": this looks like a preview build. Nothing was uploaded."
+            exit 1
+          fi
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ secrets.PRODUCTION_AWS_ROLE_ARN }}
+          aws-region: ap-southeast-2
+          mask-aws-account-id: true
+
+      # The same three passes as deploy-preview.yml, which explains the order and the caching.
+      # Keep the two in step.
+      - name: Upload to the production bucket
+        working-directory: frontend
+        env:
+          BUCKET: s3://${{ secrets.PRODUCTION_BUCKET }}
+        run: |
+          aws s3 sync out/_next/static/ "$BUCKET/_next/static/" --cache-control "public,max-age=31536000,immutable"
+          aws s3 sync out/ "$BUCKET" --delete --exclude "_next/static/*" --cache-control "public,max-age=0,s-maxage=86400,must-revalidate"
+          aws s3 sync out/_next/static/ "$BUCKET/_next/static/" --delete --cache-control "public,max-age=31536000,immutable"
+
+      - name: Invalidate CloudFront
+        env:
+          DISTRIBUTION_ID: ${{ secrets.PRODUCTION_CLOUDFRONT_DISTRIBUTION_ID }}
+        run: aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*"
