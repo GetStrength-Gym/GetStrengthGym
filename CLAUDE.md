@@ -94,11 +94,13 @@ Binding constraints the build has to keep satisfying:
 - Mobile-first at 375px, WCAG 2.2 AA basics, unique page title and one H1 per page
 
 ## Hard hazard — DNS and email
-The gym's email (Google Workspace MX) stays on getstrength.com, in WPX's DNS panel, which we
-do not control; the client keeps WPX and nothing we do touches it. The hazard comes back only if
-the new domain is to carry mail: then replace its SPF and DMARC records and add MX first.
-Do not cancel WPX or let getstrength.com lapse while anyone uses an @getstrength.com address,
-because that mail depends on WPX's DNS.
+The gym's email is Google Workspace on **getstrengthgym.com**, with its MX records in WPX's DNS
+panel, which we do not control; nothing we do touches it. Do not cancel WPX, remove that DNS
+or let getstrengthgym.com lapse while the gym uses it: `info@getstrengthgym.com` depends on it.
+(Corrected 2026-12-15: the docs used to say getstrength.com, which the gym has no access to;
+`docs/meetings/2026-12-15-email-domain-correction.md`.)
+getstrengthgym.co.nz refuses mail until Cloudflare Email Routing goes live (ADR-012, proposed);
+switch the site's contact email only after forwarding is tested.
 
 ## Client-facing docs are duplicated
 `docs/requirements.md` also lives as a Google Doc (link in `HANDOVER.md`). Change one,

@@ -144,7 +144,7 @@ a plain `npm run build`, is a preview build.
 - AWS identifiers live in the repository's secrets and variables, never in files here.
 
 > [!WARNING]
-> The gym's email depends on getstrength.com's DNS records at the old host. Nothing here
+> The gym's email depends on getstrengthgym.com's DNS records at WPX. Nothing here
 > moves that domain; never let it lapse or its DNS be removed while the gym uses it. See
 > [HANDOVER.md](HANDOVER.md#watch-outs).
 

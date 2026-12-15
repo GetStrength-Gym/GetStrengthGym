@@ -72,8 +72,9 @@ contacts or account ownership without current-owner confirmation.
 | Teespring / Amazon | Old-owner product sales | Old business | Excluded from gym-only site |
 | YouTube | Videos/testimonials | Current-gym ownership unconfirmed | Use only a confirmed destination; embed, do not self-host |
 | Instagram — `https://www.instagram.com/getstrengthgym/` | Current gym profile, recorded in Figma | Current gym | Link out; no Facebook |
-| WPX hosting | Old site + **the DNS zone holding the email records** (~$40/month) | GetStrength | **Kept by the client** (ADR-009); getstrength.com is not moved |
-| Google Workspace | Gym email on getstrength.com — MX records live in WPX DNS; none on getstrengthgym.co.nz | GetStrength | **Must not break** |
+| WPX hosting | Old site + **the DNS zone for getstrengthgym.com, holding the email records** (~$40/month) | GetStrength | **Kept by the client** (ADR-009); login holder TODO(confirm) |
+| Google Workspace | Gym email on **getstrengthgym.com** (`info@`), MX records in WPX DNS. Corrected 2026-12-15: not getstrength.com, which the gym has no access to | GetStrength | **Must not break** |
+| Cloudflare Email Routing (planned) | Forwards `getstrengthgym.co.nz` mail to a Gmail inbox, TODO(confirm) | GetStrength | ADR-012, proposed |
 | WooCommerce store on old site | Unknown if still taking orders | — | Unresolved (D1) |
 
 ## Open questions
