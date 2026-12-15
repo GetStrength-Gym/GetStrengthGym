@@ -55,8 +55,8 @@
       "alt": "Coach Raynan Mishra leaning on a weight plate stand"
     },
     {
-      "src": "/images/gym/lifter-before-a-lift.jpg",
-      "alt": "Belted lifter focusing before a lift"
+      "src": "/images/gym/lifter-setting-up-a-deadlift.jpg",
+      "alt": "Lifter bending to grip a loaded barbell before a deadlift"
     }
   ],
   "homeMembers": [
@@ -73,8 +73,8 @@
       "alt": "Member bench pressing with blue and red weight plates"
     },
     {
-      "src": "/images/gym/lift-in-motion-wide.jpg",
-      "alt": "Lifter moving a loaded barbell, blurred by motion"
+      "src": "/images/gym/lifter-before-a-lift-wide.jpg",
+      "alt": "Lifter looking down, focusing before a lift"
     },
     {
       "src": "/images/gym/dumbbells-and-benches-wide.jpg",
@@ -82,8 +82,8 @@
     }
   ],
   "eventsHero": {
-    "src": "/images/gym/lifter-gripping-bar-wide.jpg",
-    "alt": "Lifter gripping a loaded barbell before a deadlift"
+    "src": "/images/gym/lift-in-motion-wide.jpg",
+    "alt": "Lifter moving a loaded barbell, blurred by motion"
   },
   "contactHero": {
     "src": "/images/gym/bench-uprights-wide.jpg",

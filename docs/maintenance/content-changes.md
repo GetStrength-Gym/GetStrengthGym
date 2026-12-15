@@ -87,6 +87,8 @@ The build fails if a file is missing, its path's case differs from the file, or 
    - 1600×800 for the member photos (`homeMembers`);
    - 1200×800 for the About gallery;
    - 800×1200 for the Why GS Gym cards and 800×1000 for What we offer (portrait).
+     For a whole lift, use a 1200×900 landscape with the lifter near the middle: these cards are
+     wide from 600px, and phones show only the middle of the photo.
 3. Remove location data. Keep the photographer's copyright (`qbkl.media` for the
    2026-11-09 album).
 4. Put the file in `frontend/public/images/gym/` and point the slot at it.

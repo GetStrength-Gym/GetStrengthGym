@@ -40,6 +40,10 @@ one is framed properly.
   different portrait than his profile. (proposed by Claude; Kevin to confirm in review)
 - **D4** — What we offer's "Competition prep" photo is cropped lower from the same shot, as the
   card cut the lifter off at the chest. (decided by: Kevin)
+- **D5** — Changes D4 the same day: the tall shot still lost part of the lift in a wide card, so
+  "Competition prep" now shows the lifter setting up a deadlift, whole, with the bar and plates.
+  That shot leaves the Events header, which takes the motion-blurred lift from the testimonials;
+  the lifter looking down goes to that testimonial card. (decided by: Kevin)
 
 ## Actions
 - None.
@@ -52,6 +56,7 @@ one is framed properly.
 
 ## Promoted to
 - D1 → `frontend/app/globals.css` (`.benefit-photo`)
-- D4 → `frontend/public/images/gym/lifter-before-a-lift.jpg`
+- D4 → replaced by D5
+- D5 → `frontend/content/photos.json`, `frontend/public/images/gym/`
 - D2, D3 → `frontend/content/photos.json`, `frontend/public/images/gym/`, a check in
   `frontend/lib/content.test.mjs`, and `docs/maintenance/content-changes.md`
