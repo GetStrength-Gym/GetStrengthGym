@@ -1,6 +1,7 @@
 # ADR-013: The preview shows the confirmed prices once there are any
 
-- **Status:** proposed — 2026-12-16. Johnson's confirmation TODO(confirm), on GS-46 or PR #51.
+- **Status:** accepted — 2026-12-16. Johnson confirmed it on Discord ("yes I approved"), as
+  recorded in the approval on PR #51.
 - **Date:** 2026-12-16
 - **Deciders:** Johnson Zhang (lead), Kevin Wang
 - **Source:** GS-46; `docs/meetings/2026-12-16-preview-shows-confirmed-prices.md`.
