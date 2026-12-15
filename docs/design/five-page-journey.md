@@ -117,7 +117,7 @@ and location. Gym photos run through Home and About separately (GS-23).
 ## 6. Memberships on Home — `/#memberships`
 
 Four display-only cards follow Figma order: Standard, Flexible, Coaching,
-Student/sub-junior. Stack on phones; use four columns at the reference desktop width.
+Sub-junior and undergraduate. Stack on phones; use four columns at the reference desktop width.
 Place the separate casual-day-pass block below. Do not add per-plan buttons, a How joining
 works guide or a separate Gym page. Since 2026-11-25 (`docs/meetings/2026-11-25-join-under-pricing.md`
 D1) the section ends with one "Ready to join?" panel: a line on signing up online through Debit
@@ -125,16 +125,10 @@ Success, Join GS Gym, and "Questions first? Contact us". The existing bottom CTA
 says Join GS Gym and goes to Debit Success; the header Join action remains (the footer's was
 removed 2026-11-23, D7).
 
-| Plan | Observed weekly amount (NZD) | Terms needing gym approval |
-|---|---|---|
-| Standard | $27.99 | 12-month minimum; $45 one-off payment |
-| Flexible | $35.99 | Description says no minimum; payment summary says 12 months; $45 one-off payment |
-| Coaching | $54.99 | Description says no minimum; payment summary says 12 months; $45 one-off payment |
-| Student/sub-junior | $18.99 | 12-month minimum; $45 one-off payment |
-
-These are observations recorded in Figma on 2026-10-12, not approved current prices.
-Label unconfirmed observations in preview. Production still requires client-confirmed
-values under ADR-006; do not set `confirmedWithClient` from a Figma observation.
+The gym confirmed the prices, joining fee, minimum terms and cancellation period on 2026-12-14
+(`docs/meetings/2026-12-14-price-and-running-cost-confirmation.md`). They live only in
+`frontend/content/prices.json`, and preview and production both show them (ADR-013). A price change
+still needs the gym's confirmation; do not set `confirmedWithClient` from a Figma observation.
 
 The day pass is absent from the observed form. Its price is $30 a visit (agreed with the
 client, reported 2026-11-10), and a weekly pass is $45. Both are bought by walking in, or contacting the gym online first (2026-11-16 client meeting, D6, D7), so a one-off visitor is never sent to the direct-debit form.
@@ -189,8 +183,7 @@ imply delivery works until tested, or invent an inbox, number or data-retention 
 ## 10. Remaining confirmations
 
 Coach/story/services; photography and permission; logo rights/original asset; membership
-prices, conflicting terms, inclusions and fees; day-pass price/purchase; join-form
-ownership; access/viewing hours; inbox/phone; privacy and form delivery; testimonial
+inclusions; join-form ownership; access/viewing hours; inbox/phone; privacy and form delivery; testimonial
 footage/permission; approved YouTube destination; client sign-off authority. These do not
 reopen resolved page or button decisions.
 

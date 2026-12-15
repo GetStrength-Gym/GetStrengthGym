@@ -67,7 +67,7 @@ npm run dev
 ```
 
 Run the `npm` commands below directly in `frontend/`. For a production build, use
-`SITE_ENV=production npm run build`.
+`SITE_ENV=production SITE_URL=https://getstrengthgym.co.nz npm run build`.
 </details>
 
 ## Commands
@@ -81,8 +81,9 @@ docker compose down                    # stop it
 docker compose run --rm frontend npm run lint
 docker compose run --rm frontend npm test       # content loader and CloudFront function tests
 
-docker compose run --rm frontend npm run build                        # preview build → frontend/out/
-docker compose run --rm -e SITE_ENV=production frontend npm run build # production build
+docker compose run --rm frontend npm run build   # preview build → frontend/out/
+# production build → frontend/out/
+docker compose run --rm -e SITE_ENV=production -e SITE_URL=https://getstrengthgym.co.nz frontend npm run build
 
 docker compose exec frontend npm install <name>   # add a package (while running)
 docker compose up --build -V                      # after pulling changes that add packages
@@ -122,13 +123,17 @@ a plain `npm run build`, is a preview build.
 | Unconfirmed content (coach, services, email…) | labelled placeholders | left out |
 | Price checks | both price files validated; client confirmation not needed | `prices.json` validated; the build **fails** until the client has confirmed the prices |
 
+`SITE_URL` is the site's origin, such as `https://getstrengthgym.co.nz`. `robots.txt`, the sitemap
+and canonical URLs are built from it. It is required in CI and in production builds. The workflows
+read it from a GitHub variable, then check the result with `npm run check:seo`.
+
 > [!CAUTION]
 > Never upload a preview build to the live site. The sample events and placeholders would go
 > live with it.
 
 ## Deploying
 
-![How a change reaches the site. A developer opens a pull request, and the Checks workflow runs lint, tests and a build on it. Once it has one approval and is merged to main with changes to frontend/ or the deploy workflow, the Deploy preview workflow builds the site, assumes the deploy role through OIDC, syncs the files to the preview bucket and invalidates the preview distribution. The live bucket and distribution are updated by hand from a production build.](docs/diagrams/deploy-pipeline.png)
+![How a change reaches the site. A developer opens a pull request, and the Checks workflow runs lint, tests and a build on it. Once it has one approval and is merged to main with changes to frontend/ or the deploy workflow, the Deploy preview workflow builds the site, assumes the deploy role through OIDC, syncs the files to the preview bucket and invalidates the preview distribution. The live bucket and distribution are updated by hand from a production build. (The diagram predates the production workflow: production now deploys through Deploy production, and the manual path is the fallback.)](docs/diagrams/deploy-pipeline.png)
 
 - **Preview: automatic** ([ADR-008](docs/context/decisions/ADR-008-auto-deploy-preview.md)).
   When a merge to `main` changes `frontend/` or the workflow, the
@@ -137,10 +142,14 @@ a plain `npm run build`, is a preview build.
   gets short-lived credentials through OIDC from a role that trusts only `main`, so it needs
   no long-lived AWS keys. Re-runs and rollbacks are in the
   [runbook](docs/maintenance/content-changes.md#preview-automatic-on-merge).
-- **Live: manual for now**, from a production build. The
-  [runbook](docs/maintenance/content-changes.md#live-site-manual) has the steps; some details
-  are still to be confirmed before launch. Automating it needs its own workflow, with an
-  approval step, and its own ADR.
+- **Live: a manual, approved workflow**
+  ([ADR-010](docs/context/decisions/ADR-010-production-deploys.md)). Someone runs
+  [Deploy production](.github/workflows/deploy-production.yml) from `main` with the full SHA of a
+  commit that has already deployed to preview, and a different reviewer approves it. The
+  [runbook](docs/maintenance/content-changes.md#live-site-the-production-workflow) has the steps
+  and the rollback limit. The
+  [manual commands](docs/maintenance/content-changes.md#live-site-manual-fallback) are only a
+  fallback for when the workflow is unavailable; the diagram above still shows that older path.
 - AWS identifiers live in the repository's secrets and variables, never in files here.
 
 > [!WARNING]
@@ -164,7 +173,7 @@ with the official AWS icons. The command to regenerate them is at the top of tha
 │   └── public/               images and the hero video, served as-is
 ├── docs/                     requirements, decisions, runbooks, design, meetings, diagrams
 ├── scripts/                  maintainer tools (publishing the docs)
-├── .github/                  workflows (checks, preview deploy) and Dependabot config
+├── .github/                  workflows (checks, deploys) and Dependabot config
 ├── docker-compose.yml        local development only
 ├── CONTRIBUTING.md           branches, pull requests and the ground rules
 ├── HANDOVER.md               where things stand, for whoever picks this up
@@ -187,8 +196,9 @@ The full map is in [docs/README.md](docs/README.md). The ones you'll need most:
 ## Troubleshooting
 
 - **`next: not found` or missing packages:** run `docker compose up --build -V`.
-- **The production build fails on `confirmedWithClient`:** this is expected until the client
-  confirms the prices. Use a preview build in the meantime.
+- **The production build fails on `confirmedWithClient`:** the date in `prices.json` is `null`.
+  The gym confirmed its prices on 2026-12-14, so check why it was cleared. Set it only to a date
+  the gym confirmed.
 - **The build fails while downloading fonts:** the build fetches Inter from Google Fonts.
   Check your connection and run it again.
 - **Port 3000 is busy:** stop the other server, or change the port mapping in

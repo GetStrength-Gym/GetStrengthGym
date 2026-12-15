@@ -36,6 +36,6 @@ Sites the client likes, and specifically *what* they like about each (not just t
   colour scheme and review notes. **Home is The Gym**; no separate Gym frame is needed.
 - Confirmed deviations: written-quote testimonials (video until 2026-11-16), no Facebook, and no blog (its Figma frames
   are not built; 2026-10-18 meeting). Missing assets
-  stay labelled in preview; no invented gym facts or approved prices.
+  stay labelled in preview; no invented gym facts or prices.
 - *GetStrength MVP – Low-Fi Wireframes* (`031LOpSNuRceNYL3J45RTC`) is an earlier copy that
   still has the Front Squat Harness band. **Superseded; don't build from it.**

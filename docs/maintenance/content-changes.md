@@ -36,6 +36,12 @@ The build mode comes from the `SITE_ENV` environment variable.
 `npm run build`. Never upload a build made without `SITE_ENV=production` to the live site,
 or the sample events and placeholders go live with it.
 
+`SITE_URL` is the site's origin: `https://`, no path and no trailing slash. `robots.txt`, the
+sitemap and canonical URLs are built from it. It is **required in CI and in production builds**,
+and a production build refuses a `preview.` or `www.` address. The workflows read it from GitHub
+variables: the repository's is the preview address, the `production` environment's is the real
+domain. `npm run check:seo` checks a finished build against it.
+
 There is no blog: it was removed per the 2026-10-18 meeting. Use only the words and facts
 the client sent. Don't fill gaps; ask them.
 
@@ -182,13 +188,14 @@ Clean up afterwards with `docker compose run --rm frontend rm -rf out`.
 ## Deploy
 
 ADR-007 sets the deploy path: build, upload `frontend/out/` to S3, invalidate CloudFront.
-The **preview** site deploys automatically (ADR-008). The **live** site is still manual.
+The **preview** site deploys automatically (ADR-008). The **live** site deploys through a workflow
+that someone starts and a reviewer approves (ADR-010).
 
 ### Preview: automatic on merge
 
 How it works: when a PR that changes anything under `frontend/` merges to `main`, the GitHub
 Actions workflow `.github/workflows/deploy-preview.yml` ("Deploy preview") runs. It makes a
-plain preview build (no `SITE_ENV`, so sample prices show), uploads `frontend/out/`
+plain preview build (no `SITE_ENV`, so sample events and placeholders show), uploads `frontend/out/`
 to the preview bucket with `--delete`, and invalidates the preview CloudFront distribution.
 The upload tells browsers to keep fingerprinted files under `_next/static/` for a year and to
 re-check everything else on each visit.
@@ -225,30 +232,49 @@ Replace the `<...>` placeholders with the values from the GitHub repository sett
 keeps a readable copy, since GitHub secrets can't be viewed). **Never commit the real values**:
 the repo is public.
 
-### Live site: manual
+### Live site: the production workflow
 
-Not automated, and not to be added to the preview workflow. A production pipeline needs its
-own workflow with an approval step (ADR-008).
+`.github/workflows/deploy-production.yml` ("Deploy production", ADR-010) deploys one commit to the
+live site. It never runs on a merge.
 
-Before you start:
+1. Pick a commit on `main` with a green **Deploy preview** run, and get its full 40-character SHA
+   (`git rev-parse <short-sha>`). The first deploy is `2a08c83`. A docs-only commit has no preview
+   run: use the last commit that has one, or run **Deploy preview** by hand first.
+2. GitHub → **Actions** → **Deploy production** → **Run workflow** → branch `main` → paste the full
+   SHA → **Run workflow**.
+3. A **different** reviewer opens the run, checks the commit in its summary and approves it. The
+   reviewers are Desmond, Kevin and Johnson; nobody can approve a run they started.
+4. When the run is green, run the launch checks in `docs/maintenance/domain-and-dns.md`, then email
+   the client that the change is live.
 
-- **Prefer the production workflow** (`deploy-production.yml`, ADR-010) once it exists. Use
-  these commands only as a fallback when it is unavailable.
+**One deploy at a time.** A second run waits for the first. GitHub keeps only one waiting run, so a
+third run cancels the second: check the **Actions** tab before starting another.
+
+**Roll back:** run the workflow again with the full SHA of the last good commit. It must be
+**`b4d3f2a`** (the PR #47 merge) **or later**; older commits fail a production build because their
+prices are unconfirmed. Then revert the bad change on `main`, or the next deploy brings it back.
+
+### Live site: manual fallback
+
+**Use this only when the production workflow is unavailable.** Before you start:
+
+- **Only Desmond and Johnson may run it.** Post on GS-43 before starting, and again once the launch
+  checks pass.
 - **Only deploy a commit that has already deployed to preview** (a green **Deploy preview** run
-  for that commit).
+  for that commit), and nothing older than `b4d3f2a`.
 - **A production build fails while `confirmedWithClient` is `null`.** Prices were confirmed
   2026-12-14 (GS-46).
-- Who is allowed to run this: TODO(confirm), for Johnson.
-- Sign in with IAM Identity Center (SSO), never access keys. The profile name and how a person
-  gets one: TODO(confirm), for Johnson; no doc describes them yet.
-- `$AWS_PROFILE` (your SSO profile), `$PROD_BUCKET` and `$PROD_DISTRIBUTION_ID` are
-  placeholders: export them in your shell only.
+- Sign in with IAM Identity Center (SSO), never access keys. The profile is
+  `getstrength-production`; set it up once with `aws configure sso`.
+- `$PROD_BUCKET` and `$PROD_DISTRIBUTION_ID` are placeholders: export them in your shell only.
   **Never commit the real values**: the repo is public.
 
-1. From an up-to-date `main`, checked out at the commit to deploy, make a production build:
+1. From an up-to-date `main`, checked out at the commit to deploy, make a production build and
+   check its `robots.txt`, sitemap and canonical URLs:
 
    ```sh
-   docker compose run --rm -e SITE_ENV=production frontend npm run build
+   docker compose run --rm -e SITE_ENV=production -e SITE_URL=https://getstrengthgym.co.nz frontend npm run build
+   docker compose run --rm -e SITE_ENV=production -e SITE_URL=https://getstrengthgym.co.nz frontend npm run check:seo
    ```
 
 2. Sign in, refuse a preview build, then upload and **invalidate CloudFront** (without the
@@ -261,6 +287,7 @@ Before you start:
    invalidate.
 
    ```sh
+   export AWS_PROFILE=getstrength-production
    export AWS_REGION=ap-southeast-2
    aws sso login
    cd frontend
@@ -274,7 +301,8 @@ Before you start:
    fi
    ```
 
-3. Check the live page, then email the client that the change is live.
+3. Run the launch checks in `docs/maintenance/domain-and-dns.md`, post the result on GS-43, then
+   email the client that the change is live.
 
 ## How page URLs work on AWS
 

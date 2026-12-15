@@ -4,7 +4,8 @@
 - **Date:** 2026-12-13
 - **Deciders:** Johnson Zhang (lead), with the development team
 - **Source:** GS-43; prices from AWS's published WAF list prices. The real bill is tracked
-  privately in GS-40. No meeting minutes. Companion to `ADR-010-production-deploys.md`.
+  privately in GS-40. `docs/meetings/2026-12-15-production-deploy-decisions.md`.
+  Companion to `ADR-010-production-deploys.md`.
 
 ## Context
 `docs/maintenance/domain-and-dns.md` keeps **WAF on every distribution**. The preview
@@ -51,15 +52,19 @@ out of the repo.
   preview first. Change it deliberately, and check both sites afterwards.
 - **Preview and production cannot have different rules** (for example, restricting who can see the
   preview) without splitting the web ACL, which brings back Option A's cost.
-- **The client has not agreed to running costs** (ADR-004). WAF makes the real figure several times
-  ADR-007's estimate. **Johnson will raise it with the client using the real bill tracked in
-  GS-40.** Nothing here implies the client has agreed.
+- **Running costs.** The client's agreement (ADR-004) was reported on 2026-12-14
+  (`docs/meetings/2026-12-14-price-and-running-cost-confirmation.md`). Details TODO(confirm):
+  whether a monthly figure was agreed. WAF makes the real figure several times ADR-007's estimate,
+  so **Johnson will raise it with the client using the real bill tracked in GS-40.**
 
 ## Open items
 - Update the list prices above if AWS changes them.
-- **CloudFront's flat-rate pricing plans**, which bundle WAF, exist and were **not evaluated in
-  detail**. Preview is on pay-as-you-go, and production matches it (ADR-010). TODO(confirm), for
-  Johnson: whether to compare them under GS-40.
+- **CloudFront's flat-rate pricing plans**, which bundle WAF, are compared under GS-40 **after
+  launch** (`docs/meetings/2026-12-15-production-deploy-decisions.md` D4).
+  Until then both distributions stay on pay-as-you-go (ADR-010). Two things block a plan today:
+  - a plan can't use a web ACL shared with another distribution. Each distribution would need its
+    own, which undoes this ADR;
+  - AWS won't put an account that uses the Free Tier on a plan.
 
 ## Revisit if
 - Preview and production need different WAF rules → a second web ACL, with its cost shown to the

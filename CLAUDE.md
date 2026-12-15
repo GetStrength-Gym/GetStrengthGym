@@ -79,8 +79,8 @@ still promises the form is free), the week-1 preview mechanism on AWS, and the o
 content-update terms.
 
 **The client agreed to AWS running costs** (reported 2026-12-14,
-`docs/meetings/2026-12-14-price-and-running-cost-confirmation.md`; date and written form
-TODO(confirm)). Make sure the Google Doc the client reads matches `docs/requirements.md`.
+`docs/meetings/2026-12-14-price-and-running-cost-confirmation.md`; whether a monthly figure was
+agreed is TODO(confirm)). Make sure the Google Doc the client reads matches `docs/requirements.md`.
 
 Binding constraints the build has to keep satisfying:
 

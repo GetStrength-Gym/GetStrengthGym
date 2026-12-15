@@ -12,6 +12,10 @@
   gym has no access to `getstrength.com` (`docs/meetings/2026-12-15-email-domain-correction.md`).
   Read this ADR's `getstrength.com` email lines as applying to `getstrengthgym.com`. Mail on
   `getstrengthgym.co.nz` is proposed in ADR-012.
+- **Note 2026-12-15 (open items, not this decision):** the sitemap, `robots.txt` and canonical
+  URL open item was resolved by PR #46 (built from the `SITE_URL` variable), and the production
+  deploy mechanism by ADR-010 (proposed) and PR #53. Both items are kept as written under Open
+  items.
 
 ## Context
 ADR-007 chose Route 53 because the only domain then in play, `getstrength.com`, had its DNS
