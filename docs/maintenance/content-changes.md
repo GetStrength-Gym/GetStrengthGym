@@ -80,12 +80,16 @@ needs `alt` text describing what is visible; the hero video is decorative, so it
 The build fails if a file is missing, its path's case differs from the file, or alt text is empty.
 
 1. Use only photos the client has approved, with permission for anyone in them. Leave out
-   anything showing a number plate.
+   anything showing a number plate. Give each slot its own shot: a different crop of a photo
+   already on the site still reads as a repeat. `npm test` fails if one file fills two slots.
 2. Resize before adding, as JPEG:
    - 2880px wide for the full-width Train together and About story photos (about 400–700 KB);
-   - 1600×800 for the member photos (`homeMembers`);
+   - 1600×800 for the member photos (`homeMembers`) and the Events and Contact headers; pick a sharp
+     header photo with little detail on the left, where the text sits;
    - 1200×800 for the About gallery;
    - 800×1200 for the Why GS Gym cards and 800×1000 for What we offer (portrait).
+     For a whole lift, use a 1200×900 landscape with the lifter near the middle: these cards are
+     wide from 600px, and phones show only the middle of the photo.
 3. Remove location data. Keep the photographer's copyright (`qbkl.media` for the
    2026-11-09 album).
 4. Put the file in `frontend/public/images/gym/` and point the slot at it.
