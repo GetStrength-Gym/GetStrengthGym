@@ -11,7 +11,8 @@ const page = url => `<html><head><link rel="canonical" href="${origin}${url}"/><
 const sitemap = urls => `<urlset>${urls.map(url => `<url><loc>${origin}${url}</loc></url>`).join('')}</urlset>`;
 const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'gs43-out-'));
 
-function build(files) {
+// files replaces or adds files (null leaves one out); extraEnv adds variables such as SITE_ENV.
+function build(files, extraEnv = {}) {
   fs.rmSync(fixture, { recursive: true, force: true });
   const all = {
     'robots.txt': `User-Agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`,
@@ -22,11 +23,13 @@ function build(files) {
     ...files,
   };
   for (const [name, text] of Object.entries(all)) {
+    if (text === null) continue;
     fs.mkdirSync(path.dirname(path.join(fixture, name)), { recursive: true });
     fs.writeFileSync(path.join(fixture, name), text);
   }
   const env = { ...process.env, SITE_URL: origin };
   delete env.SITE_ENV;
+  Object.assign(env, extraEnv);
   return spawnSync(process.execPath, ['--experimental-strip-types', 'scripts/check-seo.mjs', fixture], { env, encoding: 'utf8' });
 }
 
@@ -45,7 +48,25 @@ try {
   run = build({ 'contact/index.html': page('/contact/') + '<meta name="robots" content="noindex"/>' });
   assert.equal(run.status, 1);
   assert.match(run.stderr, /contact\/index\.html: contains noindex/);
-  console.log('check-seo: passing build, missing canonical, missing sitemap page and noindex passed');
+
+  run = build({ 'robots.txt': 'User-Agent: *\nAllow: /\n\nSitemap: https://other.example.test/sitemap.xml\n' });
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /robots\.txt has no "Sitemap: https:\/\/example\.test\/sitemap\.xml" line/);
+
+  run = build({ 'robots.txt': null });
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /robots\.txt is missing/);
+
+  // Production mode: the good build passes, and a leftover preview URL is reported as one.
+  const production = { SITE_ENV: 'production' };
+  run = build({}, production);
+  assert.equal(run.status, 0, run.stderr);
+
+  run = build({ 'about/index.html': page('/about/').replace(origin, 'https://preview.example.test') }, production);
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /production build points at https:\/\/preview\./);
+  console.log('check-seo: passing build (preview and production), missing canonical, missing sitemap page, noindex, '
+    + 'wrong and missing robots.txt, and preview URL in production passed');
 } finally {
   assert.equal(path.dirname(path.resolve(fixture)), path.resolve(os.tmpdir()));
   fs.rmSync(fixture, { recursive: true, force: true });
