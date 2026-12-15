@@ -65,8 +65,8 @@
       "alt": "Member in a lifting belt leaning on a rack between sets"
     },
     {
-      "src": "/images/gym/machines-and-benches-wide.jpg",
-      "alt": "Cable machine and blue benches beside the dumbbell racks"
+      "src": "/images/gym/lift-in-motion-wide.jpg",
+      "alt": "Lifter moving a loaded barbell, blurred by motion"
     },
     {
       "src": "/images/gym/bench-press-blue-plate-wide.jpg",
@@ -82,11 +82,11 @@
     }
   ],
   "eventsHero": {
-    "src": "/images/gym/lift-in-motion-wide.jpg",
-    "alt": "Lifter moving a loaded barbell, blurred by motion"
+    "src": "/images/gym/gym-floor-in-session-wide.jpg",
+    "alt": "Members training across the gym floor, seen from above"
   },
   "contactHero": {
-    "src": "/images/gym/bench-uprights-wide.jpg",
-    "alt": "Bench press uprights lined up along the gym wall"
+    "src": "/images/gym/machines-and-benches-wide.jpg",
+    "alt": "Cable machine and blue benches beside the dumbbell racks"
   }
 }

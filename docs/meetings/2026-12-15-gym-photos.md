@@ -44,6 +44,12 @@ one is framed properly.
   "Competition prep" now shows the lifter setting up a deadlift, whole, with the bar and plates.
   That shot leaves the Events header, which takes the motion-blurred lift from the testimonials;
   the lifter looking down goes to that testimonial card. (decided by: Kevin)
+- **D6** — Changes the Events and Contact headers of D2 and D5 the same day: both photos were
+  blurred and sat under a layer 55 to 94% dark, so they looked muddy. Events now shows the gym
+  floor in use, seen from above (the car in the original is cropped out); Contact shows the
+  machine area. The dark layer is lighter: 90% behind the text clearing to 20% on the right from
+  960px, 76% below that. The intro text is a lighter grey to keep 4.5:1. The motion-blurred lift
+  moves to a testimonial card. (decided by: Kevin; photos chosen by Claude)
 
 ## Actions
 - None.
@@ -57,6 +63,7 @@ one is framed properly.
 ## Promoted to
 - D1 → `frontend/app/globals.css` (`.benefit-photo`)
 - D4 → replaced by D5
-- D5 → `frontend/content/photos.json`, `frontend/public/images/gym/`
+- D5, D6 → `frontend/content/photos.json`, `frontend/public/images/gym/`
+- D6 → also `frontend/app/globals.css` (`.page-hero`)
 - D2, D3 → `frontend/content/photos.json`, `frontend/public/images/gym/`, a check in
   `frontend/lib/content.test.mjs`, and `docs/maintenance/content-changes.md`

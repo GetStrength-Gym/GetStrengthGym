@@ -84,7 +84,8 @@ The build fails if a file is missing, its path's case differs from the file, or 
    already on the site still reads as a repeat. `npm test` fails if one file fills two slots.
 2. Resize before adding, as JPEG:
    - 2880px wide for the full-width Train together and About story photos (about 400–700 KB);
-   - 1600×800 for the member photos (`homeMembers`);
+   - 1600×800 for the member photos (`homeMembers`) and the Events and Contact headers; pick a sharp
+     header photo with little detail on the left, where the text sits;
    - 1200×800 for the About gallery;
    - 800×1200 for the Why GS Gym cards and 800×1000 for What we offer (portrait).
      For a whole lift, use a 1200×900 landscape with the lifter near the middle: these cards are
