@@ -235,7 +235,8 @@ Before you start:
   these commands only as a fallback when it is unavailable.
 - **Only deploy a commit that has already deployed to preview** (a green **Deploy preview** run
   for that commit).
-- **A production build fails until prices are confirmed** (`confirmedWithClient`, GS-46).
+- **A production build fails while `confirmedWithClient` is `null`.** Prices were confirmed
+  2026-12-14 (GS-46).
 - Who is allowed to run this: TODO(confirm), for Johnson.
 - Sign in with IAM Identity Center (SSO), never access keys. The profile name and how a person
   gets one: TODO(confirm), for Johnson; no doc describes them yet.

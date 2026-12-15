@@ -87,9 +87,14 @@ mechanism on AWS, and the ongoing content-update terms.
 - The **$110 staff how-to guide** became a **change-request guide plus a written handover for
   future developers**. **Total stays $1,500.** Decision 3 is marked resolved: we handle updates.
 
-⚠️ **Still owed: the client has not agreed to either change.** Re-upload the Google Doc, walk
-John through both, and get a yes. **Silence is not agreement.** Also still undefined: what
-counts as an included "just ask" change versus a quoted job — the one commercial hole left.
+✅ **Running costs agreed** (reported 2026-12-14, `docs/meetings/2026-12-14-price-and-running-cost-confirmation.md`;
+date and written form still TODO(confirm)). **Prices confirmed 2026-12-14** (GS-46), now in
+`frontend/content/prices.json`.
+
+⚠️ **Still owed:** the client's agreement to the **$110 guide change** is not recorded.
+Re-upload the Google Doc and get a yes on it. **Silence is not agreement.** Also still
+undefined: what counts as an included "just ask" change versus a quoted job — the one
+commercial hole left.
 
 Constraints the build still has to satisfy:
 - Content changes are made by **our maintenance team** — prices in a data file, not in templates

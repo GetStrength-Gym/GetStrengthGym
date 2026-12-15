@@ -1,34 +1,51 @@
 {
   "currency": "NZD",
-  "confirmedWithClient": null,
+  "confirmedWithClient": "2026-12-14",
   "plans": [
     {
       "id": "standard-12-month",
       "name": "Standard",
-      "price": null,
-      "period": null,
-      "details": []
+      "price": 27.99,
+      "period": "week",
+      "details": [
+        "12-month minimum term.",
+        "$45 joining fee.",
+        "30-day cancellation period."
+      ]
     },
     {
       "id": "standard-flexible",
       "name": "Flexible",
-      "price": null,
-      "period": null,
-      "details": []
+      "price": 35.99,
+      "period": "week",
+      "details": [
+        "No minimum term.",
+        "$45 joining fee.",
+        "30-day cancellation period."
+      ]
     },
     {
       "id": "coaching",
       "name": "Coaching",
-      "price": null,
-      "period": null,
-      "details": []
+      "price": 54.99,
+      "period": "week",
+      "details": [
+        "12-month minimum term. No flexible coaching option.",
+        "$45 joining fee.",
+        "30-day cancellation period."
+      ]
     },
     {
       "id": "sub-juniors-students-12-month",
-      "name": "Student / sub-junior",
-      "price": null,
-      "period": null,
-      "details": []
+      "name": "Sub-junior and undergraduate",
+      "price": 18.99,
+      "period": "week",
+      "details": [
+        "For sub-juniors and undergraduate students.",
+        "12-month minimum term. Proof of age or study needed.",
+        "$45 joining fee.",
+        "30-day cancellation period."
+      ]
     }
   ],
   "dayPass": {

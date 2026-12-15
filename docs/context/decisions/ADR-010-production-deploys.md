@@ -7,6 +7,9 @@
   `ADR-008-auto-deploy-preview.md` and the "production deploy mechanism" open item in
   `ADR-009-cloudflare-dns-getstrengthgym-co-nz.md`. Related: GS-33, GS-46, GS-50. Its WAF
   part is `ADR-011-shared-waf-web-acl.md`.
+- **Note 2026-12-14:** prices are confirmed (GS-46,
+  `docs/meetings/2026-12-14-price-and-running-cost-confirmation.md`), so the price check no
+  longer stops a production build. The "Until prices are confirmed" section below is history.
 
 ## Context
 The preview has deployed automatically since ADR-008. The live site has a production bucket

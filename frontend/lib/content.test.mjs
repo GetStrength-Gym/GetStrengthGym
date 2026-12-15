@@ -164,11 +164,12 @@ try {
   const productionEvents = getEvents();
   assert.equal(productionEvents.sample, false);
   assert.deepEqual(productionEvents.events.map(e => e.id), realEvents.events.map(e => e.id), 'production reads events.json, never the sample');
+  write('prices.json', { ...prices, confirmedWithClient: null });
   assert.throws(getPrices, /prices not confirmed/);
   write('prices.json', { ...prices, confirmedWithClient: '2026-10-28' });
   const production = getPrices();
   assert.equal(production.sample, false);
-  assert(production.plans.every(plan => plan.price === null));
+  assert.deepEqual(production.plans, prices.plans, 'production reads prices.json, never the sample');
   console.log('content: preview isolation, validation, photos and production gate passed');
 } finally {
   process.chdir(originalDirectory);
