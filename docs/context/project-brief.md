@@ -83,8 +83,10 @@ contacts or account ownership without current-owner confirmation.
 - **Q2** Is the old WooCommerce store still taking real orders?
 - **Q3 — resolved 2026-10-18:** no blog on the new site, so no old articles are migrated.
 - **Q4** Old forum (1,758 replies) — keep, archive, or retire?
-- **Q5** Does the client agree to a small monthly AWS bill on their own account, and to the
-  $110 line becoming a change-request guide plus developer handover? (Not yet asked.)
+- **Q5** Does the client agree to the $110 line becoming a change-request guide plus developer
+  handover? Not recorded. The other half, a small AWS bill on their own account, was reported agreed
+  2026-12-14; whether a monthly figure was agreed is TODO(confirm)
+  (`docs/meetings/2026-12-15-production-deploy-decisions.md` Q1).
 - **Q6** "Just ask" content updates — what is an included change, how fast, and what gets quoted?
 - **Q7** Contact-form mechanism. Must stay free; the client doc promises it.
 - **Q8** Week-1 preview on AWS — mechanism, and is 2026-10-11 still realistic?
@@ -112,8 +114,8 @@ contacts or account ownership without current-owner confirmation.
   dates, and upcoming events with dates and location. Built 2026-11-14 at `/events/`; see Q17
   for its content. Separately, photos and
   the drone video from the client's 2026-11-09 album now run through Home and About (GS-23).
-- **Q15** The 2026-10-18 meeting summary records prices it calls confirmed, but the line is
-  garbled. Get the real figures from the client in writing before touching `prices.json`.
+- **Q15 — resolved 2026-12-14:** the 2026-10-18 meeting summary's price line was garbled. The gym
+  has since confirmed its prices (`docs/meetings/2026-12-14-price-and-running-cost-confirmation.md` D1).
 - **Q16** "#1 ranked powerlifting team in Auckland" (gym's Instagram bio) and "since 2001"
   (per Kevin) are on About; get a source the gym approves before launch
   (`docs/meetings/2026-11-12-gs23-review-follow-up.md` Q2).
@@ -138,6 +140,7 @@ contacts or account ownership without current-owner confirmation.
   `docs/meetings/2026-11-23-coach-joe-profile.md` Q1).
 
 ## Changelog
+- 2026-12-15 — Q5 narrowed (AWS bill reported agreed) and Q15 resolved (prices confirmed); production deploys through its own workflow (ADR-010, `docs/meetings/2026-12-15-production-deploy-decisions.md`).
 - 2026-12-16 — Q19 follow-up: with the prices confirmed (2026-12-14), the preview shows them instead of the labelled sample prices (ADR-013).
 - 2026-11-30 — Q10 decided: launch on getstrengthgym.co.nz with DNS at Cloudflare (ADR-009);
   getstrength.com and WPX stay as they are. Preview live at preview.getstrengthgym.co.nz.

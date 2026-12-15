@@ -130,9 +130,11 @@ any nameserver change). Both are accepted ADRs and are not edited.
 - TODO(confirm): `getstrength.co.nz`, and the gym's Google Maps listing's website link.
 - TODO(confirm): the enquiry address in `frontend/content/site.json` is on
   `getstrengthgym.com`, not this domain. This domain is set to refuse mail.
-- TODO(confirm): sitemap, `robots.txt` and canonical URLs. A canonical URL or sitemap needs
-  the domain at build time, which ADR-008 keeps out of code and config.
-- TODO(confirm): the production deploy mechanism (ADR-008: its own workflow and ADR).
+- **Resolved 2026-12-15:** sitemap, `robots.txt` and canonical URLs are built from the GitHub
+  variable `SITE_URL`, so no domain is in code or config (PR #46; ADR-010, "robots.txt, sitemap
+  and canonical URLs").
+- **Resolved 2026-12-15:** production deploys through its own approved workflow (PR #53; ADR-010,
+  proposed).
 
 ## Revisit if
 - The domain is transferred away from Cloudflare Registrar → the zone can move, and Route 53

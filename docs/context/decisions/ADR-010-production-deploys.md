@@ -3,19 +3,23 @@
 - **Status:** proposed — 2026-12-13
 - **Date:** 2026-12-13
 - **Deciders:** Johnson Zhang (lead), with the development team
-- **Source:** GS-43. No meeting minutes. Answers the "Out of scope: production" section of
+- **Source:** GS-43, GS-50; `docs/meetings/2026-12-15-production-deploy-decisions.md`.
+  Answers the "Out of scope: production" section of
   `ADR-008-auto-deploy-preview.md` and the "production deploy mechanism" open item in
   `ADR-009-cloudflare-dns-getstrengthgym-co-nz.md`. Related: GS-33, GS-46, GS-50. Its WAF
   part is `ADR-011-shared-waf-web-acl.md`.
 - **Note 2026-12-14:** prices are confirmed (GS-46,
   `docs/meetings/2026-12-14-price-and-running-cost-confirmation.md`), so the price check no
   longer stops a production build. The "Until prices are confirmed" section below is history.
+- **Note 2026-12-15:** the workflow is built (PR #53) and Johnson has answered this ADR's open
+  items (`docs/meetings/2026-12-15-production-deploy-decisions.md`). The text below is updated
+  to match.
 
 ## Context
 The preview has deployed automatically since ADR-008. The live site has a production bucket
 and distribution serving only a placeholder page. It has no custom domain, certificate or real
 content yet. The manual commands for a production upload and invalidation now live in
-`docs/maintenance/content-changes.md` ("Live site: manual"). ADR-008 set what a production pipeline needs
+`docs/maintenance/content-changes.md` ("Live site: manual fallback"). ADR-008 set what a production pipeline needs
 before it can exist: its own workflow and ADR, a deliberate trigger with a required approval,
 `SITE_ENV=production`, ADR-007's "preview only" guard, and a separate role that can reach only
 production.
@@ -25,11 +29,13 @@ Constraints that apply:
   or web ACL name or ID may be committed (ADR-008, `docs/maintenance/domain-and-dns.md`).
 - **There is no infrastructure-as-code.** The preview was built by hand in the AWS console.
 - A production build fails while `confirmedWithClient` in `prices.json` is `null` (ADR-006,
-  GS-46). The client has not confirmed prices yet.
+  GS-46). The client confirmed prices on 2026-12-14.
 - The preview job authenticates with an OIDC subject of `...:ref:refs/heads/main` and **must not
   use a GitHub environment** (ADR-008, Security): an environment changes the token's subject and
   the preview role's trust policy would stop matching.
-- The client has not agreed to AWS running costs (ADR-004).
+- The client's agreement to AWS running costs (ADR-004) was reported on 2026-12-14
+  (`docs/meetings/2026-12-14-price-and-running-cost-confirmation.md`). Details TODO(confirm):
+  whether a monthly figure was agreed.
 
 ## Options considered
 
@@ -96,8 +102,8 @@ Production's copy must include the `www` rule from PR #44 before GS-33 attaches 
 whose pages rely on inline scripts. Adding one is a later, tested change.
 
 ### Deploy mechanism: `.github/workflows/deploy-production.yml`
-Manual `workflow_dispatch` only, deploying **one specific commit SHA** given as input. The
-workflow file itself is not part of this ADR's pull request.
+Manual `workflow_dispatch` only, run from `main`, deploying **one specific commit** given as its
+full 40-character SHA. Built in PR #53. The first target is `2a08c83`.
 
 1. **`verify` job** checks that the SHA is on `main` and that a **successful
    `deploy-preview.yml` run exists for that SHA**. Preview builds without `SITE_ENV`, so that run
@@ -105,27 +111,34 @@ workflow file itself is not part of this ADR's pull request.
    no "preview only" labels). Steps 3 and 4 below check those.
 2. **`deploy` job** runs in the protected GitHub environment **`production`**:
    - deployment branches: `main` only;
-   - a required reviewer, with **prevent self-review** on and **administrator bypass off**.
-     Johnson is the reviewer for now.
+   - three required reviewers, Desmond, Kevin and Johnson, with **prevent self-review** on and
+     **administrator bypass off**. One of them, other than whoever started the run, approves it.
 3. It checks out the SHA and builds with **`SITE_ENV=production`**.
 4. It **refuses to upload** if `out/` contains the text `preview only` (ADR-007's guard).
 5. AWS access is **OIDC** for an **environment-scoped role**: its trust policy matches the
    `production` environment's subject (`...:environment:production`, in the same immutable
    subject form as ADR-008), and it can reach only the production bucket and distribution
    (`s3:ListBucket`, `s3:PutObject`, `s3:DeleteObject`, `cloudfront:CreateInvalidation`, as
-   ADR-008's preview role). Its identifiers are environment-scoped secrets and variables, never
-   repository-wide ones.
+   ADR-008's preview role). Its identifiers are environment secrets, never repository-wide ones:
+   `PRODUCTION_AWS_ROLE_ARN`, `PRODUCTION_BUCKET` and `PRODUCTION_CLOUDFRONT_DISTRIBUTION_ID`.
 6. Upload is the **same three-pass `aws s3 sync`** as preview, with the same `Cache-Control`
    headers (`_next/static/` immutable for a year; pages `max-age=0,s-maxage=86400,must-revalidate`),
    then a **`/*` invalidation**.
 
+**Only one deploy runs at a time**, and a running one is never cancelled. GitHub keeps **one**
+waiting run, so a third run cancels the second.
+
 **Rollback:** run the workflow again with the last good SHA; it already has a successful preview
-run. **After any production deploy**, run the launch checks (`curl`) in
+run. It must be **`b4d3f2a`** (the PR #47 merge) **or later**: older commits fail a production
+build because their prices are unconfirmed.
+
+**After any production deploy**, run the launch checks (`curl`) in
 `docs/maintenance/domain-and-dns.md`.
 
 **The preview job stays as it is and must not use a GitHub environment** (ADR-008).
 
-**Johnson creates the production role and the `production` environment (GS-50).**
+**The `production` environment is set up (GS-50).** The role's OIDC sign-in and permissions are
+first tested by the first real run.
 
 ### Until prices are confirmed (GS-46)
 A production build fails while `prices.json` has `"confirmedWithClient": null`. Until the client
@@ -135,19 +148,25 @@ through the workflow happens **at launch**. The placeholder is a minimal `noinde
 created. The first workflow deploy replaces them at launch, once prices are confirmed (GS-46).
 
 ### robots.txt, sitemap and canonical URLs
-Generated **at build time** from the site's domain, set in a **GitHub variable** rather than in
-code or config. This answers ADR-009's open item on sitemap, `robots.txt` and canonical URLs
-without committing a domain to code. Not built yet.
+Generated **at build time** from the site's domain, set in the GitHub variable **`SITE_URL`**
+rather than in code or config. This answers ADR-009's open item on sitemap, `robots.txt` and
+canonical URLs without committing a domain to code. Built in PR #46.
 
-TODO(confirm), for Johnson; no values are chosen here:
-- the variable's name;
-- its scope: a repository variable, or a `production` environment variable;
-- what a preview build does when it is unset.
+- The **`production` environment variable** holds the real domain. The **repository variable** of
+  the same name holds the preview address, for the Checks and Deploy preview workflows.
+- It is **required in CI and in every production build**; the build fails without it. A production
+  build also refuses a `preview.` or `www.` address.
+- `npm run check:seo` checks the finished build against it in all three workflows.
 
 ### Fallback
 If Actions is unavailable, the exact manual commands live in `docs/maintenance/content-changes.md`
-("Live site: manual"): the same `SITE_ENV=production` build, "preview only" guard, three-pass
-sync and `/*` invalidation as above.
+("Live site: manual fallback"): the same `SITE_ENV=production` build, "preview only" guard,
+three-pass sync and `/*` invalidation as above.
+
+- **Only Desmond and Johnson** may run them, and only when the workflow is unavailable. They post
+  on GS-43 before starting, and again once the launch checks pass.
+- Access is through IAM Identity Center, never access keys: the SSO profile
+  **`getstrength-production`**, set up with `aws configure sso`.
 
 ## Consequences
 
@@ -165,26 +184,25 @@ sync and `/*` invalidation as above.
   settings table is the record; check production against it after any console change.
 - **Two copies of the CloudFront Function** to keep in step with the repo file, by hand. Forgetting
   production after a merge leaves it on the old code; forgetting preview first skips the test.
-- **One reviewer.** With prevent self-review on, whoever triggers a run cannot approve it, and
-  administrator bypass is off. While Johnson is the only reviewer, a run he triggers cannot be
-  approved by anyone, so a **second reviewer is needed whenever Johnson triggers a deploy**.
-  TODO(confirm), for Johnson: who the second reviewer is.
+- **Every deploy needs two people.** With prevent self-review on, whoever triggers a run cannot
+  approve it, and administrator bypass is off. Desmond and Kevin can approve a run Johnson
+  triggers.
 - **The SHA must have a successful preview run.** `verify` rejects any other SHA.
   `deploy-preview.yml` runs on a push to `main` that changes `frontend/**` or
   `.github/workflows/deploy-preview.yml`, and on a manual `workflow_dispatch`; a docs-only commit
-  gets no run. After one, trigger **Deploy preview** by hand on the current `main` to give that
-  SHA a run, then deploy it.
+  gets no run. After a docs-only commit, trigger **Deploy preview** by hand on the current `main`
+  to give that SHA a run, then deploy it.
 - **The environment's branch rule checks the ref the workflow runs from, not the SHA input.**
   That is why `verify` checks the SHA is on `main` itself; that check must not be removed.
 - **HSTS for a year.** Once the domain is attached (GS-33), browsers refuse plain HTTP to it for a
   year. Without `includeSubDomains`, `preview.getstrengthgym.co.nz` is not covered.
 - **No CSP.** The site has no forms or logins yet, so the exposure is small, but a CSP is owed.
 - **Running cost.** A second distribution and bucket add little; WAF is the real cost (ADR-011).
-  The client has not agreed to running costs (ADR-004).
+  The client's agreement was reported on 2026-12-14; details TODO(confirm), as in Context.
 
 ## Revisit if
 - Infrastructure-as-code is introduced → the settings table moves into it, and this ADR points there.
-- A second reviewer joins, or Johnson leaves the project → update the environment's reviewers.
+- A reviewer joins or leaves the project → update the environment's reviewers.
 - A CSP is tested against the static export → add it with a custom response headers policy.
 - Deploys become frequent enough that the manual trigger is the bottleneck → reconsider a
   tag-triggered release (ADR-008, Option C), still behind the environment's approval.

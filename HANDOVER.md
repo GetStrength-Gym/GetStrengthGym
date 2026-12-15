@@ -34,8 +34,8 @@ operational-status check.
 ## What we're building
 Three primary pages: Home, About Us, Contact. Home includes gym/location information,
 four membership cards and a day-pass block, followed by the existing Join CTA; no separate
-Gym page or per-plan buttons. Header/footer Join actions remain. Prices and terms still
-need client confirmation. Testimonials will be written quotes from the client; preview placeholders stay until supplied.
+Gym page or per-plan buttons. Header/footer Join actions remain. Prices and terms were
+confirmed on 2026-12-14 (GS-46). Testimonials will be written quotes from the client; preview placeholders stay until supplied.
 There is no blog; the events calendar page at `/events/` replaces it (brief Q14). Interim photos
 and a drone video from the client's 2026-11-09 album run through Home and About (GS-23).
 
@@ -87,9 +87,14 @@ mechanism on AWS, and the ongoing content-update terms.
 - The **$110 staff how-to guide** became a **change-request guide plus a written handover for
   future developers**. **Total stays $1,500.** Decision 3 is marked resolved: we handle updates.
 
-✅ **Running costs agreed** (reported 2026-12-14, `docs/meetings/2026-12-14-price-and-running-cost-confirmation.md`;
-date and written form still TODO(confirm)). **Prices confirmed 2026-12-14** (GS-46), now in
+✅ **Running costs agreed** by Joe over messages (reported 2026-12-14,
+`docs/meetings/2026-12-14-price-and-running-cost-confirmation.md`; Johnson keeps the screenshots
+privately, `docs/meetings/2026-12-15-production-deploy-decisions.md`). Whether a monthly
+figure was agreed is TODO(confirm). **Prices confirmed 2026-12-14** (GS-46), now in
 `frontend/content/prices.json`.
+
+⚠️ **Open, for Johnson — TODO(confirm):** `docs/requirements.md` still says prices need current-gym
+approval and has the price checkbox unticked; update it and the client's Google Doc to match.
 
 ⚠️ **Still owed:** the client's agreement to the **$110 guide change** is not recorded.
 Re-upload the Google Doc and get a yes on it. **Silence is not agreement.** Also still

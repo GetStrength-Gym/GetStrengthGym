@@ -71,7 +71,8 @@ Not done yet. Production deploys are a deliberate step, never a side effect of a
    private bucket, OAC, production's own copy of the CloudFront Function, 403 → `/404.html`,
    HTTP redirected to HTTPS, the AWS managed `SecurityHeadersPolicy`, WAF on. **No `noindex`
    header.** The first real upload goes through the production workflow
-   (`deploy-production.yml`, ADR-010) at launch, once prices are confirmed (GS-46).
+   (`deploy-production.yml`, ADR-010) at launch; steps in `docs/maintenance/content-changes.md`.
+   Its `SITE_URL` must be `https://getstrengthgym.co.nz`.
 2. **Before GS-33:** the `www.` → bare-domain 301 (ADR-009) is built in the CloudFront Function,
    `frontend/cloudfront/viewer-request.js`: a generic rule with tests and no domain in the code.
    It is published by hand, to the preview distribution first and then to production (done
@@ -88,6 +89,8 @@ Checks (ticket owner):
 curl -sI https://getstrengthgym.co.nz/              # 200, no x-robots-tag
 curl -sI https://www.getstrengthgym.co.nz/          # 301, location: https://getstrengthgym.co.nz/
 curl -sI https://getstrengthgym.co.nz/about         # 301, location: /about/
+curl -s https://getstrengthgym.co.nz/robots.txt     # Allow: / and Sitemap: https://getstrengthgym.co.nz/sitemap.xml
+curl -s https://getstrengthgym.co.nz/sitemap.xml    # every <loc> starts https://getstrengthgym.co.nz/, none has preview.
 # Query strings survive both redirects. Run at launch: the preview has no www name.
 curl -sI 'https://www.getstrengthgym.co.nz/?q=a%20b'          # 301, location exactly: https://getstrengthgym.co.nz/?q=a%20b (still %20, not a space or +)
 curl -sI 'https://getstrengthgym.co.nz/contact?utm_source=flyer' # 301, location: /contact/?utm_source=flyer
