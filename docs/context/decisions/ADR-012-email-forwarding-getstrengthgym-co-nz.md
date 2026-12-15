@@ -35,16 +35,17 @@ not what the gym asked for.
 No change and no risk, but the site's contact address stays off its own domain.
 
 ## Decision
-1. Turn on **Cloudflare Email Routing** for `getstrengthgym.co.nz`, forwarding to the Gmail
+1. Turn on **Cloudflare Email Routing** for `getstrengthgym.co.nz`, with a route for
+   `info@getstrengthgym.co.nz` forwarding to the Gmail
    inbox the gym chooses (TODO(confirm), Joe). Use the MX and SPF records Cloudflare's setup
    gives; the zone can hold only one SPF record, so it **replaces** `v=spf1 -all`.
 2. **Keep `DMARC p=reject`** unless Cloudflare's setup requires otherwise. The domain only
    receives and forwards, and sends nothing as itself.
 3. **Order:** verify the destination inbox, then add the routing records, then send a test
    message from an outside address, then switch the site.
-4. **Then switch the site's contact email** in `frontend/content/site.json` to the new address
-   (TODO(confirm): which address). Not before the test passes: the site would show an address
-   that bounces.
+4. **Then switch the site's contact email** in `frontend/content/site.json` to
+   **`info@getstrengthgym.co.nz`**. Not before the test passes: the site would show an
+   address that bounces.
 5. `getstrengthgym.com` and its WPX DNS are **not touched**.
 
 ## Consequences

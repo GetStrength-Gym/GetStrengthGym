@@ -33,7 +33,7 @@ Correct where the gym's email lives, and record the plan for email on `getstreng
   chooses. It forwards only: no mailboxes. `getstrengthgym.com` and its WPX DNS are not touched.
 - Joe has not yet said which inbox receives the mail.
 - Once forwarding is live and tested, the site's contact email switches from
-  `info@getstrengthgym.com` to the new `getstrengthgym.co.nz` address (Johnson, option 2).
+  `info@getstrengthgym.com` to **`info@getstrengthgym.co.nz`** (Johnson, option 2).
 
 ## Decisions
 - **D1** — The gym's email is Google Workspace on `getstrengthgym.com`, DNS at WPX. The repo's
@@ -45,7 +45,7 @@ Correct where the gym's email lives, and record the plan for email on `getstreng
 | # | Action | Owner | Due |
 |---|--------|-------|-----|
 | A1 | Confirm which Gmail inbox receives the forwarded mail | Joe | TODO(confirm) |
-| A2 | Choose the new address on `getstrengthgym.co.nz` (e.g. which local part) | Johnson | Before A3 |
+| A2 | Choose the new address on `getstrengthgym.co.nz`: **done, `info@getstrengthgym.co.nz`** | Johnson | 2026-12-15 |
 | A3 | Set up Email Routing, test it, then switch `site.json` `email` | Johnson | After A1, A2 |
 | A4 | Confirm who at the gym has the WPX login | Johnson | TODO(confirm) |
 
