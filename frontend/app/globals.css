@@ -15,6 +15,7 @@
   --color-neutral: #f3f1ee; /* section grounds */
   --color-white: #ffffff;
   --color-muted-on-dark: #b9b2ab; /* secondary text on charcoal, proposed; 9.0:1 */
+  --color-text-on-photo: #d4d4d4; /* intro text over the hero photos: keeps 4.5:1 there */
   --color-line: #d5d0cc;
   --color-footer-text: #f8f5ef;
   --color-footer-muted: #aaa39c;
@@ -395,7 +396,7 @@ html { scroll-padding-top: 88px; }
 .page-hero-inner { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 28px; padding-block: 40px; }
 .page-hero-copy { display: flex; flex-direction: column; gap: 16px; max-width: 640px; }
 .page-hero-copy h1 { font-size: 36px; font-weight: 800; line-height: 42px; }
-.page-hero-copy .body-large, .events-sample-note { color: #d4d4d4; } /* as on the Home hero: keeps 4.5:1 over the photo */
+.page-hero-copy .body-large, .events-sample-note { color: var(--color-text-on-photo); }
 .page-hero-kicker { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-neutral); }
 .page-hero-kicker::before { content: ""; width: 32px; height: 4px; background: var(--color-red); }
 .events-label { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; line-height: 18px; text-transform: uppercase; color: var(--color-grey); }
@@ -532,7 +533,7 @@ button.calendar-day:hover { background: var(--color-neutral); }
   .home-hero::after { background: linear-gradient(90deg, rgb(13 11 9 / 0.85), rgb(13 11 9 / 0.55) 640px, rgb(13 11 9 / 0) 1080px), linear-gradient(to top, rgb(13 11 9 / 0.6), rgb(13 11 9 / 0) 50%); }
   .hero-copy { gap: 32px; }
   .hero-copy h1 { font-size: 68px; line-height: 1.05; }
-  .hero-copy > p { font-size: 18px; line-height: 1.6; color: #d4d4d4; }
+  .hero-copy > p { font-size: 18px; line-height: 1.6; color: var(--color-text-on-photo); }
   .hero-actions, .coach-actions { flex-direction: row; flex-wrap: wrap; }
   .benefit-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .members { padding-block: 72px; }

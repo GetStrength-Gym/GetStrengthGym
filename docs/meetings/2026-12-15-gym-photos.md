@@ -34,10 +34,13 @@ one is framed properly.
   view. Phones keep the small photo beside the text. (decided by: Kevin)
 - **D2** — Each shot fills one slot. Ten unused album photos replace the repeats: two in the About
   gallery, two on What we offer, all five testimonial cards and the Contact header. The Events
-  header takes the lifter gripping the bar. The eight crops no longer used are deleted.
+  header takes the lifter gripping the bar. The eight crops no longer used are deleted. (D4–D6
+  changed this later the same day; final counts are under Promoted to.)
   (decided by: Kevin)
 - **D3** — What we offer's "Personal training & coaching" card shows coach Raynan Mishra, from a
-  different portrait than his profile. (proposed by Claude; Kevin to confirm in review)
+  different portrait than his profile, one of the six in the client's album
+  (`2026-11-23-head-coach-profile.md`). Kevin confirmed on 2026-12-16 that the gym is happy to use
+  it. (decided by: Kevin)
 - **D4** — What we offer's "Competition prep" photo is cropped lower from the same shot, as the
   card cut the lifter off at the chest. (decided by: Kevin)
 - **D5** — Changes D4 the same day: the tall shot still lost part of the lift in a wide card, so
@@ -61,6 +64,9 @@ one is framed properly.
 - None.
 
 ## Promoted to
+- Final counts after D1–D6: 12 photo files added (ten unused album shots, plus new crops of two
+  shots already on the site: the lifter setting up a deadlift and the lifter looking down) and
+  10 deleted.
 - D1 → `frontend/app/globals.css` (`.benefit-photo`)
 - D4 → replaced by D5
 - D5, D6 → `frontend/content/photos.json`, `frontend/public/images/gym/`
