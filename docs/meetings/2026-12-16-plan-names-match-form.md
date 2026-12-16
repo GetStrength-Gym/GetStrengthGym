@@ -39,11 +39,18 @@ Line the site's plan names up with the live Debitsuccess sign-up form.
 - **D2** — Only names change. Plan ids, prices, periods and `confirmedWithClient` (2026-12-14) stay
   as they are. Detail lines that repeat the name are dropped; the flexible plan keeps "No minimum
   term."
+- **D3** — On phones (under 600px) the plan name now sits above the price in the price cards, because
+  the longer names wrapped to 7 lines at 375px beside the price. This reverses D1 of
+  `2026-11-25-site-review.md` for the plan cards' phone layout only; its side-by-side passes and
+  whole-dollar prices stay. The section is 98px shorter at 320px, 20px shorter at 375px and 58px
+  taller at 414px; layout from 600px up is unchanged. (decided by: Desmond, under Johnson's request
+  on GS-50 to make any needed changes)
 
 ## Actions
 | # | Action | Owner | Due |
 |---|--------|-------|-----|
 | A1 | Review and merge the plan-name PR, then deploy it | Desmond | TODO(confirm) |
+| A2 | Check the preview on real phones (Safari and Chrome) | Desmond | after merge |
 
 ## Open questions
 - None new.
@@ -55,6 +62,7 @@ Line the site's plan names up with the live Debitsuccess sign-up form.
 ## Promoted to
 - D1, D2 → `frontend/content/prices.json`, `frontend/content/prices.sample.json` (names only),
   `docs/maintenance/content-changes.md`, `docs/design/five-page-journey.md`
+- D3 → `frontend/app/globals.css`, `docs/design/five-page-journey.md`
 
 ## Raw source
 None in the repo. Johnson's request is on GS-50 in Jira.
