@@ -3,20 +3,25 @@ import { events, expect, test } from "./fixtures.mjs";
 // Runs against the real events file; the clock is pinned before its first event (fixtures.mjs).
 const visibleDetails = (page, event) => page.getByRole("article", { name: event.title }).filter({ visible: true });
 
+// With an empty events file there is nothing to choose, so the journeys check what visitors get
+// instead of skipping: the empty message, no events to pick and no calendar files.
+async function expectNoEvents(page) {
+  await page.goto("/events/");
+  await expect(page.getByText("Nothing on the calendar yet.")).toBeVisible();
+  await expect(page.locator(".events-groups").getByRole("button")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Add to calendar" })).toHaveCount(0);
+}
+
 test.describe("events", () => {
   test("a link to the first listed event shows its details, or the empty state when there are none", async ({ page }) => {
-    if (events.length === 0) {
-      await page.goto("/events/");
-      await expect(page.getByText("Nothing on the calendar yet.")).toBeVisible();
-      return;
-    }
+    if (events.length === 0) return expectNoEvents(page);
     await page.goto(`/events/#${events[0].id}`);
     await expect(visibleDetails(page, events[0])).toHaveCount(1);
     await expect(visibleDetails(page, events[0])).toBeVisible();
   });
 
   test("choosing an event puts it in the address, with its details beside the calendar on desktop and under it on phones", async ({ page, isMobile }) => {
-    test.skip(events.length === 0, "content/events.json has no events");
+    if (events.length === 0) return expectNoEvents(page);
     const event = events.at(-1);
     await page.goto("/events/");
     const item = page.locator(`[id="${event.id}"]`).getByRole("button").first();
@@ -45,8 +50,8 @@ test.describe("events", () => {
     await expect(month).toBeVisible();
   });
 
-  test("Add to calendar returns a calendar file for the event", async ({ page }) => {
-    test.skip(events.length === 0, "content/events.json has no events");
+  test("Add to calendar returns a calendar file for the event, or there are no calendar links when there are no events", async ({ page }) => {
+    if (events.length === 0) return expectNoEvents(page);
     const event = events[0];
     await page.goto(`/events/#${event.id}`);
     const link = visibleDetails(page, event).getByRole("link", { name: "Add to calendar" });
