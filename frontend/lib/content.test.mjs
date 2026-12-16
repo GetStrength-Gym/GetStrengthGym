@@ -1,62 +1,11 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, test, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, test } from 'vitest';
+import { load, previewBuild, productionBuild, cleanUpContentFixtures } from './content-fixture.mjs';
 import * as ev from './events.ts';
 import { formatPrice, telUrl } from './format.ts';
 
-// Each test gets its own copy of content/ and empty copies of the public/ files the loader
-// checks, and loads lib/content.ts afresh from there (it reads process.cwd() when loaded), so no
-// test sees another test's edits. Vitest's forks pool allows the process.chdir().
-const frontend = fileURLToPath(new URL('..', import.meta.url));
-const originalDirectory = process.cwd();
-const originalEnv = { SITE_ENV: process.env.SITE_ENV, SITE_URL: process.env.SITE_URL, CI: process.env.CI };
-const fixtures = [];
-
-async function load(env = {}) {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'gs15-content-'));
-  fixtures.push(fixture);
-  const content = path.join(fixture, 'content');
-  fs.mkdirSync(content);
-  for (const dir of ['images/gym', 'images/partners', 'videos']) {
-    fs.mkdirSync(path.join(fixture, 'public', dir), { recursive: true });
-    for (const name of fs.readdirSync(path.join(frontend, 'public', dir))) {
-      fs.writeFileSync(path.join(fixture, 'public', dir, name), '');
-    }
-  }
-  for (const name of ['site.json', 'prices.json', 'prices.sample.json', 'photos.json', 'events.json', 'events.sample.json']) {
-    fs.copyFileSync(path.join(frontend, 'content', name), path.join(content, name));
-  }
-  for (const name of ['SITE_URL', 'CI', 'SITE_ENV']) delete process.env[name];
-  Object.assign(process.env, env);
-  process.chdir(fixture);
-  vi.resetModules();
-  return {
-    ...(await import('./content.ts')),
-    read: name => JSON.parse(fs.readFileSync(path.join(content, name), 'utf8')),
-    write: (name, value) => fs.writeFileSync(path.join(content, name), JSON.stringify(value)),
-  };
-}
-
-afterEach(() => {
-  process.chdir(originalDirectory);
-  for (const [name, value] of Object.entries(originalEnv)) {
-    if (value === undefined) delete process.env[name];
-    else process.env[name] = value;
-  }
-});
-
-afterAll(() => {
-  for (const fixture of fixtures) {
-    assert.equal(path.dirname(path.resolve(fixture)), path.resolve(os.tmpdir()));
-    fs.rmSync(fixture, { recursive: true, force: true });
-  }
-});
-
-const previewBuild = { SITE_ENV: 'preview' };
-const productionBuild = { SITE_ENV: 'production' };
+// Each test loads its own copy of content/ (see content-fixture.mjs).
+cleanUpContentFixtures();
 
 describe('lib/format.ts', () => {
   test('telUrl and formatPrice', () => {
