@@ -9,8 +9,9 @@
     "build": "next build",
     "check:seo": "node --experimental-strip-types scripts/check-seo.mjs",
     "start": "npx serve out",
-    "lint": "eslint",
-    "test": "vitest run"
+    "lint": "eslint --max-warnings 0",
+    "test": "vitest run",
+    "check:links": "node --experimental-strip-types scripts/check-links.mjs"
   },
   "dependencies": {
     "next": "16.5.1",

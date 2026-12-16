@@ -1,4 +1,4 @@
-# Lint, tests and a preview build on every pull request and on main.
+# Lint, tests, a preview build and a production-mode build on every pull request and on main.
 # No AWS access: this workflow only reads the repo.
 name: Checks
 
@@ -41,7 +41,25 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL }}
         run: npm run build
-      - name: Check robots.txt, sitemap and canonicals
+      - name: Check robots.txt, sitemap, canonicals and page structure
         env:
           SITE_URL: ${{ vars.SITE_URL }}
         run: npm run check:seo
+      - name: Check internal links
+        run: npm run check:links
+
+      # The same site Deploy production builds, but on a placeholder origin, so it can never be
+      # mistaken for a deployable build (the deploy job builds again with the real SITE_URL).
+      # Catches what only a production build shows, such as preview-only text left in (GS-57).
+      - name: Build (production mode, placeholder origin)
+        env:
+          SITE_ENV: production
+          SITE_URL: https://example.test
+        run: npm run build
+      - name: Check the production-mode build
+        env:
+          SITE_ENV: production
+          SITE_URL: https://example.test
+        run: |
+          npm run check:seo
+          npm run check:links
