@@ -1,13 +1,21 @@
-// Vitest runs the unit tests (ADR-014). Test files are .mjs (or .jsx) so `next build`'s
-// type-check never sees them.
+import react from "@vitejs/plugin-react";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
+// Two projects (ADR-014): unit tests (*.test.mjs) run in Node; component tests (*.test.jsx) run
+// in jsdom with React Testing Library. Forks, because the content tests call process.chdir().
 export default defineConfig({
+  resolve: { alias: { "@": fileURLToPath(new URL(".", import.meta.url)) } }, // tsconfig's "@/*"
   test: {
-    include: ["**/*.test.mjs"],
     exclude: ["node_modules/**", ".next/**", "out/**"],
-    // Child processes, not worker threads: the content tests call process.chdir(), which a
-    // worker thread cannot. Each test file gets its own process.
     pool: "forks",
+    unstubEnvs: true,
+    projects: [
+      { test: { name: "unit", include: ["**/*.test.mjs"] } },
+      {
+        plugins: [react()],
+        test: { name: "components", include: ["**/*.test.jsx"], environment: "jsdom", setupFiles: ["./test/setup-components.mjs"] },
+      },
+    ],
   },
 });
