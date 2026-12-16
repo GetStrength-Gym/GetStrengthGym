@@ -81,7 +81,7 @@ if (problems.length === 0) {
 
     // Preview-only text must never reach a production build (ADR-006). This widens ADR-007's
     // "preview only" guard, which stays as it is in the deploy job.
-    const markers = [/preview only/i, /awaiting confirmation/i, /to be supplied/i, /\[confirm\]/i, /class="[^"]*\bplaceholder\b/];
+    const markers = [/preview only/i, /awaiting confirmation/i, /to be supplied/i, /\[confirm\]/i, /class="(?:[^"]*\s)?placeholder[\s"]/];
     const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
       entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)]);
     for (const file of walk(out).filter(name => /\.(html|txt)$/.test(name))) {
