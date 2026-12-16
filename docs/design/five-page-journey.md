@@ -116,8 +116,10 @@ and location. Gym photos run through Home and About separately (GS-23).
 
 ## 6. Memberships on Home — `/#memberships`
 
-Four display-only cards follow Figma order: Standard, Flexible, Coaching,
-Sub-junior and undergraduate. Stack on phones; use four columns at the reference desktop width.
+Four display-only cards follow Figma order: Standard (12 month minimum term), Standard (flexible
+term), Coaching, Sub-juniors and undergraduate students (12 month minimum term). The names match the
+sign-up form (`docs/meetings/2026-12-16-plan-names-match-form.md`).
+Stack on phones; use four columns at the reference desktop width.
 Place the separate casual-day-pass block below. Do not add per-plan buttons, a How joining
 works guide or a separate Gym page. Since 2026-11-25 (`docs/meetings/2026-11-25-join-under-pricing.md`
 D1) the section ends with one "Ready to join?" panel: a line on signing up online through Debit
