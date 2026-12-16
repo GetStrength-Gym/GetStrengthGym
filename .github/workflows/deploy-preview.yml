@@ -102,9 +102,11 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
-      - name: Install dependencies
+      # No install scripts in the one job that can sign in to AWS: the build doesn't need them,
+      # and the test devDependencies are installed here too (ADR-014).
+      - name: Install dependencies (no install scripts)
         working-directory: frontend
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Build (preview, no SITE_ENV)
         working-directory: frontend

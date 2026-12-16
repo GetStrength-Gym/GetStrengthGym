@@ -181,6 +181,7 @@ CI each test gets one retry, flaky tests are reported, and a stray `test.only` f
 
 **D8. Coverage thresholds** (V8) on `lib/**` and `components/**`, enforced whenever all of
 Vitest runs, which is every site change (D3). Proposed start: 90% of lines and branches for `lib/**`, 80% for `components/**` (open: Q7).
+Enforced at these numbers from PR 7, at Duet Bot's review on 2026-12-16; Q7 can still change them.
 
 **D9. Rollback floor.** Deploy production runs the tests of the SHA it deploys, and a SHA from
 before the full suite has none to run. Proposed: the floor moves from `b4d3f2a` to the first
@@ -234,8 +235,8 @@ excluded), and is reviewed before the next opens.
 - **Branch protection requires `frontend` by name.** Renaming or splitting the job blocks every
   PR until an admin changes it.
 - **Supply chain.** The new devDependencies are installed, though not run, in the two jobs that
-  can sign in to AWS. Whether those jobs still build with npm install scripts turned off is worth
-  checking.
+  can sign in to AWS. From PR 7 both jobs install with npm install scripts turned off
+  (`npm ci --ignore-scripts`); both builds pass that way.
 - **Pinned live values** in `content.test.mjs` mean a content PR also edits a test (Q8).
 - **Time-dependent content.** Every sample event is in the past after 2027-02-20, so tests pin
   their clocks.
@@ -253,9 +254,10 @@ excluded), and is reviewed before the next opens.
 | Q4 | GS-57 (Desmond): fold it into PR 4, or land it first? | **answered 2026-12-16:** fold it into PR 4 | nothing now |
 | Q5 | Should Duet Bot accept "end-to-end not selected", plus the production full run, for PRs that change no UI? | no recommendation | PR 8 |
 | Q6 | Run end-to-end tests locally on the host only, or as a compose service on the official Playwright image? | no recommendation | PR 6 |
-| Q7 | Are 90% (`lib/**`) and 80% (`components/**`) the right coverage thresholds? | as proposed | turning thresholds on |
+| Q7 | Are 90% (`lib/**`) and 80% (`components/**`) the right coverage thresholds? | as proposed; enforced at these numbers from PR 7 | changing the numbers |
 | Q8 | Keep the pinned live values in the content tests, or only the validation tests? | no recommendation | PR 3 |
 | Q9 | A weekly scheduled full run? | not yet | nothing |
+| Q10 | Keep the end-to-end exception to axe's `label-content-name-mismatch` rule for the calendar days, or change their accessible names? A day shows "28" and the event title; its name is "Sat 28 November 2026: <title>". Decided by: Johnson. | no recommendation (the visible words are in the name, in order; axe wants one string) | removing the exception in `e2e/pages.spec.mjs` |
 
 ## Revisit if
 - The full suite takes more than 10 min → trim it, or split it into parallel jobs (which needs a

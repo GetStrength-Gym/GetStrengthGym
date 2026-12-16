@@ -9,6 +9,7 @@
 // job summary.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const SPECS = ["navigation", "join", "events", "pages"];
@@ -54,18 +55,24 @@ export function classify(file) {
   return { kind: "full", rule: "no rule matches" };
 }
 
-/** The decision for a list of changed files; files is null when there is no usable base. */
-export function select(files) {
+/**
+ * The decision for a list of changed files; files is null when there is no usable base.
+ * exists(spec) says whether e2e/<spec>.spec.mjs is still there: a deleted spec is left out,
+ * because Playwright fails when asked for a file that matches no tests.
+ */
+export function select(files, exists = () => true) {
   if (files === null) return { decision: "full", e2e: "all", reason: "there is no base commit to compare with", files: [] };
   const rows = files.map(file => ({ file, ...classify(file) }));
   if (rows.length === 0) return { decision: "none", e2e: "none", reason: "no files changed", files: rows };
   const full = rows.find(row => row.kind === "full");
   if (full) return { decision: "full", e2e: "all", reason: `${full.file}: ${full.rule}`, files: rows };
   if (rows.every(row => row.kind === "docs")) return { decision: "none", e2e: "none", reason: "every changed file is documentation or tooling outside the site", files: rows };
-  const specs = [...new Set(rows.flatMap(row => row.specs ?? []))];
+  const wanted = [...new Set(rows.flatMap(row => row.specs ?? []))];
+  const specs = wanted.filter(spec => exists(spec));
+  const missing = wanted.filter(spec => !specs.includes(spec));
   const e2e = SPECS.every(spec => specs.includes(spec)) ? "all"
     : specs.length === 0 ? "none" : specs.map(spec => `e2e/${spec}.spec.mjs`).join(" ");
-  return { decision: "affected", e2e, reason: "site files changed, and each matches a rule", files: rows };
+  return { decision: "affected", e2e, reason: "site files changed, and each matches a rule", files: rows, missing };
 }
 
 /** The job summary: the decision, why, and what is skipped. */
@@ -80,6 +87,7 @@ export function summary(result, base) {
   if (result.decision === "none") lines.push("**Runs:** nothing. **Skipped:** lint, Vitest, both builds and their checks, and every end-to-end spec.");
   else lines.push(`**Runs:** lint, all of Vitest, both builds and their checks, and end-to-end: ${ran.join(", ") || "none"}.`,
     `**Skipped:** ${SPECS.filter(spec => !ran.includes(spec)).join(", ") || "nothing"}.`);
+  if (result.missing?.length) lines.push(`**Not run, the file is deleted:** ${result.missing.join(", ")}.`);
   return lines.join("\n") + "\n";
 }
 
@@ -89,7 +97,8 @@ function main() {
   let result;
   try {
     const files = base ? execFileSync("git", ["diff", "--name-only", "--no-renames", base, "HEAD"], { encoding: "utf8" }).split("\n").filter(Boolean) : null;
-    result = select(files);
+    const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
+    result = select(files, spec => fs.existsSync(path.join(root, "frontend", "e2e", `${spec}.spec.mjs`)));
   } catch (error) {
     result = { decision: "full", e2e: "all", reason: `the selector failed (${String(error.message).split("\n")[0]})`, files: [] };
   }
