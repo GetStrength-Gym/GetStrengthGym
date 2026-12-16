@@ -21,7 +21,7 @@ Never edit an accepted ADR to change the decision. Write a new one and mark the 
 | [ADR-007](ADR-007-aws-delivery-route53-oac.md) | AWS delivery: Route 53 DNS, private S3 origin with OAC, CloudFront Function | accepted 2026-10-10; DNS part superseded by ADR-009 |
 | [ADR-008](ADR-008-auto-deploy-preview.md) | Deploy the preview automatically on merge to main (GitHub Actions + OIDC) | accepted 2026-11-08; production: see ADR-010 |
 | [ADR-009](ADR-009-cloudflare-dns-getstrengthgym-co-nz.md) | Launch on getstrengthgym.co.nz, with DNS at Cloudflare (DNS only) | accepted 2026-11-30; production: see ADR-010; email facts corrected 2026-12-15, mail: see ADR-012 |
-| [ADR-010](ADR-010-production-deploys.md) | Production deploys: a fresh distribution, a manual approved workflow | proposed 2026-12-13 |
+| [ADR-010](ADR-010-production-deploys.md) | Production deploys: a fresh distribution, a manual approved workflow | accepted 2026-12-16 |
 | [ADR-011](ADR-011-shared-waf-web-acl.md) | Production reuses the preview's WAF web ACL | proposed 2026-12-13 |
 | [ADR-012](ADR-012-email-forwarding-getstrengthgym-co-nz.md) | Receive mail on getstrengthgym.co.nz through Cloudflare Email Routing | proposed 2026-12-15 |
 | [ADR-013](ADR-013-preview-shows-confirmed-prices.md) | The preview shows the confirmed prices once there are any | accepted 2026-12-16 |

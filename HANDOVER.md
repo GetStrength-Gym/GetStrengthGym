@@ -93,8 +93,8 @@ privately, `docs/meetings/2026-12-15-production-deploy-decisions.md`). Whether a
 figure was agreed is TODO(confirm). **Prices confirmed 2026-12-14** (GS-46), now in
 `frontend/content/prices.json`.
 
-⚠️ **Open, for Johnson — TODO(confirm):** `docs/requirements.md` still says prices need current-gym
-approval and has the price checkbox unticked; update it and the client's Google Doc to match.
+⚠️ **Open:** Johnson will update `docs/requirements.md` and the client's Google Doc (GS-50,
+2026-12-16).
 
 ⚠️ **Still owed:** the client's agreement to the **$110 guide change** is not recorded.
 Re-upload the Google Doc and get a yes on it. **Silence is not agreement.** Also still

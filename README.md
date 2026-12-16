@@ -34,9 +34,10 @@ maintenance team, who change a file here and redeploy
 - **Automatic preview.** Every merge to `main` that changes the site redeploys the preview.
 
 > [!NOTE]
-> **Status (November 2026): pre-launch.** The preview site is live and redeploys on merge.
-> The first production deploy, on getstrengthgym.co.nz with no DNS move (ADR-009), is still to
-> come, and the contact form is being removed in favour of Instagram (GS-39). What's left is on the
+> **Status (December 2026): pre-launch.** The preview site is live and redeploys on merge.
+> The first production deploy ran on 2026-12-16 (ADR-010). The site launches on
+> getstrengthgym.co.nz with no DNS move (ADR-009), and the contact form is being removed in
+> favour of Instagram (GS-39). What's left is on the
 > [roadmap](https://github.com/GetStrength-Gym/GetStrengthGym/wiki/Roadmap).
 
 ## Getting started

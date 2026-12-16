@@ -238,7 +238,7 @@ the repo is public.
 live site. It never runs on a merge.
 
 1. Pick a commit on `main` with a green **Deploy preview** run, and get its full 40-character SHA
-   (`git rev-parse <short-sha>`). The first deploy is `2a08c83`. A docs-only commit has no preview
+   (`git rev-parse <short-sha>`). The first deploy was `2a08c83`, on 2026-12-16. A docs-only commit has no preview
    run: use the last commit that has one, or run **Deploy preview** by hand first.
 2. GitHub → **Actions** → **Deploy production** → **Run workflow** → branch `main` → paste the full
    SHA → **Run workflow**.
