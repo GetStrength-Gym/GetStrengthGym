@@ -52,6 +52,13 @@ Record what was asked for, so ADR-014 and the rollout PRs have a source.
   Deploy production.
 - Ten small PRs, in order.
 
+### Answers given later the same day
+- After PR 1 opened, the rollout changed from one PR at a time to a stack: PRs 2 to 9 are built
+  together, each based on the one below, and reviewed bottom up. PR 10 waits for the first
+  production run that passes the full suite.
+- Q1 to Q4 were answered in the Claude Code session building GS-58 (D5 to D8 below). Q2's
+  answer was already part of the PR 9 instructions given with the plan.
+
 ## Decisions
 - **D1** — The test work goes ahead, tracked in GS-58 (requested by: Johnson).
 - **D2** — It is proposed as ADR-014. ADR-014 is accepted only after the first Deploy
@@ -62,6 +69,16 @@ Record what was asked for, so ADR-014 and the rollout PRs have a source.
   by: Johnson, with the plan).
 - **D4** — ADR-008 and ADR-010 are not edited. They get dated notes when ADR-014 is accepted
   (CONTRIBUTING, "History stays history").
+- **D5** — Every site change runs all of Vitest; only end-to-end specs are selected (Q1;
+  decided by: TODO(confirm) that the build-session answers are Johnson's).
+- **D6** — Checks' push-to-main trigger is removed in PR 9 (Q2; decided by: as D5).
+- **D7** — The rollback floor rises to the first commit with the full suite, and Deploy
+  production's `test` job refuses older SHAs with a message naming the floor (Q3; decided by:
+  as D5).
+- **D8** — PR 4 takes over GS-57 (production-mode build and link check) from Desmond (Q4;
+  decided by: as D5).
+- **D9** — PRs 2 to 9 are opened as a stack and merged bottom up with merge commits, not
+  squash, so the PRs above need no rebase (decided by: as D5).
 
 ## Actions
 | # | Action | Owner | Due |
@@ -69,20 +86,20 @@ Record what was asked for, so ADR-014 and the rollout PRs have a source.
 | A1 | PR 1: these minutes and ADR-014 (proposed) | Johnson (GS-58) | 2026-12-16 |
 | A2 | PRs 2 to 9, as listed in ADR-014 "Rollout" | Johnson (GS-58) | TODO(confirm) |
 | A3 | Answer Q1 to Q9, each before the PR that depends on it | Johnson | see ADR-014 "Open items" |
-| A4 | Agree with Desmond whether GS-57 lands first or folds into PR 4 | Johnson, Desmond | before PR 4 |
+| A4 | Tell Desmond that PR 4 takes over GS-57 | Johnson | before PR 4 merges |
 | A5 | After PR 7 merges, start Deploy production on the current main SHA and reject it at the approval once `test` passes | a production reviewer | TODO(confirm) |
 | A6 | Accept ADR-014; add dated notes to ADR-008 and ADR-010 | Johnson | after the first production run that passes the full suite |
 
 ## Open questions
 From the plan, section 6. Recommendations and the PR each one blocks are in ADR-014,
 "Open items".
-- **Q1** — Select unit and component tests too, or always run all of Vitest and select only
+- **Q1** — *Answered: D5.* Select unit and component tests too, or always run all of Vitest and select only
   end-to-end? (needs: Johnson)
-- **Q2** — Remove Checks' push-to-main trigger once Deploy preview tests every merge?
+- **Q2** — *Answered: D6.* Remove Checks' push-to-main trigger once Deploy preview tests every merge?
   (needs: Johnson)
-- **Q3** — Rollback floor: raise it to the first commit with the full suite, or let older SHAs
+- **Q3** — *Answered: D7.* Rollback floor: raise it to the first commit with the full suite, or let older SHAs
   deploy with today's checks and a warning? (needs: Johnson)
-- **Q4** — GS-57: fold it into PR 4, or land it on its own first? (needs: Johnson, Desmond)
+- **Q4** — *Answered: D8.* GS-57: fold it into PR 4, or land it on its own first? (needs: Johnson, Desmond)
 - **Q5** — Should Duet Bot accept "end-to-end not selected", plus the production full run, for
   PRs that change no UI (its REVIEW.md stage 1b)? (needs: Johnson)
 - **Q6** — Run end-to-end tests locally on the host only, or as a compose service on the
@@ -99,8 +116,9 @@ From the plan, section 6. Recommendations and the PR each one blocks are in ADR-
 - None. This is about tests and the pipeline; no gym facts change.
 
 ## Promoted to
-- D1 to D4 → `docs/context/decisions/ADR-014-test-pyramid-and-test-gates.md` (proposed) and the
+- D1 to D8 → `docs/context/decisions/ADR-014-test-pyramid-and-test-gates.md` (proposed) and the
   ADR index
+- D9 → the PR descriptions only (it is how the PRs merge, not a lasting decision)
 - Q1 to Q9 → ADR-014 "Open items". Not the project brief: they are internal engineering
   questions with no effect on the client, and the brief is read every session.
 

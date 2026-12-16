@@ -7,9 +7,11 @@
 - **Source:** GS-58; `docs/meetings/2026-12-16-test-pyramid-request.md`; Duet Bot's plan
   (`test-pyramid-plan.md`, attached to Johnson's Discord request of 2026-12-16, surveyed at
   `a14551a`). Related: GS-57 (Desmond), ADR-007, ADR-008, ADR-010.
-- **Would supersede one sentence of ADR-010** once accepted, if Q3 is answered as the plan
-  recommends: the rollback floor ("It must be `b4d3f2a` … or later"). ADR-008 and ADR-010 then
-  get dated notes. Neither is edited.
+- **Answers 2026-12-16:** Q1 to Q4 were answered in the GS-58 build session
+  (`docs/meetings/2026-12-16-test-pyramid-request.md`, D5 to D8). The text below follows them.
+- **Will supersede one sentence of ADR-010** once accepted: the rollback floor ("It must be
+  `b4d3f2a` … or later"), because Q3 was answered "raise it". ADR-008 and ADR-010 then get dated
+  notes. Neither is edited.
 
 ## Context
 
@@ -60,15 +62,18 @@ push, and nothing reads that result. **A commit that is red on main can reach pr
 thresholds apply to every PR. But every PR pays for the browser install and the end-to-end
 run, docs-only PRs included.
 
-**B. Change-based selection, falling back to the full suite (chosen)**, as GS-58 asks.
-Docs-only PRs pass in seconds. Content PRs run Vitest, the static checks and only the
+**B. Change-based selection for every layer, falling back to the full suite**, as the plan
+proposed. Docs-only PRs pass in seconds. Content PRs run Vitest, the static checks and only the
 end-to-end specs their files map to. The cost is a map to keep current. A dependency the map
 misses reaches the preview, and only the full production run catches it. Any path the map does
 not know runs the full suite, so a new file is safe by default; a known file mapped to too few
 specs is the remaining risk.
 
-**C. Always run all of Vitest, and select only end-to-end.** Vitest takes seconds, so
-selecting it saves little, and partial runs complicate coverage. Left open as Q1.
+**C. Selection, but always run all of Vitest and select only end-to-end (chosen**, Q1
+answered 2026-12-16). Docs-only PRs still pass in seconds and end-to-end is still selected,
+which is where the time goes. Vitest takes seconds, so selecting it would save little, and
+running all of it keeps the coverage thresholds meaningful on every PR. The selector also gets
+simpler: it never has to guess which tests import a changed file.
 
 At today's size, selection saves about a minute per PR (the plan's estimate), mostly the
 browser install. The saving grows with the end-to-end suite.
@@ -122,8 +127,8 @@ deploy (seconds each), and two Google Fonts fetches, so an outage can fail eithe
 | Layer | Tools | Target | Runs on a PR or merge |
 |---|---|---|---|
 | Static checks (not counted) | ESLint with zero warnings; `next build` in preview and in production mode with `https://example.test`; content validation; `check:seo`, extended with page structure (one H1, a unique non-empty title, a meta description, `lang="en-NZ"`, `alt` on every image, `title` on every iframe) and with no preview markers in a production-mode build; internal links (GS-57) | ~15 rules | always, for any site change |
-| Unit | Vitest (node environment) | ~180 | affected |
-| Component | Vitest, jsdom, Testing Library, `@vitejs/plugin-react` | ~45 | affected |
+| Unit | Vitest (node environment) | ~180 | always, for any site change |
+| Component | Vitest, jsdom, Testing Library, `@vitejs/plugin-react` | ~45 | always, for any site change |
 | End-to-end | Playwright (Chromium; phone 375×812, desktop 1280×800), axe-core | ~16 | mapped specs |
 
 Every full run, and every production deploy, runs all of it. All are devDependencies.
@@ -144,13 +149,11 @@ picks one of:
   PostCSS configs, the Vitest or Playwright config and set-up, the end-to-end helpers and server,
   the selector, `.github/workflows/**`, `.github/actions/**`, `.gitattributes`); or a changed path
   matches no rule.
-- **affected:** the static checks; Vitest's `--changed` against the base, or all of Vitest when
-  `content/**`, `public/**`, `cloudfront/**` or `scripts/**` changed, because tests read those
-  without importing them; and the end-to-end specs mapped to the changed files.
+- **affected:** the static checks, all of Vitest, and the end-to-end specs mapped to the
+  changed files.
 
 On a PR the base is the first parent of the merge commit GitHub tests. The selector writes its
-decision, the rules that matched and the suites it skipped to the job summary. Whether unit and
-component tests are selected at all is open (Q1).
+decision, the rules that matched and the suites it skipped to the job summary.
 
 **D4. One required job, named `frontend`,** in Checks, and no workflow `paths` filter. A
 workflow skipped by a path filter leaves a required check pending; a skipped step does not.
@@ -176,15 +179,17 @@ fallback.
 CloudFront does (ADR-007). Third-party requests are blocked and the browser clock is pinned. In
 CI each test gets one retry, flaky tests are reported, and a stray `test.only` fails the run.
 
-**D8. Coverage thresholds** (V8) on `lib/**` and `components/**`, enforced on full runs.
-Proposed start: 90% of lines and branches for `lib/**`, 80% for `components/**` (open: Q7).
+**D8. Coverage thresholds** (V8) on `lib/**` and `components/**`, enforced whenever all of
+Vitest runs, which is every site change (D3). Proposed start: 90% of lines and branches for `lib/**`, 80% for `components/**` (open: Q7).
 
 **D9. Rollback floor.** Deploy production runs the tests of the SHA it deploys, and a SHA from
 before the full suite has none to run. Proposed: the floor moves from `b4d3f2a` to the first
-commit with the full suite, and `test` fails with a message naming it (open: Q3).
+commit with the full suite, and `test` fails with a message naming it (Q3, answered
+2026-12-16).
 
 **D10. Checks' push-to-main trigger is removed** once D5 is in place, because Deploy preview's
-`test` job then tests every site merge. The README's Checks badge changes with it (open: Q2).
+`test` job then tests every site merge. The README's Checks badge changes with it (Q2,
+answered 2026-12-16).
 
 **D11. One local composite action** in `.github/actions/` holds the shared steps, and all
 three workflows use it, so they cannot drift apart. Job names stay as they are.
@@ -197,7 +202,7 @@ excluded), and is reviewed before the next opens.
 2. Vitest. The three scripts become named tests with every assertion kept; README, CONTRIBUTING
    and the Dependabot group.
 3. Unit tests for the gaps the plan lists (~70).
-4. The static checks in D1 (overlaps GS-57: Q4).
+4. The static checks in D1, taking over GS-57 (Q4, answered 2026-12-16).
 5. Component tests (split into 5a and 5b if over 400 lines).
 6. Playwright, the local server and axe (D7).
 7. The production gate (D6, D9, D11).
@@ -240,12 +245,12 @@ excluded), and is reviewed before the next opens.
 
 ## Open items
 
-| # | Question | The plan recommends | Blocks |
+| # | Question | Answer, or the plan's recommendation | Blocks |
 |---|---|---|---|
-| Q1 | Select unit and component tests too, or always run all of Vitest and select only end-to-end? | select them, as asked | PR 8 |
-| Q2 | Remove Checks' push-to-main trigger? | yes | PR 9 |
-| Q3 | Raise the rollback floor to the first commit with the full suite, or let older SHAs deploy with today's checks and a warning? | raise it (production is pre-launch) | PR 7 |
-| Q4 | GS-57 (Desmond): fold it into PR 4, or land it first? | no recommendation | PR 4 |
+| Q1 | Select unit and component tests too, or always run all of Vitest and select only end-to-end? | **answered 2026-12-16:** always run all of Vitest; select only end-to-end | nothing now |
+| Q2 | Remove Checks' push-to-main trigger? | **answered 2026-12-16:** yes | nothing now |
+| Q3 | Raise the rollback floor to the first commit with the full suite, or let older SHAs deploy with today's checks and a warning? | **answered 2026-12-16:** raise it | nothing now |
+| Q4 | GS-57 (Desmond): fold it into PR 4, or land it first? | **answered 2026-12-16:** fold it into PR 4 | nothing now |
 | Q5 | Should Duet Bot accept "end-to-end not selected", plus the production full run, for PRs that change no UI? | no recommendation | PR 8 |
 | Q6 | Run end-to-end tests locally on the host only, or as a compose service on the official Playwright image? | no recommendation | PR 6 |
 | Q7 | Are 90% (`lib/**`) and 80% (`components/**`) the right coverage thresholds? | as proposed | turning thresholds on |
