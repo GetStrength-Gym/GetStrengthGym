@@ -116,8 +116,10 @@ and location. Gym photos run through Home and About separately (GS-23).
 
 ## 6. Memberships on Home — `/#memberships`
 
-Four display-only cards follow Figma order: Standard, Flexible, Coaching,
-Sub-junior and undergraduate. Stack on phones; use four columns at the reference desktop width.
+Four display-only cards follow Figma order: Standard (12 month minimum term), Standard (flexible
+term), Coaching, Sub-juniors and undergraduate students (12 month minimum term). The names match the
+sign-up form (`docs/meetings/2026-12-16-plan-names-match-form.md`).
+Stack on phones; use four columns at the reference desktop width.
 Place the separate casual-day-pass block below. Do not add per-plan buttons, a How joining
 works guide or a separate Gym page. Since 2026-11-25 (`docs/meetings/2026-11-25-join-under-pricing.md`
 D1) the section ends with one "Ready to join?" panel: a line on signing up online through Debit
@@ -230,8 +232,9 @@ this section is current. Brand colours, Inter and the page list are unchanged.
 - **Benefit and offer cards (Home, About):** a small photo beside the title and description on
   phones; photo on top from 600px. The description is always visible; nothing waits for hover.
 - **Memberships:** tighter cards on a white ground. Still no per-plan Join buttons; one "Ready to
-  join?" panel closes the section (§6). On phones each plan is a compact row (name and price on one line) and the
-  passes sit side by side; whole-dollar prices drop the cents (`2026-11-25-site-review.md` D1).
+  join?" panel closes the section (§6). On phones each plan's name sits above its
+  price (`2026-12-16-plan-names-match-form.md` D3) and the passes sit side by side; whole-dollar
+  prices drop the cents (`2026-11-25-site-review.md` D1).
 - **Testimonials (preview):** since 2026-11-25 (`docs/meetings/2026-11-25-hero-and-testimonials.md`
   D5, D7–D9) a cycle: the current card sits in the middle with its neighbours smaller and darkened on
   either side, showing only their photo. Each card leads with the quote under a red quote mark, the

@@ -51,11 +51,14 @@ the client sent. Don't fill gaps; ask them.
 2. Each plan has `price` (a positive number, or `null`) and `period` (e.g. `"week"`, or
    `null`). A `null` price shows "Contact us for pricing".
 3. Don't rename a plan's `id`. Plan names come from the client's sign-up form (GS-8), so
-   change a `name` only if the client has changed it there too.
+   change a `name` only if the client has changed it there too. They were last lined up with the
+   form on 2026-12-16 (`docs/meetings/2026-12-16-plan-names-match-form.md`).
 4. Update `confirmedWithClient` to the date the client confirmed the new price (next section).
 5. Each plan's `details` is a list of display lines for billing, minimum term, fees and
    inclusions. Keep facts in this file rather than in the card component. `dayPass` and
    `weeklyPass` each hold a positive `price` (or `null`) and `howToBuy` text (or `null`).
+   A plan card supports at most 3 detail lines, checked by `frontend/lib/content.test.mjs`; to allow
+   more, raise `span 5` on `.membership-card` in `frontend/app/globals.css`, then the test's limit.
 6. Keep `prices.sample.json` in the same shape. Its current numbers are the unconfirmed
    observations recorded in Figma on 2026-10-12, displayed only in labelled previews.
    They are not client approval and must not be copied into production without confirmation.
