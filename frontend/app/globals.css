@@ -296,6 +296,12 @@ html { scroll-padding-top: 88px; }
 .membership-period { font-size: 16px; font-weight: 500; letter-spacing: 0; white-space: nowrap; color: var(--color-grey); }
 .membership-price.is-unset { font-size: 20px; font-weight: 700; line-height: 28px; }
 .membership-card > .text-grey, .day-pass > .text-grey { padding-block: 8px; border-top: 1px solid var(--color-line); font-size: 15px; line-height: 22px; white-space: normal; }
+/* From 600px the cards in a row share their row heights, so prices line up whatever the name lengths.
+   Five rows: name, price and up to three detail lines. A fourth detail line needs span 6, or it
+   prints over the third. */
+@media (min-width: 600px) {
+  .membership-card { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+}
 /* Phones: each plan is compact, with its name above the price because plan names can be long, and the
    two passes sit side by side. */
 @media (max-width: 599px) {

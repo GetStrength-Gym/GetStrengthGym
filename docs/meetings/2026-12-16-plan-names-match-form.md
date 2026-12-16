@@ -43,8 +43,14 @@ Line the site's plan names up with the live Debitsuccess sign-up form.
   the longer names wrapped to 7 lines at 375px beside the price. This reverses D1 of
   `2026-11-25-site-review.md` for the plan cards' phone layout only; its side-by-side passes and
   whole-dollar prices stay. The section is 98px shorter at 320px, 20px shorter at 375px and 58px
-  taller at 414px; layout from 600px up is unchanged. (decided by: Desmond, under Johnson's request
-  on GS-50 to make any needed changes)
+  taller at 414px. This decision covers phones only; D4 covers 600px and up. (decided by: Desmond,
+  under Johnson's request on GS-50 to make any needed changes)
+- **D4** — From 600px up the plan cards use a CSS subgrid, so plan prices align across the cards in a
+  row however many lines each name takes (before, they were up to 78px apart at 1280px). This assumes
+  at most five rows per card: the name, the price and up to three detail lines, the current maximum.
+  A fourth detail line would print over the third until the row count in `globals.css` is raised, so
+  a check in `frontend/lib/content.test.mjs` fails if any plan has more than three.
+  (suggested by: Kevin, in review on PR #57; decided by: Desmond)
 
 ## Actions
 | # | Action | Owner | Due |
@@ -63,6 +69,8 @@ Line the site's plan names up with the live Debitsuccess sign-up form.
 - D1, D2 → `frontend/content/prices.json`, `frontend/content/prices.sample.json` (names only),
   `docs/maintenance/content-changes.md`, `docs/design/five-page-journey.md`
 - D3 → `frontend/app/globals.css`, `docs/design/five-page-journey.md`
+- D4 → `frontend/app/globals.css`, `frontend/lib/content.test.mjs`,
+  `docs/maintenance/content-changes.md`
 
 ## Raw source
 None in the repo. Johnson's request is on GS-50 in Jira.

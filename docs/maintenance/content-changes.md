@@ -57,6 +57,8 @@ the client sent. Don't fill gaps; ask them.
 5. Each plan's `details` is a list of display lines for billing, minimum term, fees and
    inclusions. Keep facts in this file rather than in the card component. `dayPass` and
    `weeklyPass` each hold a positive `price` (or `null`) and `howToBuy` text (or `null`).
+   A plan card supports at most 3 detail lines, checked by `frontend/lib/content.test.mjs`; to allow
+   more, raise `span 5` on `.membership-card` in `frontend/app/globals.css`, then the test's limit.
 6. Keep `prices.sample.json` in the same shape. Its current numbers are the unconfirmed
    observations recorded in Figma on 2026-10-12, displayed only in labelled previews.
    They are not client approval and must not be copied into production without confirmation.
