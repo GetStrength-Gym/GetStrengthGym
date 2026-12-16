@@ -25,10 +25,11 @@ runs:
       working-directory: frontend
       run: npm run lint
 
-    - name: Unit and component tests
+    # Fails if coverage of lib/ or components/ drops below the thresholds in vitest.config.mjs.
+    - name: Unit and component tests, with coverage thresholds
       shell: bash
       working-directory: frontend
-      run: npm test
+      run: npm run test:coverage
 
     - name: Build (preview; also type-checks)
       shell: bash
