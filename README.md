@@ -101,8 +101,10 @@ every pull request. `frontend/scripts/select-tests.mjs` first chooses what the c
 - a shared file (packages, configs, workflows, test set-up) or any file the map doesn't know runs
   everything.
 
-Its decision, and the rule each file matched, are in the job's summary. After each build it runs `npm run check:seo` (robots.txt, sitemap, canonicals,
-one H1, a unique title, a description, `lang`, alt text and iframe titles on every page, and no
+Its decision, and the rule each file matched, are in the job's summary.
+
+After each build, Checks runs `npm run check:seo` (robots.txt, sitemap, canonicals, one H1, a
+unique title, a description, `lang`, alt text and iframe titles on every page, and no
 preview-only text in a production build) and `npm run check:links` (every internal link and file
 resolves, and every event has its `.ics` file). Run both after a build with the same `SITE_ENV`
 and `SITE_URL` as the build.
