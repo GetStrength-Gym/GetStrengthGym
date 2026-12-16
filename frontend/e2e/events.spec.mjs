@@ -1,0 +1,59 @@
+import { events, expect, test } from "./fixtures.mjs";
+
+// Runs against the real events file; the clock is pinned before its first event (fixtures.mjs).
+const visibleDetails = (page, event) => page.getByRole("article", { name: event.title }).filter({ visible: true });
+
+test.describe("events", () => {
+  test("a link to the first listed event shows its details, or the empty state when there are none", async ({ page }) => {
+    if (events.length === 0) {
+      await page.goto("/events/");
+      await expect(page.getByText("Nothing on the calendar yet.")).toBeVisible();
+      return;
+    }
+    await page.goto(`/events/#${events[0].id}`);
+    await expect(visibleDetails(page, events[0])).toHaveCount(1);
+    await expect(visibleDetails(page, events[0])).toBeVisible();
+  });
+
+  test("choosing an event puts it in the address, with its details beside the calendar on desktop and under it on phones", async ({ page, isMobile }) => {
+    test.skip(events.length === 0, "content/events.json has no events");
+    const event = events.at(-1);
+    await page.goto("/events/");
+    const item = page.locator(`[id="${event.id}"]`).getByRole("button").first();
+    await item.click();
+    await expect(page).toHaveURL(new RegExp(`/events/#${event.id}$`));
+    const details = visibleDetails(page, event);
+    await expect(details).toHaveCount(1);
+    const [itemBox, detailsBox] = [await item.boundingBox(), await details.boundingBox()];
+    if (isMobile) expect(detailsBox.y).toBeGreaterThanOrEqual(itemBox.y + itemBox.height - 1); // under the item
+    else expect(detailsBox.x).toBeGreaterThanOrEqual(itemBox.x + itemBox.width - 1); // beside the list
+  });
+
+  test("phones show the list first and open the month on request; desktop shows both", async ({ page, isMobile }) => {
+    await page.goto("/events/");
+    const toggle = page.getByRole("button", { name: /month calendar/ });
+    const month = page.locator("#events-calendar");
+    await expect(page.getByText(/\d+ upcoming events?/)).toBeVisible();
+    if (!isMobile) {
+      await expect(month).toBeVisible();
+      await expect(toggle).toBeHidden();
+      return;
+    }
+    await expect(month).toBeHidden();
+    await toggle.tap();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(month).toBeVisible();
+  });
+
+  test("Add to calendar returns a calendar file for the event", async ({ page }) => {
+    test.skip(events.length === 0, "content/events.json has no events");
+    const event = events[0];
+    await page.goto(`/events/#${event.id}`);
+    const link = visibleDetails(page, event).getByRole("link", { name: "Add to calendar" });
+    await expect(link).toHaveAttribute("href", `/events/${event.id}.ics`);
+    const file = await page.request.get(`/events/${event.id}.ics`);
+    expect(file.status()).toBe(200);
+    expect(file.headers()["content-type"]).toContain("text/calendar");
+    expect(await file.text()).toMatch(/^BEGIN:VCALENDAR\r\n[\s\S]*\r\nEND:VCALENDAR\r\n$/);
+  });
+});
