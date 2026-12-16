@@ -114,6 +114,8 @@ Tests live next to the code they test and run with [Vitest](https://vitest.dev):
 [Testing Library](https://testing-library.com/docs/react-testing-library/intro/).
 `npx vitest run --project components` runs only the component tests, `npx vitest run lib/` runs
 one folder, and `npx vitest run -t "getSiteUrl"` runs the tests whose names match.
+`npm run test:coverage` runs them all with coverage, as every CI run does, and fails if lines or
+branches drop below 90% in `lib/` or 80% in `components/` (thresholds in `vitest.config.mjs`).
 
 End-to-end tests (`frontend/e2e/*.spec.mjs`) drive Chromium with
 [Playwright](https://playwright.dev), at phone (375 px) and desktop (1280 px) sizes. They run

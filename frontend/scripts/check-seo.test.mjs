@@ -178,12 +178,18 @@ describe('scripts/check-seo.mjs preview-only text', () => {
     ['to be supplied', 'Photo to be supplied'],
     ['[confirm]', 'Opening hours [confirm]'],
     ['a placeholder class', '<span class="placeholder box">Logo</span>'],
+    ['a placeholder class after another', '<span class="box placeholder">Logo</span>'],
   ];
 
   test.each(markers)('"%s" in a production page fails', (_, text) => {
     const run = build({ 'about/index.html': page('/about/', `<h1>About</h1><p>${text}</p>`) }, production);
     assert.equal(run.status, 1);
     assert.match(run.stderr, /about\/index\.html: preview-only text .* in a production build/);
+  });
+
+  test('a class that only contains the word, such as placeholder-image, passes in production', () => {
+    const run = build({ 'about/index.html': page('/about/', '<h1>About</h1><img alt="" class="placeholder-image" src="/a.jpg"><p class="photo-placeholder">x</p>') }, production);
+    assert.equal(run.status, 0, run.stderr);
   });
 
   test('preview-only text in a production .txt payload fails', () => {
