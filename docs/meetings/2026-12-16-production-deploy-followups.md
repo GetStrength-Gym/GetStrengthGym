@@ -40,8 +40,8 @@ Close the questions left after the production workflow was merged and first run.
 - **D3** — The existing wording about the WPX bill stays as it is (decided by: Johnson).
 - **D4** — Johnson updates `docs/requirements.md` and the client's Google Doc for the confirmed
   prices (decided by: Johnson).
-- **D5** — The site's plan names are lined up with the sign-up form, in a follow-up PR
-  (decided by: Johnson).
+- **D5** — The site's plan names should be lined up with the sign-up form (decided by: Johnson).
+  A separate follow-up PR does this (owner: Desmond).
 
 ## Actions
 | # | Action | Owner | Due |
