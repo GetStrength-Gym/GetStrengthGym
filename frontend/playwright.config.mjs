@@ -16,8 +16,14 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${port}`,
     browserName: "chromium",
     trace: "off",
-    // Optional: a Chromium already on this machine, instead of `npx playwright install chromium`.
-    launchOptions: process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},
+    launchOptions: {
+      // Optional: a Chromium already on this machine, instead of `npx playwright install chromium`.
+      executablePath: process.env.CHROMIUM_PATH || undefined,
+      // Routes in e2e/fixtures.mjs answer every third-party request, but Chromium can still open
+      // connections on its own (preconnects to the map's origin). With no proxy and only the
+      // local server resolvable, nothing leaves the machine.
+      args: ["--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"],
+    },
   },
   projects: [
     { name: "phone", use: { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } },
