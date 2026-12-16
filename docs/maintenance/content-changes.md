@@ -248,17 +248,23 @@ live site. It never runs on a merge.
    run: use the last commit that has one, or run **Deploy preview** by hand first.
 2. GitHub → **Actions** → **Deploy production** → **Run workflow** → branch `main` → paste the full
    SHA → **Run workflow**.
-3. A **different** reviewer opens the run, checks the commit in its summary and approves it. The
-   reviewers are Desmond, Kevin and Johnson; nobody can approve a run they started.
-4. When the run is green, run the launch checks in `docs/maintenance/domain-and-dns.md`, then email
+3. The **test** job runs the commit's full test suite first (ADR-014): the static checks, every
+   unit and component test, and every end-to-end test. Nobody is asked to approve until it passes.
+   If it fails, nothing deploys: fix the problem on `main` and start again.
+4. A **different** reviewer opens the run, checks the commit and the test counts in its summary,
+   and approves it. The reviewers are Desmond, Kevin and Johnson; nobody can approve a run they
+   started.
+5. When the run is green, run the launch checks in `docs/maintenance/domain-and-dns.md`, then email
    the client that the change is live.
 
 **One deploy at a time.** A second run waits for the first. GitHub keeps only one waiting run, so a
 third run cancels the second: check the **Actions** tab before starting another.
 
-**Roll back:** run the workflow again with the full SHA of the last good commit. It must be
-**`b4d3f2a`** (the PR #47 merge) **or later**; older commits fail a production build because their
-prices are unconfirmed. Then revert the bad change on `main`, or the next deploy brings it back.
+**Roll back:** run the workflow again with the full SHA of the last good commit. It must have the
+test suite (`.github/actions/test-suite`, added by GS-58), because the test job runs that commit's
+own tests. For an older commit the job fails and names the first commit on `main` that has the
+suite (ADR-014; this replaces ADR-010's floor, `b4d3f2a`). Then revert the bad change on `main`,
+or the next deploy brings it back.
 
 ### Live site: manual fallback
 
@@ -267,7 +273,8 @@ prices are unconfirmed. Then revert the bad change on `main`, or the next deploy
 - **Only Desmond and Johnson may run it.** Post on GS-43 before starting, and again once the launch
   checks pass.
 - **Only deploy a commit that has already deployed to preview** (a green **Deploy preview** run
-  for that commit), and nothing older than `b4d3f2a`.
+  for that commit), and nothing older than the rollback floor (the first commit on `main` with
+  `.github/actions/test-suite`, ADR-014).
 - **A production build fails while `confirmedWithClient` is `null`.** Prices were confirmed
   2026-12-14 (GS-46).
 - Sign in with IAM Identity Center (SSO), never access keys. The profile is
@@ -275,7 +282,19 @@ prices are unconfirmed. Then revert the bad change on `main`, or the next deploy
 - `$PROD_BUCKET` and `$PROD_DISTRIBUTION_ID` are placeholders: export them in your shell only.
   **Never commit the real values**: the repo is public.
 
-1. From an up-to-date `main`, checked out at the commit to deploy, make a production build and
+1. Run the full test suite on your own machine, the one the workflow's **test** job would have
+   run, from `frontend/`, at the commit to deploy. Use your machine, not the dev container: the
+   Alpine container cannot run the end-to-end browser. Stop if anything fails.
+
+   ```sh
+   npm ci && npm run lint && npm test
+   SITE_ENV=production SITE_URL=https://example.test npm run build
+   SITE_ENV=production SITE_URL=https://example.test npm run check:seo
+   SITE_ENV=production SITE_URL=https://example.test npm run check:links
+   npx playwright install chromium && npm run test:e2e
+   ```
+
+2. From an up-to-date `main`, checked out at the commit to deploy, make a production build and
    check its `robots.txt`, sitemap, canonical URLs, page structure and links:
 
    ```sh
@@ -284,7 +303,7 @@ prices are unconfirmed. Then revert the bad change on `main`, or the next deploy
    docker compose run --rm -e SITE_ENV=production -e SITE_URL=https://getstrengthgym.co.nz frontend npm run check:links
    ```
 
-2. Sign in, refuse a preview build, then upload and **invalidate CloudFront** (without the
+3. Sign in, refuse a preview build, then upload and **invalidate CloudFront** (without the
    invalidation, visitors keep seeing the old pages). If the build is a preview build, the
    guard prints "refusing" and skips both the uploads and the invalidation; the `if` keeps a
    pasted terminal open, where a bare `exit 1` would close it. The three passes and their
@@ -308,7 +327,7 @@ prices are unconfirmed. Then revert the bad change on `main`, or the next deploy
    fi
    ```
 
-3. Run the launch checks in `docs/maintenance/domain-and-dns.md`, post the result on GS-43, then
+4. Run the launch checks in `docs/maintenance/domain-and-dns.md`, post the result on GS-43, then
    email the client that the change is live.
 
 ## How page URLs work on AWS
