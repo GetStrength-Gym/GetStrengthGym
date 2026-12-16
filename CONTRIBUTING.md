@@ -28,6 +28,8 @@ Content changes (prices, hours, photos, copy) have their own step-by-step
 - **Stay static.** Don't add route handlers, middleware, server actions or ISR. `next/image`
   runs unoptimized, so resize and compress photos before adding them. Keep
   `trailingSlash: true`; clean URLs depend on it.
+- **Tests are `.mjs` files** (`.jsx` for components) next to the code they test, so `next build`
+  never type-checks them. New logic gets a test that fails when the logic is removed (ADR-014).
 - Build mobile-first at 375px and meet basic WCAG 2.2 AA, with a unique title and one H1 per
   page.
 - **History stays history.** Meeting minutes are append-only, and an accepted ADR is never

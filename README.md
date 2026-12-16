@@ -80,7 +80,8 @@ docker compose up                      # dev server on http://localhost:3000
 docker compose down                    # stop it
 
 docker compose run --rm frontend npm run lint
-docker compose run --rm frontend npm test       # content loader and CloudFront function tests
+docker compose run --rm frontend npm test       # unit tests, once (Vitest)
+docker compose run --rm frontend npx vitest     # the same, re-run on every save
 
 docker compose run --rm frontend npm run build   # preview build → frontend/out/
 # production build → frontend/out/
@@ -92,6 +93,11 @@ docker compose up --build -V                      # after pulling changes that a
 
 The [Checks](.github/workflows/checks.yml) workflow runs lint, the tests and a preview build
 on every pull request.
+
+Tests live next to the code they test, as `*.test.mjs` files, and run with
+[Vitest](https://vitest.dev). `npx vitest run lib/` runs one folder, and `npx vitest run -t
+"getSiteUrl"` runs the tests whose names match. How the tests are layered is in
+[ADR-014](docs/context/decisions/ADR-014-test-pyramid-and-test-gates.md).
 
 ## How it works
 
