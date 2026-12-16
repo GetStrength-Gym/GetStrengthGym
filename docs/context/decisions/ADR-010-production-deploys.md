@@ -1,6 +1,7 @@
 # ADR-010: Production deploys — a fresh distribution, a manual approved workflow
 
-- **Status:** proposed — 2026-12-13
+- **Status:** accepted — 2026-12-16, decided by Johnson
+  (`docs/meetings/2026-12-16-production-deploy-followups.md` D1). Proposed 2026-12-13.
 - **Date:** 2026-12-13
 - **Deciders:** Johnson Zhang (lead), with the development team
 - **Source:** GS-43, GS-50; `docs/meetings/2026-12-15-production-deploy-decisions.md`.
@@ -14,6 +15,11 @@
 - **Note 2026-12-15:** the workflow is built (PR #53) and Johnson has answered this ADR's open
   items (`docs/meetings/2026-12-15-production-deploy-decisions.md`). The text below is updated
   to match.
+- **Note 2026-12-16:** the first production deploy ran on 2026-12-16: Deploy production run #1,
+  commit `2a08c83`, approved by Johnson. It assumed the production role through OIDC and uploaded,
+  so the sign-in and permissions are tested
+  (`docs/meetings/2026-12-16-production-deploy-followups.md` D2). Lines below that put the first
+  run in the future, or say production serves only a placeholder page, are history.
 
 ## Context
 The preview has deployed automatically since ADR-008. The live site has a production bucket
