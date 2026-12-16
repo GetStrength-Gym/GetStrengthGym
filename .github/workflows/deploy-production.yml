@@ -5,9 +5,10 @@
 #   secret   PRODUCTION_CLOUDFRONT_DISTRIBUTION_ID
 #   variable SITE_URL
 # Rollback: run it again with the last good commit. Use the full 40-character SHA.
-# The commit must be b4d3f2a (the #47 merge) or later: older commits fail a production
-# build because prices were not yet confirmed, and commits before 19a70ef also have no
-# check:seo or SITE_URL handling. It also needs a successful "Deploy preview" run.
+# The commit must have the test suite (.github/actions/test-suite, ADR-014): the test job
+# runs that commit's own tests and fails, naming the first commit that has them, for anything
+# older. (ADR-010's earlier floor, b4d3f2a, is older still.) It also needs a successful
+# "Deploy preview" run.
 name: Deploy production
 
 on:
@@ -80,8 +81,50 @@ jobs:
             echo "- Triggered by: $GITHUB_TRIGGERING_ACTOR"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  deploy:
+  # The full suite on the exact commit, before anyone is asked to approve (ADR-014). Read-only:
+  # no OIDC and no environment, so test code never sees production secrets, and the approval
+  # prompt only appears once the tests pass.
+  test:
     needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the commit to deploy, with history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      # A commit from before the suite has no tests of its own to run: refuse it, and name the
+      # rollback floor (the first commit on main that has the suite).
+      - name: Check the commit has the test suite (rollback floor)
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          if [ ! -f .github/actions/test-suite/action.yml ]; then
+            floor="$(git log origin/main --first-parent --diff-filter=A --format='%H' -- .github/actions/test-suite/action.yml | tail -n 1)"
+            echo "::error::$SHA is older than the rollback floor (ADR-014): it has no test suite to run. Deploy ${floor:-the first main commit with .github/actions/test-suite} or a later commit."
+            exit 1
+          fi
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22 # same major as frontend/Dockerfile (node:22-alpine)
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # The repository's SITE_URL (the preview origin): this job has no environment.
+      - name: Test suite
+        uses: ./.github/actions/test-suite
+        with:
+          preview-site-url: ${{ vars.SITE_URL }}
+
+  deploy:
+    needs: [verify, test]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: production
