@@ -38,12 +38,20 @@ Line the site's plan names up with the live Debitsuccess sign-up form.
   the new names in the table above (wording from: Desmond).
 - **D2** — Only names change. Plan ids, prices, periods and `confirmedWithClient` (2026-12-14) stay
   as they are. Detail lines that repeat the name are dropped; the flexible plan keeps "No minimum
-  term."
+  term." `prices.sample.json` keeps its detail lines, because it isn't shown once prices are confirmed.
 - **D3** — On phones (under 600px) the plan name now sits above the price in the price cards, because
   the longer names wrapped to 7 lines at 375px beside the price. This reverses D1 of
   `2026-11-25-site-review.md` for the plan cards' phone layout only; its side-by-side passes and
-  whole-dollar prices stay. The section is 98px shorter at 320px, 20px shorter at 375px and 58px
-  taller at 414px. This decision covers phones only; D4 covers 600px and up. (decided by: Desmond,
+  whole-dollar prices stay. Height of the whole memberships section:
+
+  | Width | `main` (old names, old layout) | New names in the old layout | This change | Compared with `main` | Compared with new names in the old layout |
+  |---|---|---|---|---|---|
+  | 320px | 1754px | 1906px | 1808px | 54px taller | 98px shorter |
+  | 375px | 1634px | 1734px | 1714px | 80px taller | 20px shorter |
+  | 390px | 1614px | 1656px | 1714px | 100px taller | 58px taller |
+  | 414px | 1576px | 1618px | 1676px | 100px taller | 58px taller |
+
+  This decision covers phones only; D4 covers 600px and up. (decided by: Desmond,
   under Johnson's request on GS-50 to make any needed changes)
 - **D4** — From 600px up the plan cards use a CSS subgrid, so plan prices align across the cards in a
   row however many lines each name takes (before, they were up to 78px apart at 1280px). This assumes
@@ -51,6 +59,10 @@ Line the site's plan names up with the live Debitsuccess sign-up form.
   A fourth detail line would print over the third until the row count in `globals.css` is raised, so
   a check in `frontend/lib/content.test.mjs` fails if any plan has more than three.
   (suggested by: Kevin, in review on PR #57; decided by: Desmond)
+  Rows are shared by position, not by meaning. Standard (12 month minimum term) has two detail lines
+  and the other plans have three, so its "30-day cancellation period." sits level with
+  "$45 joining fee." on the other cards in its row, and its last row is empty. This is accepted
+  (decided by: Desmond).
 
 ## Actions
 | # | Action | Owner | Due |
