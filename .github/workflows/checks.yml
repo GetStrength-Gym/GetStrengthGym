@@ -19,9 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # Two commits: the PR's merge commit and its parents, so the selector can compare with
+      # the first parent, which is what main will become.
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 2
           persist-credentials: false
 
       - name: Set up Node
@@ -31,8 +34,21 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
-      # The same steps as the test jobs in Deploy preview and Deploy production (ADR-014).
+      # none, affected or full (ADR-014). The decision and its reasons go to the job summary.
+      # There is no paths filter on the workflow: a skipped workflow would leave the required
+      # frontend check pending, while skipped steps inside this job are fine. Any event other
+      # than a pull request has no base here, so it runs everything.
+      - name: Choose the tests for this change
+        id: select
+        working-directory: frontend
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+        run: node scripts/select-tests.mjs --base "$BASE"
+
+      # The same steps as the test jobs in Deploy preview and Deploy production.
       - name: Test suite
+        if: steps.select.outputs.run == 'true'
         uses: ./.github/actions/test-suite
         with:
           preview-site-url: ${{ vars.SITE_URL }}
+          e2e: ${{ steps.select.outputs.e2e }}
