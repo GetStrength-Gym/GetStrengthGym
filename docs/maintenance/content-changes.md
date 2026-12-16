@@ -275,7 +275,7 @@ live site. It never runs on a merge.
 2. GitHub → **Actions** → **Deploy production** → **Run workflow** → branch `main` → paste the full
    SHA → **Run workflow**.
 3. The **test** job runs the commit's full test suite first (ADR-014): the static checks, every
-   unit and component test, and every end-to-end test. Nobody is asked to approve until it passes.
+   unit and component test with the coverage thresholds, and every end-to-end test. Nobody is asked to approve until it passes.
    If it fails, nothing deploys: fix the problem on `main` and start again.
 4. A **different** reviewer opens the run, checks the commit and the test counts in its summary,
    and approves it. The reviewers are Desmond, Kevin and Johnson; nobody can approve a run they
@@ -313,7 +313,7 @@ or the next deploy brings it back.
    Alpine container cannot run the end-to-end browser. Stop if anything fails.
 
    ```sh
-   npm ci && npm run lint && npm test
+   npm ci && npm run lint && npm run test:coverage
    SITE_ENV=production SITE_URL=https://example.test npm run build
    SITE_ENV=production SITE_URL=https://example.test npm run check:seo
    SITE_ENV=production SITE_URL=https://example.test npm run check:links
