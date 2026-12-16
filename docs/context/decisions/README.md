@@ -25,3 +25,4 @@ Never edit an accepted ADR to change the decision. Write a new one and mark the 
 | [ADR-011](ADR-011-shared-waf-web-acl.md) | Production reuses the preview's WAF web ACL | proposed 2026-12-13 |
 | [ADR-012](ADR-012-email-forwarding-getstrengthgym-co-nz.md) | Receive mail on getstrengthgym.co.nz through Cloudflare Email Routing | proposed 2026-12-15 |
 | [ADR-013](ADR-013-preview-shows-confirmed-prices.md) | The preview shows the confirmed prices once there are any | accepted 2026-12-16 |
+| [ADR-014](ADR-014-test-pyramid-and-test-gates.md) | Test pyramid, change-based test selection and test gates on both deploys | proposed 2026-12-16 |
