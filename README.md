@@ -103,7 +103,21 @@ Tests live next to the code they test and run with [Vitest](https://vitest.dev):
 `*.test.mjs` files in Node, and component tests as `*.test.jsx` files in jsdom with
 [Testing Library](https://testing-library.com/docs/react-testing-library/intro/).
 `npx vitest run --project components` runs only the component tests, `npx vitest run lib/` runs
-one folder, and `npx vitest run -t "getSiteUrl"` runs the tests whose names match. How the tests are layered is in
+one folder, and `npx vitest run -t "getSiteUrl"` runs the tests whose names match.
+
+End-to-end tests (`frontend/e2e/*.spec.mjs`) drive Chromium with
+[Playwright](https://playwright.dev), at phone (375 px) and desktop (1280 px) sizes. They run
+against a production-mode build. `e2e/server.mjs` serves it through the real CloudFront function,
+third-party requests are blocked and the clock is pinned. The Alpine dev container cannot run
+Playwright's browsers, so run them on your own machine, from `frontend/`:
+
+```sh
+npx playwright install chromium                                  # once
+SITE_ENV=production SITE_URL=https://example.test npm run build
+npm run test:e2e                                                 # or: npx playwright test --ui
+```
+
+To use a Chromium you already have, set `CHROMIUM_PATH` to its executable. How the tests are layered is in
 [ADR-014](docs/context/decisions/ADR-014-test-pyramid-and-test-gates.md).
 
 ## How it works
