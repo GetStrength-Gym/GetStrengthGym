@@ -65,6 +65,15 @@ describe('scripts/select-tests.mjs rules', () => {
     assert.equal(select(['frontend/content/events.json', 'frontend/lib/new-helper.ts']).decision, 'full');
   });
 
+  test('a deleted spec is left out of the list, so Playwright is never asked for a missing file', () => {
+    const exists = spec => spec !== 'old-journey';
+    assert.equal(select(['frontend/e2e/old-journey.spec.mjs'], exists).e2e, 'none');
+    const result = select(['frontend/e2e/old-journey.spec.mjs', 'frontend/content/events.json'], exists);
+    assert.equal(result.e2e, 'e2e/events.spec.mjs e2e/pages.spec.mjs');
+    assert.deepEqual(result.missing, ['old-journey']);
+    assert.match(summary(result, 'HEAD^1'), /\*\*Not run, the file is deleted:\*\* old-journey\./);
+  });
+
   test('the summary gives the decision, each file\'s rule and what is skipped', () => {
     const text = summary(select(['frontend/content/events.json']), 'HEAD^1');
     assert.match(text, /### Test selection: affected/);
@@ -84,6 +93,7 @@ describe('scripts/select-tests.mjs command line', () => {
   git('config', 'user.email', 'test@example.test');
   git('config', 'user.name', 'Test');
   write('README.md', 'one');
+  for (const spec of ['navigation', 'join', 'events', 'pages']) write(`frontend/e2e/${spec}.spec.mjs`, '');
   git('add', '-A');
   git('commit', '-qm', 'first');
 
@@ -115,6 +125,14 @@ describe('scripts/select-tests.mjs command line', () => {
     run('HEAD', { 'frontend/components/SiteFooter.tsx': 'x' }); // set-up commit
     git('mv', 'frontend/components/SiteFooter.tsx', 'docs/SiteFooter.tsx');
     assert.equal(run('HEAD^1', {}).output, 'run=true\ne2e=e2e/navigation.spec.mjs e2e/join.spec.mjs e2e/pages.spec.mjs\n');
+  });
+
+  test('deleting a spec runs no end-to-end tests, instead of naming the missing file', () => {
+    run('HEAD', { 'frontend/e2e/old-journey.spec.mjs': '' }); // set-up commit
+    git('rm', '-q', 'frontend/e2e/old-journey.spec.mjs');
+    const { stdout, output } = run('HEAD^1', {});
+    assert.equal(output, 'run=true\ne2e=none\n');
+    assert.match(stdout, /Not run, the file is deleted:\*\* old-journey/);
   });
 
   test('a base git cannot find runs everything and says why', () => {
