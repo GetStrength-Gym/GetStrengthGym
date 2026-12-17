@@ -1,7 +1,9 @@
-# Deploy the PREVIEW site to AWS whenever a change to the site merges to main.
+# Deploy the PREVIEW site to AWS whenever a change to the site merges to main, once the tests
+# that change needs have passed (ADR-014).
 # Preview only: builds without SITE_ENV, so sample prices and "preview only" labels are shown.
 # It never touches production; that needs its own workflow (ADR-008).
-# AWS access is a short-lived OIDC role session; no AWS keys are stored anywhere.
+# AWS access is a short-lived OIDC role session, for the deploy job only; no AWS keys are stored
+# anywhere.
 name: Deploy preview
 
 on:
@@ -10,23 +12,83 @@ on:
     paths:
       - 'frontend/**'
       - '.github/workflows/deploy-preview.yml'
+      - '.github/actions/test-suite/**'
   workflow_dispatch:
 
-permissions:
-  id-token: write
-  contents: read
+# Nothing at workflow level: each job asks for what it needs, so only deploy can sign in to AWS.
+permissions: {}
 
 concurrency:
   group: deploy-preview
   cancel-in-progress: false
 
 jobs:
+  # The tests this merge needs, before anything uploads (ADR-014). Read-only and no OIDC, so test
+  # code can never sign in to the preview AWS role. If it fails, nothing uploads, the commit gets
+  # no green run here, and Deploy production's verify job refuses it.
+  test:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22 # same major as frontend/Dockerfile (node:22-alpine)
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # Compare with the last commit this workflow tested and uploaded, not with the push's
+      # "before" commit: a run waiting its turn is replaced by a newer one, and the newer run
+      # must test the replaced run's commits too. A manual run, or no usable earlier run, has no
+      # base, so everything runs.
+      - name: Find the last commit deployed to preview
+        id: base
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          base="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-preview.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')" || base=""
+          if [ -n "$base" ] && git merge-base --is-ancestor "$base" HEAD; then
+            echo "sha=$base" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No earlier green Deploy preview run on main to compare with, so every test runs."
+          fi
+
+      - name: Choose the tests for this change
+        id: select
+        working-directory: frontend
+        env:
+          BASE: ${{ steps.base.outputs.sha }}
+        run: node scripts/select-tests.mjs --base "$BASE"
+
+      # The same steps as Checks and the test job in Deploy production.
+      - name: Test suite
+        if: steps.select.outputs.run == 'true'
+        uses: ./.github/actions/test-suite
+        with:
+          preview-site-url: ${{ vars.SITE_URL }}
+          e2e: ${{ steps.select.outputs.e2e }}
+
   deploy:
+    needs: test
     # The AWS role trusts main only, so a manual run from another branch would fail at
     # the credentials step anyway. Skip it here instead.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      id-token: write
+      contents: read
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

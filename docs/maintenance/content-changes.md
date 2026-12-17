@@ -200,23 +200,31 @@ that someone starts and a reviewer approves (ADR-010).
 ### Preview: automatic on merge
 
 How it works: when a PR that changes anything under `frontend/` merges to `main`, the GitHub
-Actions workflow `.github/workflows/deploy-preview.yml` ("Deploy preview") runs. It makes a
-plain preview build (no `SITE_ENV`, so sample events and placeholders show), uploads `frontend/out/`
-to the preview bucket with `--delete`, and invalidates the preview CloudFront distribution.
+Actions workflow `.github/workflows/deploy-preview.yml` ("Deploy preview") runs. Its **test** job
+runs the tests the merge needs first (ADR-014), choosing them by comparing with the last commit
+it deployed; its summary shows what it chose and why. If the tests fail, nothing uploads and the
+preview keeps the last good build. Then its **deploy** job makes a plain preview build (no
+`SITE_ENV`, so sample events and placeholders show), uploads `frontend/out/` to the preview
+bucket with `--delete`, and invalidates the preview CloudFront distribution.
 The upload tells browsers to keep fingerprinted files under `_next/static/` for a year and to
 re-check everything else on each visit.
-AWS access is a short-lived OIDC session for a role that trusts `main` only; there are no AWS
-keys anywhere. Docs-only merges don't deploy. Deploys never overlap: a second merge waits for
-the first to finish.
+AWS access is a short-lived OIDC session, for the deploy job only, from a role that trusts `main`
+only; there are no AWS keys anywhere. Docs-only merges don't deploy. Deploys never overlap: a
+second merge waits for the first to finish.
 
-Check it: GitHub → **Actions** → **Deploy preview** → the latest run should be green. Then open
-the preview address (TODO(confirm): where the preview address is kept; not in this repo).
+Check it: GitHub → **Actions** → **Deploy preview** → the latest run should be green, with
+**test** then **deploy**. Then open the preview address (TODO(confirm): where the preview address
+is kept; not in this repo).
+
+**If the test job fails:** the run's log and summary name the failing test. Fix it in a new PR.
+The next merge is compared with the last commit that deployed, so it runs the tests for both
+changes. Deploy production refuses the failed commit, because it has no green run.
 
 **Re-run it with the manual button:** Actions → **Deploy preview** → **Run workflow** → branch
-`main` → **Run workflow**. This deploys the current `main`. Use it after a failure such as Google
-Fonts being unreachable (the build downloads the Inter font). Runs started from any other branch
-are skipped. Avoid **Re-run jobs** on an *old* run: it redeploys that old commit, and the next
-merge silently replaces it.
+`main` → **Run workflow**. This runs every test, then deploys the current `main`. Use it after a
+failure such as Google Fonts being unreachable (the build downloads the Inter font). Runs started
+from any other branch are skipped. Avoid **Re-run jobs** on an *old* run: it redeploys that old
+commit, and the next merge silently replaces it.
 
 **Roll back:** revert the bad PR on GitHub (the PR's **Revert** button), get the revert PR
 approved, and merge it. The workflow redeploys the previous state, and `--delete` removes any

@@ -6,7 +6,6 @@
 
 *The static website for GetStrength Gym in Penrose, Auckland*
 
-[![Checks](https://github.com/GetStrength-Gym/GetStrengthGym/actions/workflows/checks.yml/badge.svg)](https://github.com/GetStrength-Gym/GetStrengthGym/actions/workflows/checks.yml)
 [![Deploy preview](https://github.com/GetStrength-Gym/GetStrengthGym/actions/workflows/deploy-preview.yml/badge.svg)](https://github.com/GetStrength-Gym/GetStrengthGym/actions/workflows/deploy-preview.yml)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)](https://nextjs.org)
 [![Node.js 22](https://img.shields.io/badge/Node.js-22-3c873a?logo=nodedotjs&logoColor=white)](https://nodejs.org)
@@ -109,6 +108,9 @@ preview-only text in a production build) and `npm run check:links` (every intern
 resolves, and every event has its `.ics` file). Run both after a build with the same `SITE_ENV`
 and `SITE_URL` as the build.
 
+Checks doesn't run on `main`. Each merge that changes the site is tested by the `test` job in
+Deploy preview instead, so the **Deploy preview** badge above shows whether `main` passes.
+
 Tests live next to the code they test and run with [Vitest](https://vitest.dev): unit tests as
 `*.test.mjs` files in Node, and component tests as `*.test.jsx` files in jsdom with
 [Testing Library](https://testing-library.com/docs/react-testing-library/intro/).
@@ -173,15 +175,16 @@ read it from a GitHub variable, then check the result with `npm run check:seo`.
 
 ## Deploying
 
-![How a change reaches the site. A developer opens a pull request, and the Checks workflow runs lint, tests and a build on it. Once it has one approval and is merged to main with changes to frontend/ or the deploy workflow, the Deploy preview workflow builds the site, assumes the deploy role through OIDC, syncs the files to the preview bucket and invalidates the preview distribution. The live bucket and distribution are updated by hand from a production build. (The diagram predates the production workflow: production now deploys through Deploy production, and the manual path is the fallback.)](docs/diagrams/deploy-pipeline.png)
+![How a change reaches the site. A developer opens a pull request, and the Checks workflow runs lint, tests and a build on it. Once it has one approval and is merged to main with changes to frontend/ or the deploy workflow, the Deploy preview workflow builds the site, assumes the deploy role through OIDC, syncs the files to the preview bucket and invalidates the preview distribution. The live bucket and distribution are updated by hand from a production build. (The diagram predates the production workflow and the test jobs: Deploy preview now tests the merge before it uploads, production deploys through Deploy production, and the manual path is the fallback.)](docs/diagrams/deploy-pipeline.png)
 
 - **Preview: automatic** ([ADR-008](docs/context/decisions/ADR-008-auto-deploy-preview.md)).
-  When a merge to `main` changes `frontend/` or the workflow, the
-  [Deploy preview](.github/workflows/deploy-preview.yml) workflow builds the site, syncs
-  `frontend/out/` to the preview bucket with `--delete` and clears the CloudFront cache. It
-  gets short-lived credentials through OIDC from a role that trusts only `main`, so it needs
-  no long-lived AWS keys. Re-runs and rollbacks are in the
-  [runbook](docs/maintenance/content-changes.md#preview-automatic-on-merge).
+  When a merge to `main` changes `frontend/`, the workflow or the test suite, the
+  [Deploy preview](.github/workflows/deploy-preview.yml) workflow first runs the tests the
+  merge needs (its `test` job, compared with the last commit it deployed). Only if they pass
+  does its `deploy` job build the site, sync `frontend/out/` to the preview bucket with
+  `--delete` and clear the CloudFront cache. Only `deploy` gets short-lived credentials, through
+  OIDC from a role that trusts only `main`, so there are no long-lived AWS keys. Re-runs and
+  rollbacks are in the [runbook](docs/maintenance/content-changes.md#preview-automatic-on-merge).
 - **Live: a manual, approved workflow**
   ([ADR-010](docs/context/decisions/ADR-010-production-deploys.md)). Someone runs
   [Deploy production](.github/workflows/deploy-production.yml) from `main` with the full SHA of a
