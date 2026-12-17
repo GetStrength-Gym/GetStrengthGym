@@ -15,7 +15,7 @@ for (const dir of ['images/gym', 'images/partners', 'videos']) {
     fs.writeFileSync(path.join(fixture, 'public', dir, name), '');
   }
 }
-for (const name of ['site.json', 'prices.json', 'prices.sample.json', 'photos.json', 'events.json', 'events.sample.json', 'privacy.html']) {
+for (const name of ['site.json', 'prices.json', 'prices.sample.json', 'photos.json', 'events.json', 'events.sample.json', 'privacy.html', 'terms.html']) {
   fs.copyFileSync(path.join(originalDirectory, 'content', name), path.join(content, name));
 }
 const read = name => JSON.parse(fs.readFileSync(path.join(content, name), 'utf8'));
@@ -95,7 +95,7 @@ try {
   write('prices.json', prices);
 
   const site = read('site.json');
-  for (const doc of ['privacy']) {
+  for (const doc of ['privacy', 'terms']) {
     const html = getLegalHtml(doc);
     assert.ok(html.includes(`<a href="mailto:${site.email}">${site.email}</a>`), `${doc}: {email} becomes the site's address`);
     assert.doesNotMatch(html, /\{email\}|draft/i, `${doc}: no placeholder or draft label`);

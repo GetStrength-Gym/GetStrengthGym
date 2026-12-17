@@ -1,6 +1,6 @@
 import { getLegalHtml, type LegalDoc } from "@/lib/content";
 
-// A legal page: a title over the gym's wording from content/<doc>.html (GS-44).
+// Privacy and Terms: a title over the gym's wording from content/<doc>.html (GS-44).
 export default function LegalPage({ doc, title }: { doc: LegalDoc; title: string }) {
   return (
     <main>

@@ -14,7 +14,7 @@ All commands run from the repo root, through Docker.
 | What | File |
 |---|---|
 | Address, hours, contact details, nav, social links, Home copy | `frontend/content/site.json` |
-| Privacy policy | `frontend/content/privacy.html` |
+| Privacy policy; terms and conditions | `frontend/content/privacy.html`; `frontend/content/terms.html` |
 | Membership prices (the only place prices live) | `frontend/content/prices.json` |
 | Sample prices for the preview site only | `frontend/content/prices.sample.json` |
 | Which photo or video fills each slot | `frontend/content/photos.json` |
@@ -82,11 +82,12 @@ Missing testimonial (written quote) content stays labelled in preview and is hid
 production. The map on Home and Contact is a Google Maps embed built from `name` and `address`. The supplied Figma logo is stored locally in
 `frontend/public/images/brand/`; confirm current-owner usage rights before launch.
 
-## Update the privacy policy
+## Update the privacy policy or the terms
 
-Edit `frontend/content/privacy.html` (shown at `/privacy/`), which is plain HTML. **The wording is the gym's:** change it only when the gym sends new wording, and
+Edit `frontend/content/privacy.html` (shown at `/privacy/`) or `frontend/content/terms.html` (`/terms/`).
+Both are plain HTML. **The wording is the gym's:** change it only when the gym sends new wording, and
 record that in `docs/meetings/`. Write `{email}` for the gym's address; the build fills it in from
-`site.json`.
+`site.json`. Clause numbers are typed into the headings, so renumber by hand if a clause is added.
 If the site starts using a new outside service (an embed, analytics, a form), ask the gym to add it to
 the policy's table first.
 
