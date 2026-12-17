@@ -128,4 +128,4 @@ Never delete the certificate's validation CNAME as part of a rollback.
 - **Never change or remove the zone's mail records** (MX, SPF, DKIM, DMARC, Google
   verification) as part of a site change.
 - Do not let `getstrengthgym.com` lapse or its WPX DNS be removed until the gym confirms its
-  old mail is retired (project brief Q25).
+  old mail is retired (project brief Q26).

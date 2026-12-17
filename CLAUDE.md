@@ -98,7 +98,7 @@ The gym's official address is **`info@getstrengthgym.co.nz`**, on Google Workspa
 records are in the Cloudflare zone: never change or remove them. ADR-012's Email Routing plan was
 not adopted. The gym's older Google Workspace mail is on **getstrengthgym.com**, with its MX
 records in WPX's DNS panel, which we do not control. Whether that mail is being retired is
-TODO(confirm) (brief Q25): until it is, do not cancel WPX, remove that DNS or let
+TODO(confirm) (brief Q26): until it is, do not cancel WPX, remove that DNS or let
 getstrengthgym.com lapse.
 
 ## Client-facing docs are duplicated

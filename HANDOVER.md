@@ -108,7 +108,7 @@ Constraints the build still has to satisfy:
 
 ## Watch-outs
 - 🔴 **Do not cancel WPX, remove getstrengthgym.com's DNS there, or let getstrengthgym.com
-  lapse** until the gym confirms its old mail is retired (brief Q25). The gym's older Google
+  lapse** until the gym confirms its old mail is retired (brief Q26). The gym's older Google
   Workspace mail is on getstrengthgym.com, and its MX records are in WPX's DNS. Raised
   2026-10-11: the client wants rid of the ~$40/month WPX bill. Corrected 2026-12-15: this used to
   name getstrength.com, which the gym has no access to
