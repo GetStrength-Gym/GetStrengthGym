@@ -14,6 +14,7 @@ All commands run from the repo root, through Docker.
 | What | File |
 |---|---|
 | Address, hours, contact details, nav, social links, Home copy | `frontend/content/site.json` |
+| Privacy policy | `frontend/content/privacy.html` |
 | Membership prices (the only place prices live) | `frontend/content/prices.json` |
 | Sample prices for the preview site only | `frontend/content/prices.sample.json` |
 | Which photo or video fills each slot | `frontend/content/photos.json` |
@@ -80,6 +81,14 @@ entry for another service appears nowhere until a component uses it.
 Missing testimonial (written quote) content stays labelled in preview and is hidden in
 production. The map on Home and Contact is a Google Maps embed built from `name` and `address`. The supplied Figma logo is stored locally in
 `frontend/public/images/brand/`; confirm current-owner usage rights before launch.
+
+## Update the privacy policy
+
+Edit `frontend/content/privacy.html` (shown at `/privacy/`), which is plain HTML. **The wording is the gym's:** change it only when the gym sends new wording, and
+record that in `docs/meetings/`. Write `{email}` for the gym's address; the build fills it in from
+`site.json`.
+If the site starts using a new outside service (an embed, analytics, a form), ask the gym to add it to
+the policy's table first.
 
 ## Swap a photo or the hero video
 

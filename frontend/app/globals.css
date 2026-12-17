@@ -350,6 +350,20 @@ html { scroll-padding-top: 88px; }
 .footer-contact-link:hover, .footer-legal a:hover { text-decoration: underline; }
 .footer-legal { display: flex; flex-direction: column; gap: 16px; font-size: 13px; font-weight: 600; line-height: 18px; color: var(--color-footer-muted); }
 .footer-legal a { display: inline-flex; min-height: 44px; align-items: center; }
+
+/* Privacy policy: plain HTML from content/, styled by element. */
+.legal { max-width: 70ch; overflow-wrap: break-word; }
+.legal > * + * { margin-top: 16px; }
+.legal > h2 { margin-top: 48px; font-size: 24px; font-weight: 800; line-height: 30px; }
+.legal ul { padding-left: 24px; list-style: disc; }
+.legal li + li { margin-top: 8px; }
+.legal a { color: var(--color-red); text-decoration: underline; text-underline-offset: 3px; }
+.legal a:hover { color: var(--color-red-dark); }
+/* Fixed columns: otherwise the email address in the table makes phones scroll sideways. */
+.legal table { width: 100%; table-layout: fixed; font-size: 14px; line-height: 20px; }
+.legal th, .legal td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--color-line); text-align: left; vertical-align: top; }
+.legal th { font-weight: 700; }
+.legal th:first-child { width: 28%; }
 .section-heading.page-title { font-size: 36px; line-height: 42px; }
 .bg-neutral .placeholder { background: var(--color-white); }
 .gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: 8px; }
