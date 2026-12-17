@@ -13,8 +13,12 @@ async function expectNoEvents(page) {
 }
 
 test.describe("events", () => {
-  test("a link to the first listed event shows its details, or the empty state when there are none", async ({ page }) => {
+  test("a link to an event shows its details, or the empty state when there are none", async ({ page }) => {
     if (events.length === 0) return expectNoEvents(page);
+    // The day after the last event ends: every event is past and none is selected by default,
+    // so only the address can pick out the event.
+    const lastEnd = events.map(event => event.end).sort().at(-1);
+    await page.clock.setFixedTime(new Date(Date.parse(`${lastEnd}T12:00:00+13:00`) + 86_400_000));
     await page.goto(`/events/#${events[0].id}`);
     await expect(visibleDetails(page, events[0])).toHaveCount(1);
     await expect(visibleDetails(page, events[0])).toBeVisible();
@@ -59,6 +63,10 @@ test.describe("events", () => {
     const file = await page.request.get(`/events/${event.id}.ics`);
     expect(file.status()).toBe(200);
     expect(file.headers()["content-type"]).toContain("text/calendar");
-    expect(await file.text()).toMatch(/^BEGIN:VCALENDAR\r\n[\s\S]*\r\nEND:VCALENDAR\r\n$/);
+    const ics = await file.text();
+    expect(ics).toMatch(/^BEGIN:VCALENDAR\r\n[\s\S]*\r\nEND:VCALENDAR\r\n$/);
+    // This event's file, not just any calendar file.
+    expect(ics).toContain(`\r\nDTSTART;VALUE=DATE:${event.start.replaceAll("-", "")}\r\n`);
+    expect(ics.match(/\r\nSUMMARY:(.*)\r\n/)?.[1].replace(/\\([\\;,])/g, "$1")).toBe(event.title);
   });
 });
