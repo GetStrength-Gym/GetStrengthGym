@@ -73,8 +73,7 @@ contacts or account ownership without current-owner confirmation.
 | YouTube | Videos/testimonials | Current-gym ownership unconfirmed | Use only a confirmed destination; embed, do not self-host |
 | Instagram — `https://www.instagram.com/getstrengthgym/` | Current gym profile, recorded in Figma | Current gym | Link out; no Facebook |
 | WPX hosting | Old site + **the DNS zone for getstrengthgym.com, holding the email records** (~$40/month) | GetStrength | **Kept by the client** (ADR-009); login holder TODO(confirm) |
-| Google Workspace | Gym email on **getstrengthgym.com** (`info@`), MX records in WPX DNS. Corrected 2026-12-15: not getstrength.com, which the gym has no access to | GetStrength | **Must not break** |
-| Cloudflare Email Routing (planned) | Forwards `getstrengthgym.co.nz` mail to a Gmail inbox, TODO(confirm) | GetStrength | ADR-012, proposed |
+| Google Workspace | Gym email: **`info@getstrengthgym.co.nz`**, the official address (confirmed 2026-12-17), mail records in the Cloudflare zone. Older mail on **getstrengthgym.com**, MX records in WPX DNS (corrected 2026-12-15: not getstrength.com, which the gym has no access to) | GetStrength | **Must not break**; old mail's future is Q26 |
 | WooCommerce store on old site | Unknown if still taking orders | — | Unresolved (D1) |
 
 ## Open questions
@@ -146,9 +145,16 @@ contacts or account ownership without current-owner confirmation.
 - **Q23** Google reviews as testimonials (GS-47) — does each reviewer agree to their name and words
   being shown, and has any of them worked at the gym? The slides stay preview-only until then
   (`docs/meetings/2026-12-18-google-reviews.md` Q1, Q2). Needs: client.
+- **Q24** When did the gym's mail move to getstrengthgym.co.nz, and who set it up?
+  (`docs/meetings/2026-12-17-email-address-confirmed.md` Q1)
+- **Q25** Is getstrengthgym.co.nz the gym's main Google Workspace domain, or an alias of
+  getstrengthgym.com? (same minutes, Q2)
+- **Q26** Is getstrengthgym.com's mail being retired, and from when can WPX go? Until answered,
+  WPX and that domain's DNS stay (same minutes, Q3).
 
 ## Changelog
 - 2026-12-18 — Q23 added: Google reviews fill the preview's testimonial slides until the reviewers agree.
+- 2026-12-17 — The official address is `info@getstrengthgym.co.nz`, on Google Workspace, and the site shows it; ADR-012's Email Routing plan is not adopted. Q24 to Q26 added (`docs/meetings/2026-12-17-email-address-confirmed.md`).
 - 2026-12-16 — Q19 follow-up: with the prices confirmed (2026-12-14), the preview shows them instead of the labelled sample prices (ADR-013).
 - 2026-12-15 — Q5 narrowed (AWS bill reported agreed) and Q15 resolved (prices confirmed); production deploys through its own workflow (ADR-010, `docs/meetings/2026-12-15-production-deploy-decisions.md`).
 - 2026-11-30 — Q10 decided: launch on getstrengthgym.co.nz with DNS at Cloudflare (ADR-009);
