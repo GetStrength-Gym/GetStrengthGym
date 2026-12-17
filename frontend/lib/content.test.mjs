@@ -125,16 +125,15 @@ describe('prices', () => {
 });
 
 describe('site.json', () => {
-  test('the live site facts', async () => {
-    const { getSite } = await load(previewBuild);
-    assert.equal(getSite().address.locality, 'Penrose, Auckland 1061');
-    assert.deepEqual(getSite().nav.map(link => link.label), ['Home', 'About Us', 'Events', 'Contact']);
-    assert.deepEqual(getSite().outboundLinks.map(link => link.service), ['Instagram']);
-    assert.equal(getSite().phone, '09 622 2885');
-    assert.deepEqual(getSite().partners.map(partner => partner.name), ['Auckland Powerlifting Association', 'SBD New Zealand', 'New Zealand Powerlifting Federation']);
-    assert.equal(getSite().email, 'info@getstrengthgym.com');
-    assert.deepEqual(getSite().coaches.map(coach => coach.name), ['Raynan Mishra', 'Joe Mundey']);
-    assert.equal(getSite().coaches[1].photo.src, '/images/gym/joe-mundey.jpg');
+  // No live values are pinned here, so a content change edits site.json only (ADR-014 Q8).
+  // getSite() checks the structure; these check the formats it doesn't.
+  test('the live phone and email are well formed', async () => {
+    const { phone, email } = (await load(previewBuild)).getSite();
+    if (phone !== null) {
+      assert.match(phone, /^0[\d ]+$/, 'phone is written as a local number: digits and spaces, from 0');
+      assert.match(telUrl(phone), /^tel:\+64[2-9]\d{7,9}$/, 'phone has the digits of a New Zealand number');
+    }
+    if (email !== null) assert.match(email, /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i, 'email is an address');
   });
 
   test('invalid site content names the field', async () => {

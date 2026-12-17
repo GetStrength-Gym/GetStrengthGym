@@ -154,7 +154,7 @@ export default function EventsCalendar({ events, buildDate, photo, emptyLink, ch
                   + (date === today ? " is-today" : "")
                   + (dayEvents.some(event => event.id === selected?.id) ? " is-selected" : "");
                 const number = <span className="calendar-num">{dayOfMonth(date)}</span>;
-                // Empty days are hidden from screen readers; they hear only days with events, by full date.
+                // Empty days are hidden from screen readers; they hear only days with events.
                 if (dayEvents.length === 0) return <div key={date} className={className} aria-hidden="true">{number}</div>;
                 // Picking a day lists its events under the grid, with full titles and a button each.
                 const pick = () => {
@@ -163,12 +163,15 @@ export default function EventsCalendar({ events, buildDate, photo, emptyLink, ch
                 };
                 return (
                   <button key={date} type="button" className={className} onClick={pick}
-                    aria-label={`${longDate(date)}: ${dayEvents.map(event => dayLabel(event, date) + event.title).join(", ")}`}>
-                    {number}
+                    // The name starts with the words shown, as WCAG 2.5.3 asks, then gives the full date.
+                    // The two spaces keep "28" and the title apart in the text axe reads. Neither shows: the
+                    // button is a flex box, and the chip's space ends its line.
+                    aria-label={`${dayOfMonth(date)} ${dayEvents.map(event => dayLabel(event, date) + event.title).join(", ")}, ${longDate(date)}`}>
+                    {number}{" "}
                     <span className="calendar-chips">
                       {dayEvents.map(event => (
                         <span key={event.id} className={`calendar-chip calendar-chip-${event.type}${event.id === selected?.id ? " is-selected" : ""}`}>
-                          {dayLabel(event, date)}{event.title}
+                          {dayLabel(event, date)}{event.title}{" "}
                         </span>
                       ))}
                     </span>
