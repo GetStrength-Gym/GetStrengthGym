@@ -4,7 +4,7 @@ type: design-review
 attendees: [Kevin]
 ---
 
-# Google reviews as testimonials — 2026-12-18
+# Google reviews as testimonials — 2026-12-18 (GS-47)
 
 Asked for by Kevin. Not a client meeting; nothing here changes scope, price or gym facts.
 
@@ -14,7 +14,10 @@ Fill the "What our lifters say" slides on Home with real reviews instead of plac
 ## Discussion
 - The gym's Google Maps listing shows 4.9 stars from 42 reviews, read on 2026-12-18.
 - The client said on 2026-11-16 that they would send member quotes
-  (`2026-11-16-client-meeting.md` D3). None have arrived.
+  (`2026-11-16-client-meeting.md` D3). None have arrived. The gym later suggested using its Google
+  reviews, and Johnson agreed on 2026-12-13 (GS-47).
+- GS-47 also asks for a link to all the gym's Google reviews, and for Johnson to agree how reviews
+  get onto the site: copied into the content files, or pulled in by a Google service.
 - Four of the five reviews below were written before the gym moved in May 2026.
 - The slides' photos show members who did not write these reviews.
 
@@ -24,24 +27,27 @@ Fill the "What our lifters say" slides on Home with real reviews instead of plac
   chosen by Claude)
 - **D2** — The slides stay preview-only, as before, until each reviewer agrees
   (`2026-11-11-gs23-content-decisions.md` D8 still stands; not a new decision).
+- **D3** — A "Read all our Google reviews" link sits under the slides, as GS-47 asks. (decided by: Kevin)
 
 ## Actions
 | # | Action | Owner | Due |
 |---|--------|-------|-----|
 | A1 | Paste the quotes into `frontend/content/site.json` | Kevin | done 2026-12-18 |
-| A2 | Ask the gym Q1 and Q2 | Kevin | before launch |
+| A2 | Ask the gym Q1 and Q2 | Kevin | before the slides go live |
+| A3 | Ask Johnson Q4 | Kevin | before PR #75 merges |
 
 ## Open questions
-- **Q1** — Is the gym happy to use Google reviews instead of sending quotes, and will each reviewer
-  agree to their name and words being shown? (needs: the gym)
+- **Q1** — Will each reviewer agree to their name and words being shown? (needs: the gym)
 - **Q2** — Has any of the five worked at the gym, or is any of them related to someone who has? (needs: the gym)
 - **Q3** — Should the slides use photos without faces, so nobody takes the person pictured for the
   reviewer? (needs: Kevin)
+- **Q4** — Are chosen reviews copied into `site.json` by hand, and may the reviewers' names be in this
+  public repository before they agree? (needs: Johnson)
 
 ## Client-supplied facts
 - None.
 
 ## Promoted to
-- D1, D2 → `frontend/content/site.json` (`home.testimonials`), `frontend/app/page.tsx`,
+- D1–D3 → `frontend/content/site.json` (`home.testimonials`, `home.reviewsUrl`), `frontend/app/page.tsx`,
   `docs/maintenance/content-changes.md`, `docs/design/five-page-journey.md`
 - Q1, Q2 → project brief, Q23

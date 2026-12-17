@@ -84,6 +84,8 @@ The "What our lifters say" slides come from `home.testimonials`: each has a revi
 up to about 140 characters. While `quote` is null the slide shows a labelled gap. Keep one entry for
 each `homeMembers` photo, in the same order. The slides show in preview only, until the reviewers
 agree (`docs/meetings/2026-12-18-google-reviews.md`); `frontend/app/page.tsx` holds that check.
+`home.reviewsUrl` is the "Read all our Google reviews" link under them. Copy it whole from the
+Reviews tab on Google Maps and open it to check: a shortened one opens a blank place.
 The map on Home and Contact is a Google Maps embed built from `name` and `address`. The supplied Figma logo is stored locally in
 `frontend/public/images/brand/`; confirm current-owner usage rights before launch.
 

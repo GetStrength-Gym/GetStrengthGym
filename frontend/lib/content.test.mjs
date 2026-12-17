@@ -119,6 +119,8 @@ try {
   assert.throws(getSite, /home.benefits\[0\].photo/);
   write('site.json', { ...site, home: { ...site.home, testimonials: [{ name: 'A lifter', quote: '' }] } });
   assert.throws(getSite, /home\.testimonials\[0\].*"quote" must be null or non-empty text/);
+  write('site.json', { ...site, home: { ...site.home, reviewsUrl: '' } });
+  assert.throws(getSite, /home\.reviewsUrl" must be a full address starting with https/);
 
   assert.equal(getPhotos().aboutGallery.length, 8);
   assert.equal(getPhotos().aboutOffers.length, 3);
