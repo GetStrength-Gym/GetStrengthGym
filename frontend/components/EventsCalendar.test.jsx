@@ -110,7 +110,7 @@ describe("EventsCalendar", () => {
     fireEvent.click(toggle);
     fireEvent.click(toggle); // opened and closed again by the visitor
     fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
-    fireEvent.click(screen.getByRole("button", { name: "Sat 20 February 2027: Past Meet" }));
+    fireEvent.click(screen.getByRole("button", { name: "20 Past Meet, Sat 20 February 2027" }));
     expect(screen.getByRole("button", { name: /Past events/ }).getAttribute("aria-expanded")).toBe("true");
     expect(location.hash).toBe("#past-meet");
   });
@@ -122,9 +122,21 @@ describe("EventsCalendar", () => {
     expect(details("Past Meet")).toBeTruthy();
   });
 
+  // What axe's label-content-name-mismatch checks (ADR-014 Q10), here on a day with two events.
+  test("a day's name starts with the words the day shows", () => {
+    render(calendar());
+    const words = text => text.replace(/[^\p{L}\p{N}]+/gu, " ").trim().toLowerCase();
+    const days = screen.getAllByRole("button").filter(button => button.classList.contains("calendar-day"));
+    expect(days.map(day => words(day.textContent))).toContain("21 day 2 club meet technique session");
+    for (const day of days) {
+      const shown = words(day.textContent);
+      expect(words(day.getAttribute("aria-label")).slice(0, shown.length)).toBe(shown);
+    }
+  });
+
   test("picking a day lists its events, with later days of an event marked", () => {
     render(calendar());
-    fireEvent.click(screen.getByRole("button", { name: "Sun 21 March 2027: Day 2 · Club Meet, Technique Session" }));
+    fireEvent.click(screen.getByRole("button", { name: "21 Day 2 · Club Meet, Technique Session, Sun 21 March 2027" }));
     const day = screen.getByRole("heading", { name: "Events on Sun 21 March 2027" }).parentElement;
     expect(within(day).getAllByRole("button").map(b => b.textContent)).toEqual(["Day 2 · Club Meet", "Technique Session"]);
     fireEvent.click(within(day).getByRole("button", { name: "Technique Session" }));
