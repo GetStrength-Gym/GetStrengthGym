@@ -18,6 +18,7 @@ All commands run from the repo root, through Docker.
 | Membership prices (the only place prices live) | `frontend/content/prices.json` |
 | Sample prices for the preview site only | `frontend/content/prices.sample.json` |
 | Which photo or video fills each slot | `frontend/content/photos.json` |
+| Photo shown when a link is shared, and its alt text | `frontend/app/opengraph-image.jpg`; `frontend/app/opengraph-image.alt.txt` |
 | Events and competitions on `/events/` | `frontend/content/events.json` |
 | Sample events for the preview site only | `frontend/content/events.sample.json` |
 | Loader and validation | `frontend/lib/content.ts` |
@@ -114,6 +115,11 @@ The build fails if a file is missing, its path's case differs from the file, or 
 3. Remove location data. Keep the photographer's copyright (`qbkl.media` for the
    2026-11-09 album).
 4. Put the file in `frontend/public/images/gym/` and point the slot at it.
+
+The link preview photo, shown when someone shares a page, is a 1200×630 crop of About's story photo,
+`gym-floor-banners.jpg`, framed to leave out the large getstrength.com sign. It isn't a slot on the site, so it
+may repeat a photo. To change it, replace both files named in the table above and keep it under 300 KB.
+Every page shares it; the title and description are the page's own.
 
 The hero video lives in `frontend/public/videos/`; keep it short, muted-friendly and about
 5 MB or less, with a matching still frame as its `poster`.
