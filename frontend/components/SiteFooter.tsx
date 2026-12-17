@@ -47,8 +47,11 @@ export default function SiteFooter() {
         </div>
         <div className="footer-legal">
           <p>© {new Date().getFullYear()} GetStrength</p>
-          {site.privacyPolicyUrl ? <a href={site.privacyPolicyUrl}>Privacy policy</a> :
-            preview && <p>Privacy policy — awaiting confirmation</p>}
+          <div className="footer-legal-links">
+            {site.privacyPolicyUrl ? <a href={site.privacyPolicyUrl}>Privacy policy</a> :
+              preview && <p>Privacy policy — awaiting confirmation</p>}
+            <Link href="/terms/">Terms and conditions</Link>
+          </div>
         </div>
       </div>
     </footer>

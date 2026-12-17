@@ -101,6 +101,7 @@ contacts or account ownership without current-owner confirmation.
 - **Q11** Privacy policy — the client was asked to supply one. Writing it is outside scope.
   It must mention the Google Maps embed on Home and Contact (third-party; may set cookies).
   The client said on 2026-11-16 they will send it (`docs/meetings/2026-11-16-client-meeting.md` D1).
+  **Resolved 2026-12-18:** the gym's policy and terms are at `/privacy/` and `/terms/` (GS-44).
 - **Q12 — resolved 2026-11-23:** owner identity is settled as Joe. The head coach is Raynan
   Mishra; his portrait (from the client's album) and biography (from his Instagram, confirmed by
   Kevin) are on Home and About (`docs/meetings/2026-11-23-head-coach-profile.md`).
@@ -140,6 +141,8 @@ contacts or account ownership without current-owner confirmation.
 - **Q21** Raynan Mishra and Joe Mundey to confirm their biographies, and Raynan the spelling of
   "Mishra", before launch (`docs/meetings/2026-11-23-head-coach-profile.md` Q1, Q2;
   `docs/meetings/2026-11-23-coach-joe-profile.md` Q1).
+- **Q22** Cancellation notice — the gym's terms say 14 days; its confirmed prices, shown on Home, say
+  30 (`docs/meetings/2026-12-18-privacy-and-terms.md` Q1). Needs: client.
 
 ## Changelog
 - 2026-12-16 — Q19 follow-up: with the prices confirmed (2026-12-14), the preview shows them instead of the labelled sample prices (ADR-013).
