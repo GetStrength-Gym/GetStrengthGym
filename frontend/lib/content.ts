@@ -248,6 +248,7 @@ export type Site = {
     whyIntroduction: string;
     benefits: { title: string; description: string; photo: string }[];
     togetherIntroduction: string;
+    testimonials: { name: string; quote: string | null }[]; // Google reviews, one per homeMembers photo; null until pasted in
   };
   about: { story: string };
   coaches: { name: string; bio: string; photo: Photo }[]; // Home and About, in this order; photos alternate sides
@@ -344,13 +345,20 @@ export function getSite(): Site {
   });
 
   if (!isObject(data.home)) fail(file, '"home" must be an object');
-  rejectUnknownFields(file + " home", data.home, ["introduction", "whyIntroduction", "benefits", "togetherIntroduction"]);
+  rejectUnknownFields(file + " home", data.home, ["introduction", "whyIntroduction", "benefits", "togetherIntroduction", "testimonials"]);
   const benefits = data.home.benefits;
   if (!Array.isArray(benefits) || benefits.length === 0) fail(file, '"home.benefits" must be a non-empty list');
+  if (!Array.isArray(data.home.testimonials)) fail(file, '"home.testimonials" must be a list');
   const home = {
     introduction: requireString(file, data.home, "introduction", "home.introduction"),
     whyIntroduction: requireString(file, data.home, "whyIntroduction", "home.whyIntroduction"),
     togetherIntroduction: requireString(file, data.home, "togetherIntroduction", "home.togetherIntroduction"),
+    testimonials: data.home.testimonials.map((item: unknown, i: number) => {
+      const where = `home.testimonials[${i}]`;
+      if (!isObject(item)) fail(file, `"${where}" must be an object with "name" and "quote"`);
+      rejectUnknownFields(`${file} ${where}`, item, ["name", "quote"]);
+      return { name: requireString(file, item, "name", `${where}.name`), quote: optionalString(`${file} ${where}`, item, "quote") };
+    }),
     benefits: benefits.map((benefit: unknown, i: number) => {
       const where = "home.benefits[" + i + "]";
       if (!isObject(benefit)) fail(file, where + " must be an object");
@@ -433,7 +441,7 @@ export type Photos = {
   aboutStory: Photo;
   aboutGallery: Photo[];
   aboutOffers: Photo[]; // same order as OFFERS in app/about/page.tsx
-  homeMembers: Photo[]; // testimonial row, preview-only until testimonials are supplied
+  homeMembers: Photo[]; // testimonial row, same order as site.json home.testimonials
   eventsHero: Photo;
   contactHero: Photo; // dark photo header on Contact
 };

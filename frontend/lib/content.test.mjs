@@ -117,10 +117,13 @@ try {
   assert.throws(getSite, /coaches\[0\]\.photo\.src/);
   write('site.json', { ...site, home: { ...site.home, benefits: [{ ...site.home.benefits[0], photo: '/images/gym/missing.jpg' }] } });
   assert.throws(getSite, /home.benefits\[0\].photo/);
+  write('site.json', { ...site, home: { ...site.home, testimonials: [{ name: 'A lifter', quote: '' }] } });
+  assert.throws(getSite, /home\.testimonials\[0\].*"quote" must be null or non-empty text/);
 
   assert.equal(getPhotos().aboutGallery.length, 8);
   assert.equal(getPhotos().aboutOffers.length, 3);
   assert.equal(getPhotos().homeMembers.length, 5);
+  assert.equal(site.home.testimonials.length, getPhotos().homeMembers.length, 'each testimonial photo has a review');
   const photos = read('photos.json');
   const used = (JSON.stringify(photos) + JSON.stringify(site)).match(/\/images\/gym\/[^"]+/g);
   assert.deepEqual(used.filter((src, i) => used.indexOf(src) !== i), [], 'each gym photo fills one slot only');
