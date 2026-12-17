@@ -33,11 +33,6 @@
       "label": "Instagram",
       "service": "Instagram",
       "url": "https://www.instagram.com/getstrengthgym/"
-    },
-    {
-      "label": "GS Videos",
-      "service": "YouTube",
-      "url": null
     }
   ],
   "home": {

@@ -31,7 +31,7 @@ no blog (removed per the 2026-10-18 meeting); its replacement is the events cale
 The current address is **20/10 Olive Road, Penrose, Auckland 1061**, confirmed in Figma's
 2026-10-12 notes. Instagram is `https://www.instagram.com/getstrengthgym/`. Remove Facebook;
 YouTube needs a confirmed current-gym destination. The site is gym-only, without merch,
-harness, Record Board or Amazon links. Instagram contact CTA and form removal (GS-39), domain set-up on getstrengthgym.co.nz (ADR-009),
+harness, Record Board or Amazon links. Domain set-up on getstrengthgym.co.nz (ADR-009),
 change-request guide and developer handover remain in scope.
 
 ## Scope (out)
@@ -88,7 +88,9 @@ contacts or account ownership without current-owner confirmation.
   2026-12-14; whether a monthly figure was agreed is TODO(confirm)
   (`docs/meetings/2026-12-15-production-deploy-decisions.md` Q1).
 - **Q6** "Just ask" content updates — what is an included change, how fast, and what gets quoted?
-- **Q7** Contact-form mechanism. Must stay free; the client doc promises it.
+- **Q7** Contact-form mechanism. **Decided by Johnson (GS-26, GS-39):** no form; enquiries go through
+  Instagram. Built 2026-12-18 (`docs/meetings/2026-12-18-instagram-contact.md`). The client doc still
+  promises a free form, so it needs updating and the client's agreement (same minutes, A1, Q1).
 - **Q8** Week-1 preview on AWS — mechanism, and is 2026-10-11 still realistic?
 - **Q9** Members' login URL — GS-9 is marked Done but nothing was recorded.
 - **Q10** Domain: keep getstrength.com (recommended; it's in the signed document, it carries the gym's

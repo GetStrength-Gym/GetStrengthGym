@@ -74,8 +74,7 @@ Read the ADRs; this is a summary, not the decision.
   `next/image` needs `unoptimized: true` or a custom loader — there is no optimizer at runtime.
 
 **Open, tracked in GS-13 — do not assume either way:** whether any backend exists at all
-(none planned), the contact-form mechanism now that Netlify Forms is gone (the client doc
-still promises the form is free), the week-1 preview mechanism on AWS, and the ongoing
+(none planned), the week-1 preview mechanism on AWS, and the ongoing
 content-update terms.
 
 **The client agreed to AWS running costs** (reported 2026-12-14,
