@@ -36,17 +36,12 @@ test.describe("pages", () => {
       await page.goto(path, { waitUntil: "networkidle" });
       await page.addScriptTag({ path: axePath });
       const violations = await page.evaluate(async () => {
+        // No exceptions: the calendar days' names were changed to pass label-content-name-mismatch (ADR-014 Q10).
         const wcag = await window.axe.run(document, {
           runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
-          rules: { "label-content-name-mismatch": { enabled: false } }, // run below, without the calendar days
         });
-        // Known exception, open as ADR-014 Q10 for Johnson to decide (keep it, or change the labels):
-        // a calendar day reads "28" and the event title, and its name is "Sat 28 November 2026:
-        // <title>". The visible words are in the name, in order, but axe wants them as one string.
-        // The rule still runs on everything else.
-        const label = await window.axe.run({ exclude: [".calendar-day"] }, { runOnly: { type: "rule", values: ["label-content-name-mismatch"] } });
         const order = await window.axe.run(document, { runOnly: { type: "rule", values: ["heading-order"] } });
-        return [...wcag.violations, ...label.violations, ...order.violations].map(v => `${v.id} (${v.nodes.length}): ${v.help} at ${v.nodes[0].target}`);
+        return [...wcag.violations, ...order.violations].map(v => `${v.id} (${v.nodes.length}): ${v.help} at ${v.nodes[0].target}`);
       });
       expect.soft(violations, path).toEqual([]);
     }
