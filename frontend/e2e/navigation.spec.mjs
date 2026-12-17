@@ -27,6 +27,7 @@ test.describe("navigation", () => {
     await expect(about).toBeHidden();
 
     await menu.tap();
+    await about.focus(); // focus inside the menu, so Escape has to move it back to the button
     await page.keyboard.press("Escape");
     await expect(about).toBeHidden();
     await expect(menu).toBeFocused();

@@ -22,10 +22,12 @@ const types = {
 };
 
 // CloudFront's querystring object: { name: { value } }, or { name: { value, multiValue } } when repeated.
+// No prototype, so a name like __proto__ is an ordinary key. A value keeps any "=" after the first.
 function querystring(search) {
-  const qs = {};
+  const qs = Object.create(null);
   for (const part of search.replace(/^\?/, "").split("&").filter(Boolean)) {
-    const [name, value = ""] = part.split("=");
+    const at = part.indexOf("=");
+    const [name, value] = at === -1 ? [part, ""] : [part.slice(0, at), part.slice(at + 1)];
     const entry = { value };
     if (!qs[name]) qs[name] = entry;
     else qs[name].multiValue = [...(qs[name].multiValue ?? [{ value: qs[name].value }]), entry];
