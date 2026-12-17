@@ -5,6 +5,9 @@ const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 
 test.describe("pages", () => {
   test("each page loads with no console errors or failed requests, and one visible H1", async ({ page, baseURL }) => {
+    // The hero video (5.6 MB) gets an empty answer, so "networkidle" doesn't wait for it to
+    // stream; check:links already proves the file is in the build.
+    await page.route("**/videos/*.mp4", route => route.fulfill({ status: 200, contentType: "video/mp4", body: "" }));
     const problems = watchProblems(page, baseURL);
     for (const path of pages) {
       await page.goto(path, { waitUntil: "networkidle" });
@@ -82,5 +85,12 @@ test.describe("pages", () => {
     const redirect = await page.request.get("/about", { maxRedirects: 0 });
     expect(redirect.status()).toBe(301);
     expect(redirect.headers().location).toBe("/about/");
+    // The query string survives the redirect whole, as on the live site: a value may contain "=",
+    // names may repeat, and a name like __proto__ is just a name.
+    const query = "?a=b=c&x=1&x=2&__proto__=p&__proto__=q";
+    const kept = await page.request.get(`/about${query}`, { maxRedirects: 0 });
+    expect(kept.headers().location).toBe(`/about/${query}`);
+    const after = await page.request.get("/contact?y=1", { maxRedirects: 0 });
+    expect(after.headers().location).toBe("/contact/?y=1");
   });
 });
