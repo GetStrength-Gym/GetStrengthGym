@@ -9,6 +9,8 @@
   `a14551a`). Related: GS-57 (Desmond), ADR-007, ADR-008, ADR-010.
 - **Answers 2026-12-16:** Q1 to Q4 were answered in the GS-58 build session
   (`docs/meetings/2026-12-16-test-pyramid-request.md`, D5 to D8). The text below follows them.
+- **Answers 2026-12-17:** Q5, Q6, Q8 and Q10, in the same session
+  (`docs/meetings/2026-12-17-test-pyramid-answers.md`, D1 to D4).
 - **Will supersede one sentence of ADR-010** once accepted: the rollback floor ("It must be
   `b4d3f2a` … or later"), because Q3 was answered "raise it". ADR-008 and ADR-010 then get dated
   notes. Neither is edited.
@@ -237,12 +239,16 @@ excluded), and is reviewed before the next opens.
 - **Supply chain.** The new devDependencies are installed, though not run, in the two jobs that
   can sign in to AWS. From PR 7 both jobs install with npm install scripts turned off
   (`npm ci --ignore-scripts`); both builds pass that way.
-- **Pinned live values** in `content.test.mjs` mean a content PR also edits a test (Q8).
+- **No pinned live values** (Q8). A content PR edits only the data file. The tests check that
+  the live phone and email are well formed, not what they are, so a wrong but well-formed value
+  is caught only in review.
 - **Time-dependent content.** Every sample event is in the past after 2027-02-20, so tests pin
   their clocks.
-- **End-to-end tests cannot run in the Alpine dev container** (Q6).
-- **Duet Bot's review stage 1b** asks for end-to-end evidence on every PR's head commit; when the
-  map skips them, the bot runs them itself (Q5).
+- **End-to-end tests cannot run in the Alpine dev container.** Developers run them on the host,
+  with Chromium installed once (Q6).
+- **Duet Bot's review stage 1b** accepts "end-to-end not selected" for a PR whose changed files
+  select no spec, because the production run tests it in full (Q5). Its REVIEW.md is outside this
+  repository and changes there.
 
 ## Open items
 
@@ -252,12 +258,12 @@ excluded), and is reviewed before the next opens.
 | Q2 | Remove Checks' push-to-main trigger? | **answered 2026-12-16:** yes | nothing now |
 | Q3 | Raise the rollback floor to the first commit with the full suite, or let older SHAs deploy with today's checks and a warning? | **answered 2026-12-16:** raise it | nothing now |
 | Q4 | GS-57 (Desmond): fold it into PR 4, or land it first? | **answered 2026-12-16:** fold it into PR 4 | nothing now |
-| Q5 | Should Duet Bot accept "end-to-end not selected", plus the production full run, for PRs that change no UI? | no recommendation | PR 8 |
-| Q6 | Run end-to-end tests locally on the host only, or as a compose service on the official Playwright image? | no recommendation | PR 6 |
+| Q5 | Should Duet Bot accept "end-to-end not selected", plus the production full run, for PRs that change no UI? | **answered 2026-12-17:** yes | nothing now |
+| Q6 | Run end-to-end tests locally on the host only, or as a compose service on the official Playwright image? | **answered 2026-12-17:** on the host only | nothing now |
 | Q7 | Are 90% (`lib/**`) and 80% (`components/**`) the right coverage thresholds? | as proposed; enforced at these numbers from PR 7 | changing the numbers |
-| Q8 | Keep the pinned live values in the content tests, or only the validation tests? | no recommendation | PR 3 |
+| Q8 | Keep the pinned live values in the content tests, or only the validation tests? | **answered 2026-12-17:** only validation, plus format checks for the live phone and email | nothing now |
 | Q9 | A weekly scheduled full run? | not yet | nothing |
-| Q10 | Keep the end-to-end exception to axe's `label-content-name-mismatch` rule for the calendar days, or change their accessible names? A day shows "28" and the event title; its name is "Sat 28 November 2026: <title>". A name that only starts with "28 <title>" still fails, because axe reads the visible text as "28<title>" with no space. Desmond found a version that passes (review on #65, 2026-12-17): the name "28 Auckland Cup 2026, Sat 28 November 2026" plus a `{" "}` after the number and after the title in the chip, which passed the pages and events specs with the exception removed; two exact-name checks in `EventsCalendar.test.jsx` would change. Decided by: Johnson. | no recommendation (the visible words are in the name, in order; axe wants one string) | removing the exception in `e2e/pages.spec.mjs` |
+| Q10 | Keep the end-to-end exception to axe's `label-content-name-mismatch` rule for the calendar days, or change their accessible names? A day showed "28" and the event title, and its name was "Sat 28 November 2026: <title>". A name that only starts with "28 <title>" still fails, because axe reads the visible text as "28<title>" with no space. | **answered 2026-12-17:** change the names, as Desmond found (review on #65): "28 Auckland Cup 2026, Sat 28 November 2026", with a space after the number and after the title in the chip. The exception is removed | nothing now |
 
 ## Revisit if
 - The full suite takes more than 10 min → trim it, or split it into parallel jobs (which needs a
