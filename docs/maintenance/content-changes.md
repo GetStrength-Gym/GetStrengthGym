@@ -79,8 +79,15 @@ Use only the current gym's confirmed external destinations. The Instagram link i
 drives the "Message us on Instagram" buttons on Contact and in every footer
 (`frontend/components/InstagramButton.tsx`). It is the only outbound link the site shows (GS-39): an
 entry for another service appears nowhere until a component uses it.
-Missing testimonial (written quote) content stays labelled in preview and is hidden in
-production. The map on Home and Contact is a Google Maps embed built from `name` and `address`. The supplied Figma logo is stored locally in
+The "What our lifters say" slides come from `home.testimonials`: each has a reviewer's `name` and a
+`quote` copied word for word from their Google review, without quote marks. Use one or two sentences,
+up to about 140 characters. While `quote` is null the slide shows a labelled gap. Keep one entry for
+each `homeMembers` photo, in the same order, and pick photos where nobody can be recognised, so no
+one takes the person pictured for the reviewer. The slides show in preview only, until the reviewers
+agree (`docs/meetings/2026-12-18-google-reviews.md`); `frontend/app/page.tsx` holds that check.
+`home.reviewsUrl` is the "Read all our Google reviews" link under them. Copy it whole from the
+Reviews tab on Google Maps and open it to check: a shortened one opens a blank place.
+The map on Home and Contact is a Google Maps embed built from `name` and `address`. The supplied Figma logo is stored locally in
 `frontend/public/images/brand/`; confirm current-owner usage rights before launch.
 
 ## Update the privacy policy or the terms

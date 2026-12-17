@@ -224,6 +224,7 @@ html { scroll-padding-top: 88px; }
 .members { position: relative; padding-block: 48px; container-type: inline-size; overflow: hidden; }
 /* Side padding keeps the centred heading clear of the pause button in the top-right corner. */
 .members .section-heading { margin-bottom: 24px; padding-inline: 56px; text-align: center; }
+.members-more { margin-top: 24px; text-align: center; }
 .member-carousel { --member-gap: 16px; }
 .member-stage { position: relative; }
 .member-row { display: grid; justify-items: center; padding-block: 12px; }

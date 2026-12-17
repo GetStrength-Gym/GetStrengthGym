@@ -243,7 +243,8 @@ this section is current. Brand colours, Inter and the page list are unchanged.
   dot's red bar fills over 6 seconds and then the cycle moves on and loops. Clicking a side card, a
   dot, the always-visible previous/next arrows, the arrow keys or a swipe move it too. It waits while
   the mouse or focus is on it, a swipe stops it for good, a pause button sits in the section's
-  top-right corner, and nothing fills or moves by itself under reduced motion.
+  top-right corner, and nothing fills or moves by itself under reduced motion. Since 2026-12-18 the
+  cards carry Google reviews (`docs/meetings/2026-12-18-google-reviews.md`), still preview-only.
 - **Map:** the Google embed loads by itself when scrolled near, as before. Until it paints, the
   slot shows the address instead of an empty box.
 - **Contact:** phone, address, hours, Call the gym and Get directions come before the form on
