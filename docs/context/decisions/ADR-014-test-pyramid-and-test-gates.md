@@ -257,7 +257,7 @@ excluded), and is reviewed before the next opens.
 | Q7 | Are 90% (`lib/**`) and 80% (`components/**`) the right coverage thresholds? | as proposed; enforced at these numbers from PR 7 | changing the numbers |
 | Q8 | Keep the pinned live values in the content tests, or only the validation tests? | no recommendation | PR 3 |
 | Q9 | A weekly scheduled full run? | not yet | nothing |
-| Q10 | Keep the end-to-end exception to axe's `label-content-name-mismatch` rule for the calendar days, or change their accessible names? A day shows "28" and the event title; its name is "Sat 28 November 2026: <title>". Decided by: Johnson. | no recommendation (the visible words are in the name, in order; axe wants one string) | removing the exception in `e2e/pages.spec.mjs` |
+| Q10 | Keep the end-to-end exception to axe's `label-content-name-mismatch` rule for the calendar days, or change their accessible names? A day shows "28" and the event title; its name is "Sat 28 November 2026: <title>". A name that only starts with "28 <title>" still fails, because axe reads the visible text as "28<title>" with no space. Desmond found a version that passes (review on #65, 2026-12-17): the name "28 Auckland Cup 2026, Sat 28 November 2026" plus a `{" "}` after the number and after the title in the chip, which passed the pages and events specs with the exception removed; two exact-name checks in `EventsCalendar.test.jsx` would change. Decided by: Johnson. | no recommendation (the visible words are in the name, in order; axe wants one string) | removing the exception in `e2e/pages.spec.mjs` |
 
 ## Revisit if
 - The full suite takes more than 10 min → trim it, or split it into parallel jobs (which needs a
