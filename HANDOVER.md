@@ -121,10 +121,8 @@ Constraints the build still has to satisfy:
   `docs/meetings/2026-12-17-email-address-confirmed.md`). Never change those records.
 - **The site launches on getstrengthgym.co.nz**, not getstrength.com (decided by Johnson, GS-27,
   2026-11-19; ADR-009). Q10 in the brief. Client sign-off minutes TODO(confirm).
-- **Email.** getstrengthgym.co.nz carries no mail yet (SPF `-all`, DMARC `reject`). Plan:
-  Cloudflare Email Routing forwards it to a Gmail inbox Joe chooses, then the site's contact
-  email switches to the new address, only after a test passes (ADR-012, proposed).
-  The quote line "Moving getstrength.com across, keeping your email working" in
+- **The quote's email line.** For the address and its mail records, see the official-address
+  bullet above. The quote line "Moving getstrength.com across, keeping your email working" in
   `docs/requirements.md` may no longer apply: TODO(confirm) with Johnson before changing it,
   because the client's Google Doc must change with it.
 - **"Unlimited feedback" pulls against "5 weeks".** The two-week checkpoints are the

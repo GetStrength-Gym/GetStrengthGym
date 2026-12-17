@@ -1,7 +1,7 @@
 ---
 date: 2026-12-17
 type: internal
-attendees: [TODO(confirm)]
+attendees: [Johnson Zhang]
 duration:
 ---
 
@@ -12,8 +12,9 @@ before the site or the docs changed, as CLAUDE.md requires. Tracked in GS-54 (sh
 on the site) and GS-45 (set up the address).
 
 ## Attendees
-- TODO(confirm) that the confirmation is Johnson's. Desmond's GS-45 comment of 2026-12-16 records
-  that Johnson had confirmed on a call that the mailbox on getstrengthgym.co.nz exists.
+- Johnson Zhang (lead). Confirmed in writing on GS-45 on 2026-12-17 (comment 10938, written
+  through Claude Code from Johnson's Jira account). Desmond's GS-45 comment of 2026-12-16 records
+  that Johnson had earlier confirmed on a call that the mailbox on getstrengthgym.co.nz exists.
 
 ## Purpose
 Bring the repo in line with the gym's email, which had moved to getstrengthgym.co.nz with no
@@ -43,8 +44,8 @@ record here.
   stays.
 
 ## Decisions
-- **D1**: The site's contact email is `info@getstrengthgym.co.nz` (decided by: TODO(confirm),
-  as in Attendees).
+- **D1**: The site's contact email is `info@getstrengthgym.co.nz` (decided by: Johnson,
+  GS-45).
 - **D2**: ADR-012 (Cloudflare Email Routing) is not adopted: the domain's mail runs on Google
   Workspace (decided by: as D1).
 - **D3**: GS-45 and GS-54 are marked done (decided by: as D1).
@@ -65,7 +66,7 @@ record here.
   Johnson, client)
 
 ## Client-supplied facts
-- The gym's email address is `info@getstrengthgym.co.nz` (confirmed 2026-12-17; see Attendees).
+- The gym's email address is `info@getstrengthgym.co.nz` (Johnson, in writing on GS-45, 2026-12-17).
 
 ## Promoted to
 - D1 → `frontend/content/site.json`, and its test in `frontend/lib/content.test.mjs`
