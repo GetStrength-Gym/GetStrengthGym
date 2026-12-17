@@ -73,8 +73,7 @@ contacts or account ownership without current-owner confirmation.
 | YouTube | Videos/testimonials | Current-gym ownership unconfirmed | Use only a confirmed destination; embed, do not self-host |
 | Instagram — `https://www.instagram.com/getstrengthgym/` | Current gym profile, recorded in Figma | Current gym | Link out; no Facebook |
 | WPX hosting | Old site + **the DNS zone for getstrengthgym.com, holding the email records** (~$40/month) | GetStrength | **Kept by the client** (ADR-009); login holder TODO(confirm) |
-| Google Workspace | Gym email on **getstrengthgym.com** (`info@`), MX records in WPX DNS. Corrected 2026-12-15: not getstrength.com, which the gym has no access to | GetStrength | **Must not break** |
-| Cloudflare Email Routing (planned) | Forwards `getstrengthgym.co.nz` mail to a Gmail inbox, TODO(confirm) | GetStrength | ADR-012, proposed |
+| Google Workspace | Gym email: **`info@getstrengthgym.co.nz`**, the official address since 2026-12-17, mail records in the Cloudflare zone. Older mail on **getstrengthgym.com**, MX records in WPX DNS (corrected 2026-12-15: not getstrength.com, which the gym has no access to) | GetStrength | **Must not break**; old mail's future is Q24 |
 | WooCommerce store on old site | Unknown if still taking orders | — | Unresolved (D1) |
 
 ## Open questions
@@ -138,8 +137,15 @@ contacts or account ownership without current-owner confirmation.
 - **Q21** Raynan Mishra and Joe Mundey to confirm their biographies, and Raynan the spelling of
   "Mishra", before launch (`docs/meetings/2026-11-23-head-coach-profile.md` Q1, Q2;
   `docs/meetings/2026-11-23-coach-joe-profile.md` Q1).
+- **Q22** When did the gym's mail move to getstrengthgym.co.nz, and who set it up?
+  (`docs/meetings/2026-12-17-email-address-confirmed.md` Q1)
+- **Q23** Is getstrengthgym.co.nz the gym's main Google Workspace domain, or an alias of
+  getstrengthgym.com? (same minutes, Q2)
+- **Q24** Is getstrengthgym.com's mail being retired, and from when can WPX go? Until answered,
+  WPX and that domain's DNS stay (same minutes, Q3).
 
 ## Changelog
+- 2026-12-17: the official address is `info@getstrengthgym.co.nz`, on Google Workspace, and the site shows it; ADR-012's Email Routing plan is not adopted. Q22 to Q24 added (`docs/meetings/2026-12-17-email-address-confirmed.md`).
 - 2026-12-16 — Q19 follow-up: with the prices confirmed (2026-12-14), the preview shows them instead of the labelled sample prices (ADR-013).
 - 2026-12-15 — Q5 narrowed (AWS bill reported agreed) and Q15 resolved (prices confirmed); production deploys through its own workflow (ADR-010, `docs/meetings/2026-12-15-production-deploy-decisions.md`).
 - 2026-11-30 — Q10 decided: launch on getstrengthgym.co.nz with DNS at Cloudflare (ADR-009);

@@ -110,11 +110,15 @@ Constraints the build still has to satisfy:
 
 ## Watch-outs
 - 🔴 **Do not cancel WPX, remove getstrengthgym.com's DNS there, or let getstrengthgym.com
-  lapse.** The gym's Google Workspace (`info@getstrengthgym.com`) is on getstrengthgym.com,
-  and its MX records are in WPX's DNS. Raised 2026-10-11: the client wants rid of the
-  ~$40/month WPX bill. Corrected 2026-12-15: this used to name getstrength.com, which the gym
-  has no access to (`docs/meetings/2026-12-15-email-domain-correction.md`).
+  lapse** until the gym confirms its old mail is retired (brief Q24). The gym's older Google
+  Workspace mail is on getstrengthgym.com, and its MX records are in WPX's DNS. Raised
+  2026-10-11: the client wants rid of the ~$40/month WPX bill. Corrected 2026-12-15: this used to
+  name getstrength.com, which the gym has no access to
+  (`docs/meetings/2026-12-15-email-domain-correction.md`).
   TODO(confirm): who at the gym has the WPX login.
+- **The official address is `info@getstrengthgym.co.nz`**, on Google Workspace, with its mail
+  records in the Cloudflare zone; the site shows it (confirmed 2026-12-17,
+  `docs/meetings/2026-12-17-email-address-confirmed.md`). Never change those records.
 - **The site launches on getstrengthgym.co.nz**, not getstrength.com (decided by Johnson, GS-27,
   2026-11-19; ADR-009). Q10 in the brief. Client sign-off minutes TODO(confirm).
 - **Email.** getstrengthgym.co.nz carries no mail yet (SPF `-all`, DMARC `reject`). Plan:

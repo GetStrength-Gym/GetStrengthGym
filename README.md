@@ -154,9 +154,10 @@ read it from a GitHub variable, then check the result with `npm run check:seo`.
 - AWS identifiers live in the repository's secrets and variables, never in files here.
 
 > [!WARNING]
-> The gym's email depends on getstrengthgym.com's DNS records at WPX. Nothing here
-> moves that domain; never let it lapse or its DNS be removed while the gym uses it. See
-> [HANDOVER.md](HANDOVER.md#watch-outs).
+> The gym's email is `info@getstrengthgym.co.nz`, and its mail records are in the Cloudflare
+> zone: never change them. The older mail on getstrengthgym.com depends on its DNS at WPX;
+> never let that domain lapse or its DNS be removed until the gym confirms that mail is
+> retired. See [HANDOVER.md](HANDOVER.md#watch-outs).
 
 Both diagrams are generated from [`docs/diagrams/architecture.py`](docs/diagrams/architecture.py)
 with the official AWS icons. The command to regenerate them is at the top of that file.
