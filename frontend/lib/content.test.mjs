@@ -78,7 +78,7 @@ try {
   assert.equal(preview.weeklyPass.price, 45);
   assert.equal(getSite().address.locality, 'Penrose, Auckland 1061');
   assert.deepEqual(getSite().nav.map(link => link.label), ['Home', 'About Us', 'Events', 'Contact']);
-  assert.deepEqual(getSite().outboundLinks.map(link => link.service), ['Instagram']);
+  assert.deepEqual(getSite().outboundLinks.map(link => link.url), ['https://www.instagram.com/getstrengthgym/']);
   assert.equal(getSite().phone, '09 622 2885');
   assert.deepEqual(getSite().partners.map(partner => partner.name), ['Auckland Powerlifting Association', 'SBD New Zealand', 'New Zealand Powerlifting Federation']);
   assert.equal(getSite().email, 'info@getstrengthgym.com');
@@ -99,6 +99,10 @@ try {
   assert.throws(getSite, /home.benefits\[0\].description/);
   write('site.json', { ...site, about: { story: '' } });
   assert.throws(getSite, /about.story/);
+  write('site.json', { ...site, outboundLinks: [{ ...site.outboundLinks[0], url: 'http://www.instagram.com/getstrengthgym/' }] });
+  assert.throws(getSite, /outboundLinks\[0\]\.url" must be a full address starting with https/);
+  write('site.json', { ...site, outboundLinks: [{ ...site.outboundLinks[0], url: null }] });
+  assert.deepEqual(getSite().outboundLinks, [], 'a link without an address is never shown');
   write('site.json', { ...site, coaches: [{ ...site.coaches[0], bio: '' }] });
   assert.throws(getSite, /coaches\[0\]\.bio/);
   write('site.json', { ...site, coaches: [{ ...site.coaches[0], photo: { ...site.coaches[0].photo, src: '/images/gym/missing.jpg' } }] });

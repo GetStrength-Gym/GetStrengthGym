@@ -50,7 +50,8 @@ page, and retain trailing slashes (ADR-005/007).
   Join band directly above it and the pinned header already carry one
   (`docs/meetings/2026-11-23-visual-polish.md` D7). There are no per-plan buttons.
 - Instagram: `https://www.instagram.com/getstrengthgym/`, recorded in Figma's current-gym
-  source update. Remove Facebook. Publish YouTube links/embeds only after the exact
+  source update. It is the only outbound social link (GS-39), and every footer has a "Message us on
+  Instagram" button. Remove Facebook. Publish YouTube embeds only after the exact
   current-gym destination and ownership are confirmed; an old-owner channel is not proof.
 - Address: **20/10 Olive Road, Penrose, Auckland 1061**. Figma's 2026-10-12 notes record
   confirmation by Kevin and the current gym's Instagram. Use it in site data, directions,
@@ -161,14 +162,12 @@ D13); the gym still has to confirm them before launch.
 
 ## 8. Contact — `/contact/`
 
-Follow Contact (`1:145`) and mobile (`45:786`): visible labels for required name, email and
-message; optional phone; enquiry type if confirmed; Send enquiry; privacy notice; current
-address, approved contacts and hours; map/social links; Join CTA.
+No form: enquiries go through Instagram (GS-39, `docs/meetings/2026-12-18-instagram-contact.md`).
+Figma's form (`1:145`, mobile `45:786`) is not built.
 
-Figma's form is a prototype. Recipient, privacy wording, spam protection and delivery
-remain GS-13 decisions. Static export cannot process submissions itself. Define idle,
-submitting, success and visible error states, with field errors tied to inputs. Do not
-imply delivery works until tested, or invent an inbox, number or data-retention promise.
+The details card opens with "Message us on Instagram" (red) and "Call the gym", then phone, email,
+address and hours. The map sits beside it, with "Get directions" underneath. On phones the card
+comes first, so both contact buttons are on the first screen. Join CTA below.
 
 ## 9. Assets and implementation conventions
 
@@ -194,7 +193,8 @@ reopen resolved page or button decisions.
 | Area | Migration decision |
 |---|---|
 | Testimonials | Video; preview placeholders until approved footage arrives |
-| Social links | Remove Facebook; Instagram plus confirmed current-gym YouTube only |
+| Social links | Remove Facebook; Instagram only (GS-39, 2026-12-18) |
+| Contact form | Removed; enquiries go through Instagram (GS-39, 2026-12-18) |
 | Blog | Removed (2026-10-18 meeting); Figma's Blog and article frames are not built |
 
 Penrose location, the three-page structure and Home membership cards follow Figma.
