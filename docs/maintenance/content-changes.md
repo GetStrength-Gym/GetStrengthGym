@@ -166,9 +166,12 @@ docker compose up                                  # http://localhost:3000/
 docker compose run --rm frontend npm run lint
 docker compose run --rm frontend npm test
 docker compose run --rm frontend npm run build     # preview build into frontend/out/
+docker compose run --rm frontend npm run check:links   # every link in the build resolves
 ```
 
-GitHub runs the same three checks on every pull request (the **Checks** workflow).
+GitHub runs these checks on every pull request (the **Checks** workflow), plus a production-mode
+build that fails if any preview-only text ("preview only", "awaiting confirmation", "[confirm]")
+would reach the live site.
 
 Invalid content fails the build with the file and field, for example:
 
@@ -273,11 +276,12 @@ prices are unconfirmed. Then revert the bad change on `main`, or the next deploy
   **Never commit the real values**: the repo is public.
 
 1. From an up-to-date `main`, checked out at the commit to deploy, make a production build and
-   check its `robots.txt`, sitemap and canonical URLs:
+   check its `robots.txt`, sitemap, canonical URLs, page structure and links:
 
    ```sh
    docker compose run --rm -e SITE_ENV=production -e SITE_URL=https://getstrengthgym.co.nz frontend npm run build
    docker compose run --rm -e SITE_ENV=production -e SITE_URL=https://getstrengthgym.co.nz frontend npm run check:seo
+   docker compose run --rm -e SITE_ENV=production -e SITE_URL=https://getstrengthgym.co.nz frontend npm run check:links
    ```
 
 2. Sign in, refuse a preview build, then upload and **invalidate CloudFront** (without the
