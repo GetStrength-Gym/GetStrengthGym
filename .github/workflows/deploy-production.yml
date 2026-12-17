@@ -91,12 +91,24 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Check out the commit to deploy, with history
+      # Main first, then the commit. This job runs the commit's code in main's context (it could
+      # write main's Actions cache), so it checks for itself, not only through verify, that the
+      # input is a full SHA and a commit on main before switching to it.
+      - name: Check out main, with history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.sha }}
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Switch to the commit to deploy (a commit on main only)
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          if ! [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || ! git merge-base --is-ancestor "$SHA" origin/main; then
+            echo "::error::$SHA is not the full SHA of a commit on main."
+            exit 1
+          fi
+          git checkout --quiet --detach "$SHA"
 
       # A commit from before the suite has no tests of its own to run: refuse it, and name the
       # rollback floor (the first commit on main that has the suite).
@@ -114,8 +126,8 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22 # same major as frontend/Dockerfile (node:22-alpine)
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          # No npm cache in this workflow: the deploy job, which can sign in to AWS, never
+          # restores files that another run wrote. Production deploys are rare; it costs seconds.
 
       # The repository's SITE_URL (the preview origin): this job has no environment.
       - name: Test suite
@@ -168,8 +180,8 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22 # same major as frontend/Dockerfile (node:22-alpine)
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          # No npm cache in this workflow: the deploy job, which can sign in to AWS, never
+          # restores files that another run wrote. Production deploys are rare; it costs seconds.
 
       # No install scripts in the one job that can sign in to AWS: the build doesn't need them,
       # and the test devDependencies are installed here too (ADR-014).
