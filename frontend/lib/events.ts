@@ -71,11 +71,16 @@ export const longDate = (date: string) => {
 };
 export const monthLabel = (month: string) => `${MONTHS[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)}`;
 
-/** "Sat 28 – Sun 29 November 2026", or a single long date for a one-day event. */
+/** "Sat 28 – Sun 29 November 2026", or a single long date for a one-day event. The start names its
+ *  own month, and year, when they differ from the end's: "Mon 30 November – Tue 1 December 2026". */
 export function dateRange(event: Pick<GymEvent, "start" | "end">): string {
   if (event.start === event.end) return longDate(event.start);
   const a = parts(event.start);
-  return `${DOW[a.dow]} ${a.day} – ${longDate(event.end)}`;
+  const b = parts(event.end);
+  const start = a.year !== b.year ? longDate(event.start)
+    : a.month !== b.month ? `${DOW[a.dow]} ${a.day} ${MONTHS[a.month]}`
+    : `${DOW[a.dow]} ${a.day}`;
+  return `${start} – ${longDate(event.end)}`;
 }
 
 /** What an event card says, worked out from the dates so nobody edits a status by hand. */
