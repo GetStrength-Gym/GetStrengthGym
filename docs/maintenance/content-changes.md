@@ -105,7 +105,7 @@ The build fails if a file is missing, its path's case differs from the file, or 
    anything showing a number plate. Give each slot its own shot: a different crop of a photo
    already on the site still reads as a repeat. `npm test` fails if one file fills two slots.
 2. Resize before adding, as JPEG:
-   - 2880px wide for the full-width Train together and About story photos (about 400–700 KB);
+   - 1920×1280 for the full-width Train together and About story photos, under 250 KB each;
    - 1600×800 for the member photos (`homeMembers`) and the Events and Contact headers; pick a sharp
      header photo with little detail on the left, where the text sits;
    - 1200×800 for the About gallery;
