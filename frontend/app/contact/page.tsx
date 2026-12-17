@@ -54,9 +54,9 @@ export default function Contact() {
             </dl>
           </section>
           <div className="contact-map">
-          <GymMap name={site.name} address={site.address} />
-          <a href={directions} className="gs-button gs-button-secondary">Get directions<span className="sr-only"> (Google Maps)</span></a>
-        </div>
+            <GymMap name={site.name} address={site.address} />
+            <a href={directions} className="gs-button gs-button-secondary">Get directions<span className="sr-only"> (Google Maps)</span></a>
+          </div>
         </div>
       </section>
 
