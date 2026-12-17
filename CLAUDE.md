@@ -74,8 +74,7 @@ Read the ADRs; this is a summary, not the decision.
   `next/image` needs `unoptimized: true` or a custom loader — there is no optimizer at runtime.
 
 **Open, tracked in GS-13 — do not assume either way:** whether any backend exists at all
-(none planned), the contact-form mechanism now that Netlify Forms is gone (the client doc
-still promises the form is free), the week-1 preview mechanism on AWS, and the ongoing
+(none planned), the week-1 preview mechanism on AWS, and the ongoing
 content-update terms.
 
 **The client agreed to AWS running costs** (reported 2026-12-14,
@@ -99,7 +98,7 @@ The gym's official address is **`info@getstrengthgym.co.nz`**, on Google Workspa
 records are in the Cloudflare zone: never change or remove them. ADR-012's Email Routing plan was
 not adopted. The gym's older Google Workspace mail is on **getstrengthgym.com**, with its MX
 records in WPX's DNS panel, which we do not control. Whether that mail is being retired is
-TODO(confirm) (brief Q24): until it is, do not cancel WPX, remove that DNS or let
+TODO(confirm) (brief Q25): until it is, do not cancel WPX, remove that DNS or let
 getstrengthgym.com lapse.
 
 ## Client-facing docs are duplicated

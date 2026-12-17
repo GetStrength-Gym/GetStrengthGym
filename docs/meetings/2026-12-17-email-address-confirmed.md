@@ -55,7 +55,7 @@ record here.
 |---|--------|-------|-----|
 | A1 | Change `site.json`, its test, and the docs that describe the old setup | GS-54 | this PR |
 | A2 | Run Deploy production once the PR merges, so the live site shows the new address | Johnson or Desmond | after merge |
-| A3 | Answer Q22 to Q24 in the project brief | Johnson | TODO(confirm) |
+| A3 | Answer Q23 to Q25 in the project brief | Johnson | TODO(confirm) |
 | A4 | Decide whether to raise DMARC from `p=none` once mail is known to work (Desmond, GS-45) | Johnson | TODO(confirm) |
 
 ## Open questions
@@ -73,7 +73,7 @@ record here.
 - D2 → ADR-012 status (not adopted), a dated note on ADR-009, the ADR index and
   `docs/maintenance/domain-and-dns.md`
 - D1, D2 → `CLAUDE.md`, `HANDOVER.md`, `README.md` and the project brief's third-party systems
-- Q1 to Q3 → project brief, Open questions Q22 to Q24
+- Q1 to Q3 → project brief, Open questions Q23 to Q25
 
 ## Raw source
 Not in the repo: the confirmation was given in a Claude Code session. Desmond's DNS findings are

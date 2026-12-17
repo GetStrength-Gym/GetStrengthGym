@@ -14,6 +14,7 @@ All commands run from the repo root, through Docker.
 | What | File |
 |---|---|
 | Address, hours, contact details, nav, social links, Home copy | `frontend/content/site.json` |
+| Privacy policy; terms and conditions | `frontend/content/privacy.html`; `frontend/content/terms.html` |
 | Membership prices (the only place prices live) | `frontend/content/prices.json` |
 | Sample prices for the preview site only | `frontend/content/prices.sample.json` |
 | Which photo or video fills each slot | `frontend/content/photos.json` |
@@ -73,12 +74,22 @@ About's `about.story`, and the `coaches` list shown on Home and About: each coac
 `bio` and `photo` (`src` and `alt`, sized like the other 1600×1067 photos). Coaches appear in list
 order, and on wide screens every second photo sits on the right.
 Each Home benefit has a `photo` path under `public/images/`; the build fails if the photo file is missing.
-Use only the current gym's confirmed external destinations; a null social URL is omitted.
-Instagram shows as its logo (`frontend/components/SocialIcon.tsx`); a service without a logo there
-shows its name instead.
+Use only the current gym's confirmed external destinations. The Instagram link in `outboundLinks`
+drives the "Message us on Instagram" buttons on Contact and in every footer
+(`frontend/components/InstagramButton.tsx`). It is the only outbound link the site shows (GS-39): an
+entry for another service appears nowhere until a component uses it.
 Missing testimonial (written quote) content stays labelled in preview and is hidden in
 production. The map on Home and Contact is a Google Maps embed built from `name` and `address`. The supplied Figma logo is stored locally in
 `frontend/public/images/brand/`; confirm current-owner usage rights before launch.
+
+## Update the privacy policy or the terms
+
+Edit `frontend/content/privacy.html` (shown at `/privacy/`) or `frontend/content/terms.html` (`/terms/`).
+Both are plain HTML. **The wording is the gym's:** change it only when the gym sends new wording, and
+record that in `docs/meetings/`. Write `{email}` for the gym's address; the build fills it in from
+`site.json`. Clause numbers are typed into the headings, so renumber by hand if a clause is added.
+If the site starts using a new outside service (an embed, analytics, a form), ask the gym to add it to
+the policy's table first.
 
 ## Swap a photo or the hero video
 

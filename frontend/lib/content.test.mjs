@@ -15,7 +15,7 @@ for (const dir of ['images/gym', 'images/partners', 'videos']) {
     fs.writeFileSync(path.join(fixture, 'public', dir, name), '');
   }
 }
-for (const name of ['site.json', 'prices.json', 'prices.sample.json', 'photos.json', 'events.json', 'events.sample.json']) {
+for (const name of ['site.json', 'prices.json', 'prices.sample.json', 'photos.json', 'events.json', 'events.sample.json', 'privacy.html', 'terms.html']) {
   fs.copyFileSync(path.join(originalDirectory, 'content', name), path.join(content, name));
 }
 const read = name => JSON.parse(fs.readFileSync(path.join(content, name), 'utf8'));
@@ -23,7 +23,7 @@ const write = (name, value) => fs.writeFileSync(path.join(content, name), JSON.s
 
 try {
   process.chdir(fixture);
-  const { getPhotos, getPrices, getSite, getSiteUrl } = await import('./content.ts');
+  const { getLegalHtml, getPhotos, getPrices, getSite, getSiteUrl } = await import('./content.ts');
   const { formatPrice, telUrl } = await import('./format.ts');
   assert.equal(telUrl('09 622 2885'), 'tel:+6496222885');
   assert.equal(formatPrice({ price: 27.99, period: 'week' }, 'NZD'), '$27.99 / week');
@@ -78,7 +78,7 @@ try {
   assert.equal(preview.weeklyPass.price, 45);
   assert.equal(getSite().address.locality, 'Penrose, Auckland 1061');
   assert.deepEqual(getSite().nav.map(link => link.label), ['Home', 'About Us', 'Events', 'Contact']);
-  assert.deepEqual(getSite().outboundLinks.map(link => link.service), ['Instagram']);
+  assert.deepEqual(getSite().outboundLinks.map(link => link.url), ['https://www.instagram.com/getstrengthgym/']);
   assert.equal(getSite().phone, '09 622 2885');
   assert.deepEqual(getSite().partners.map(partner => partner.name), ['Auckland Powerlifting Association', 'SBD New Zealand', 'New Zealand Powerlifting Federation']);
   assert.equal(getSite().email, 'info@getstrengthgym.co.nz');
@@ -95,10 +95,22 @@ try {
   write('prices.json', prices);
 
   const site = read('site.json');
+  for (const doc of ['privacy', 'terms']) {
+    const html = getLegalHtml(doc);
+    assert.ok(html.includes(`<a href="mailto:${site.email}">${site.email}</a>`), `${doc}: {email} becomes the site's address`);
+    assert.doesNotMatch(html, /\{email\}|draft/i, `${doc}: no placeholder or draft label`);
+    assert.doesNotMatch(fs.readFileSync(path.join(content, `${doc}.html`), 'utf8'), /info@/, `${doc}: write {email}, not the address`);
+  }
+  write('site.json', { ...site, email: null });
+  assert.throws(() => getLegalHtml('privacy'), /needs "email"/);
   write('site.json', { ...site, home: { ...site.home, benefits: [{ title: 'Coaching', description: '' }] } });
   assert.throws(getSite, /home.benefits\[0\].description/);
   write('site.json', { ...site, about: { story: '' } });
   assert.throws(getSite, /about.story/);
+  write('site.json', { ...site, outboundLinks: [{ ...site.outboundLinks[0], url: 'http://www.instagram.com/getstrengthgym/' }] });
+  assert.throws(getSite, /outboundLinks\[0\]\.url" must be a full address starting with https/);
+  write('site.json', { ...site, outboundLinks: [{ ...site.outboundLinks[0], url: null }] });
+  assert.deepEqual(getSite().outboundLinks, [], 'a link without an address is never shown');
   write('site.json', { ...site, coaches: [{ ...site.coaches[0], bio: '' }] });
   assert.throws(getSite, /coaches\[0\]\.bio/);
   write('site.json', { ...site, coaches: [{ ...site.coaches[0], photo: { ...site.coaches[0].photo, src: '/images/gym/missing.jpg' } }] });

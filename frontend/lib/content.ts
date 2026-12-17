@@ -407,6 +407,21 @@ export function getSite(): Site {
 }
 
 // ---------------------------------------------------------------------------
+// Privacy policy and terms (GS-44)
+// ---------------------------------------------------------------------------
+
+export type LegalDoc = "privacy" | "terms";
+
+/** The gym's wording, content/privacy.html or terms.html, with {email} as a link to the site's address. */
+export function getLegalHtml(doc: LegalDoc): string {
+  const file = `content/${doc}.html`;
+  const { email } = getSite();
+  if (!email) fail(file, `needs "email" in content/site.json: the gym's wording tells people to write to it`);
+  return fs.readFileSync(path.join(CONTENT_DIR, `${doc}.html`), "utf8")
+    .replaceAll("{email}", `<a href="mailto:${email}">${email}</a>`);
+}
+
+// ---------------------------------------------------------------------------
 // Photos
 // ---------------------------------------------------------------------------
 

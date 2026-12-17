@@ -5,7 +5,7 @@ ADR-009 (domain and DNS at Cloudflare) and ADR-007 (CloudFront, OAC, the functio
 
 The site launches on **`getstrengthgym.co.nz`**. The bare domain is canonical and `www`
 returns 301 to it. The gym's official address is `info@getstrengthgym.co.nz`, on Google
-Workspace, with its mail records in this zone (2026-12-17). Its older mail is Google Workspace on
+Workspace, with its mail records in this zone (confirmed 2026-12-17). Its older mail is Google Workspace on
 `getstrengthgym.com`, whose DNS is at WPX; nothing here touches it. (Corrected 2026-12-15: this
 used to say `getstrength.com`, which the gym has no access to.)
 
@@ -30,7 +30,7 @@ this repo.
 - **Certificate:** ACM in **us-east-1**, for `getstrengthgym.co.nz` and
   `*.getstrengthgym.co.nz`, DNS-validated. Renews automatically while its validation CNAME
   stays in the Cloudflare zone; the expiry date is kept in the private access record. **Never delete that record.**
-- **Mail is Google Workspace** (2026-12-17, `docs/meetings/2026-12-17-email-address-confirmed.md`).
+- **Mail is Google Workspace** (confirmed 2026-12-17, `docs/meetings/2026-12-17-email-address-confirmed.md`).
   Seen in the zone on 2026-12-16 (GS-45, GS-36): MX `smtp.google.com`, an SPF record that
   includes `_spf.google.com`, DMARC `p=none`, a Google DKIM key (selector `google`) and Google
   site-verification records. **Never change or remove them** with a site change. ADR-012's
@@ -128,4 +128,4 @@ Never delete the certificate's validation CNAME as part of a rollback.
 - **Never change or remove the zone's mail records** (MX, SPF, DKIM, DMARC, Google
   verification) as part of a site change.
 - Do not let `getstrengthgym.com` lapse or its WPX DNS be removed until the gym confirms its
-  old mail is retired (project brief Q24).
+  old mail is retired (project brief Q25).

@@ -31,7 +31,7 @@ no blog (removed per the 2026-10-18 meeting); its replacement is the events cale
 The current address is **20/10 Olive Road, Penrose, Auckland 1061**, confirmed in Figma's
 2026-10-12 notes. Instagram is `https://www.instagram.com/getstrengthgym/`. Remove Facebook;
 YouTube needs a confirmed current-gym destination. The site is gym-only, without merch,
-harness, Record Board or Amazon links. Instagram contact CTA and form removal (GS-39), domain set-up on getstrengthgym.co.nz (ADR-009),
+harness, Record Board or Amazon links. Domain set-up on getstrengthgym.co.nz (ADR-009),
 change-request guide and developer handover remain in scope.
 
 ## Scope (out)
@@ -73,7 +73,7 @@ contacts or account ownership without current-owner confirmation.
 | YouTube | Videos/testimonials | Current-gym ownership unconfirmed | Use only a confirmed destination; embed, do not self-host |
 | Instagram — `https://www.instagram.com/getstrengthgym/` | Current gym profile, recorded in Figma | Current gym | Link out; no Facebook |
 | WPX hosting | Old site + **the DNS zone for getstrengthgym.com, holding the email records** (~$40/month) | GetStrength | **Kept by the client** (ADR-009); login holder TODO(confirm) |
-| Google Workspace | Gym email: **`info@getstrengthgym.co.nz`**, the official address since 2026-12-17, mail records in the Cloudflare zone. Older mail on **getstrengthgym.com**, MX records in WPX DNS (corrected 2026-12-15: not getstrength.com, which the gym has no access to) | GetStrength | **Must not break**; old mail's future is Q24 |
+| Google Workspace | Gym email: **`info@getstrengthgym.co.nz`**, the official address (confirmed 2026-12-17), mail records in the Cloudflare zone. Older mail on **getstrengthgym.com**, MX records in WPX DNS (corrected 2026-12-15: not getstrength.com, which the gym has no access to) | GetStrength | **Must not break**; old mail's future is Q25 |
 | WooCommerce store on old site | Unknown if still taking orders | — | Unresolved (D1) |
 
 ## Open questions
@@ -87,7 +87,9 @@ contacts or account ownership without current-owner confirmation.
   2026-12-14; whether a monthly figure was agreed is TODO(confirm)
   (`docs/meetings/2026-12-15-production-deploy-decisions.md` Q1).
 - **Q6** "Just ask" content updates — what is an included change, how fast, and what gets quoted?
-- **Q7** Contact-form mechanism. Must stay free; the client doc promises it.
+- **Q7** Contact-form mechanism. **Decided by Johnson (GS-26, GS-39):** no form; enquiries go through
+  Instagram. Built 2026-12-18 (`docs/meetings/2026-12-18-instagram-contact.md`). The client doc still
+  promises a free form, so it needs updating and the client's agreement (same minutes, A1, Q1).
 - **Q8** Week-1 preview on AWS — mechanism, and is 2026-10-11 still realistic?
 - **Q9** Members' login URL — GS-9 is marked Done but nothing was recorded.
 - **Q10** Domain: keep getstrength.com (recommended; it's in the signed document, it carries the gym's
@@ -98,6 +100,7 @@ contacts or account ownership without current-owner confirmation.
 - **Q11** Privacy policy — the client was asked to supply one. Writing it is outside scope.
   It must mention the Google Maps embed on Home and Contact (third-party; may set cookies).
   The client said on 2026-11-16 they will send it (`docs/meetings/2026-11-16-client-meeting.md` D1).
+  **Resolved 2026-12-18:** the gym's policy and terms are at `/privacy/` and `/terms/` (GS-44).
 - **Q12 — resolved 2026-11-23:** owner identity is settled as Joe. The head coach is Raynan
   Mishra; his portrait (from the client's album) and biography (from his Instagram, confirmed by
   Kevin) are on Home and About (`docs/meetings/2026-11-23-head-coach-profile.md`).
@@ -137,15 +140,17 @@ contacts or account ownership without current-owner confirmation.
 - **Q21** Raynan Mishra and Joe Mundey to confirm their biographies, and Raynan the spelling of
   "Mishra", before launch (`docs/meetings/2026-11-23-head-coach-profile.md` Q1, Q2;
   `docs/meetings/2026-11-23-coach-joe-profile.md` Q1).
-- **Q22** When did the gym's mail move to getstrengthgym.co.nz, and who set it up?
+- **Q22** Cancellation notice — the gym's terms say 14 days; its confirmed prices, shown on Home, say
+  30 (`docs/meetings/2026-12-18-privacy-and-terms.md` Q1). Needs: client.
+- **Q23** When did the gym's mail move to getstrengthgym.co.nz, and who set it up?
   (`docs/meetings/2026-12-17-email-address-confirmed.md` Q1)
-- **Q23** Is getstrengthgym.co.nz the gym's main Google Workspace domain, or an alias of
+- **Q24** Is getstrengthgym.co.nz the gym's main Google Workspace domain, or an alias of
   getstrengthgym.com? (same minutes, Q2)
-- **Q24** Is getstrengthgym.com's mail being retired, and from when can WPX go? Until answered,
+- **Q25** Is getstrengthgym.com's mail being retired, and from when can WPX go? Until answered,
   WPX and that domain's DNS stay (same minutes, Q3).
 
 ## Changelog
-- 2026-12-17: the official address is `info@getstrengthgym.co.nz`, on Google Workspace, and the site shows it; ADR-012's Email Routing plan is not adopted. Q22 to Q24 added (`docs/meetings/2026-12-17-email-address-confirmed.md`).
+- 2026-12-17: the official address is `info@getstrengthgym.co.nz`, on Google Workspace, and the site shows it; ADR-012's Email Routing plan is not adopted. Q23 to Q25 added (`docs/meetings/2026-12-17-email-address-confirmed.md`).
 - 2026-12-16 — Q19 follow-up: with the prices confirmed (2026-12-14), the preview shows them instead of the labelled sample prices (ADR-013).
 - 2026-12-15 — Q5 narrowed (AWS bill reported agreed) and Q15 resolved (prices confirmed); production deploys through its own workflow (ADR-010, `docs/meetings/2026-12-15-production-deploy-decisions.md`).
 - 2026-11-30 — Q10 decided: launch on getstrengthgym.co.nz with DNS at Cloudflare (ADR-009);

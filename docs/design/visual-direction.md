@@ -137,7 +137,7 @@ The sizes are read off the Figma frames. Take exact values from the file when bu
 | **Secondary** | white or transparent fill, charcoal 1px border and label; on dark, light border and label | adds the focus ring |
 
 - Primary is reserved for **Join GS Gym** and the few direct actions: "Enquire about
-  coaching", "Ask about visiting", "Send enquiry".
+  coaching", "Ask about visiting", "Message us on Instagram".
 - **Join GS Gym** always has the same label and always points at the Debitsuccess form,
   same tab (`five-page-journey.md` §3).
 - Height ≥44px everywhere. The button is full width on mobile.
@@ -204,7 +204,7 @@ Per ADR-003 the site is maintained by our team and must be handed on to any web 
    There is no blog (removed per the 2026-10-18 meeting); post-card and article styles below are unused.
 2. The Join path clicked end to end, including the broken banner on the Debitsuccess form.
 3. The four-page navigation and Home membership section; these decisions are resolved.
-   Remove Facebook and use Instagram plus confirmed current-gym YouTube only.
+   Remove Facebook and use Instagram only (GS-39).
 
 **Ask, in this order** (highest-leverage first):
 
