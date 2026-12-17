@@ -117,8 +117,10 @@ The build fails if a file is missing, its path's case differs from the file, or 
 4. Put the file in `frontend/public/images/gym/` and point the slot at it.
 
 The link preview photo, shown when someone shares a page, is a 1200×630 crop of About's story photo,
-`gym-floor-banners.jpg`, framed to leave out the large getstrength.com sign. It isn't a slot on the site, so it
-may repeat a photo. To change it, replace both files named in the table above and keep it under 300 KB.
+`gym-floor-banners.jpg`, framed to leave out the large getstrength.com sign. The gym's logo,
+`frontend/public/images/brand/getstrength-primary.png`, sits top left on a dark fade, over a banner logo
+that a rack half hides. It isn't a slot on the site, so it may repeat a photo.
+To change it, replace both files named in the table above and keep it under 300 KB.
 Every page shares it; the title and description are the page's own.
 
 The hero video lives in `frontend/public/videos/`; keep it short, muted-friendly and about
