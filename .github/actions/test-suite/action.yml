@@ -1,0 +1,91 @@
+# Every check a change to the site must pass (ADR-014), in one place, so Checks, Deploy preview
+# and Deploy production run the same steps and cannot drift apart. No AWS access: it only reads
+# the checked-out repository. The workflow checks out the commit and sets up Node first.
+name: Test suite
+description: Lint, unit and component tests, a preview and a production-mode build with their checks, and the end-to-end tests.
+
+inputs:
+  preview-site-url:
+    description: SITE_URL for the preview build (the repository variable SITE_URL)
+    required: true
+  e2e:
+    description: Which end-to-end specs to run, "all" or "none"
+    default: all
+
+runs:
+  using: composite
+  steps:
+    - name: Install packages
+      shell: bash
+      working-directory: frontend
+      run: npm ci
+
+    - name: Lint (no warnings allowed)
+      shell: bash
+      working-directory: frontend
+      run: npm run lint
+
+    # Fails if coverage of lib/ or components/ drops below the thresholds in vitest.config.mjs.
+    - name: Unit and component tests, with coverage thresholds
+      shell: bash
+      working-directory: frontend
+      run: npm run test:coverage
+
+    - name: Build (preview; also type-checks)
+      shell: bash
+      working-directory: frontend
+      env:
+        SITE_URL: ${{ inputs.preview-site-url }}
+      run: npm run build
+
+    - name: Check the preview build
+      shell: bash
+      working-directory: frontend
+      env:
+        SITE_URL: ${{ inputs.preview-site-url }}
+      run: |
+        npm run check:seo
+        npm run check:links
+
+    # The same site Deploy production builds, but on a placeholder origin, so it can never be
+    # mistaken for a deployable build (the deploy job builds again with the real SITE_URL).
+    # Catches what only a production build shows, such as preview-only text left in (GS-57).
+    - name: Build (production mode, placeholder origin)
+      shell: bash
+      working-directory: frontend
+      env:
+        SITE_ENV: production
+        SITE_URL: https://example.test
+      run: npm run build
+
+    - name: Check the production-mode build
+      shell: bash
+      working-directory: frontend
+      env:
+        SITE_ENV: production
+        SITE_URL: https://example.test
+      run: |
+        npm run check:seo
+        npm run check:links
+
+    # End-to-end on the production-mode build in out/. The browser version comes from
+    # package-lock.json.
+    - name: Install Chromium
+      if: inputs.e2e != 'none'
+      shell: bash
+      working-directory: frontend
+      run: npx playwright install --with-deps chromium
+
+    - name: End-to-end tests
+      if: inputs.e2e != 'none'
+      shell: bash
+      working-directory: frontend
+      run: npm run test:e2e
+
+    # Vitest writes its own counts to the summary; this adds Playwright's, from the JSON report
+    # that playwright.config.mjs writes in CI.
+    - name: Add the end-to-end counts to the summary
+      if: always() && inputs.e2e != 'none'
+      shell: bash
+      working-directory: frontend
+      run: node scripts/e2e-summary.mjs playwright-report/e2e.json >> "$GITHUB_STEP_SUMMARY"
