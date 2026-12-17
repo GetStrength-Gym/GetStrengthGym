@@ -140,6 +140,8 @@ contacts or account ownership without current-owner confirmation.
 - **Q21** Raynan Mishra and Joe Mundey to confirm their biographies, and Raynan the spelling of
   "Mishra", before launch (`docs/meetings/2026-11-23-head-coach-profile.md` Q1, Q2;
   `docs/meetings/2026-11-23-coach-joe-profile.md` Q1).
+- **Q22** Cancellation notice — the gym's terms say 14 days; its confirmed prices, shown on Home, say
+  30 (`docs/meetings/2026-12-18-privacy-and-terms.md` Q1). Needs: client.
 
 ## Changelog
 - 2026-12-16 — Q19 follow-up: with the prices confirmed (2026-12-14), the preview shows them instead of the labelled sample prices (ADR-013).
