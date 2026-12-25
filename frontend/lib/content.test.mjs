@@ -26,7 +26,7 @@ async function load(env = {}) {
       fs.writeFileSync(path.join(fixture, 'public', dir, name), '');
     }
   }
-  for (const name of ['site.json', 'prices.json', 'prices.sample.json', 'photos.json', 'events.json', 'events.sample.json']) {
+  for (const name of ['site.json', 'prices.json', 'prices.sample.json', 'photos.json', 'events.json', 'events.sample.json', 'privacy.html', 'terms.html']) {
     fs.copyFileSync(path.join(frontend, 'content', name), path.join(content, name));
   }
   for (const name of ['SITE_URL', 'CI', 'SITE_ENV']) delete process.env[name];
@@ -35,6 +35,7 @@ async function load(env = {}) {
   vi.resetModules();
   return {
     ...(await import('./content.ts')),
+    content,
     read: name => JSON.parse(fs.readFileSync(path.join(content, name), 'utf8')),
     write: (name, value) => fs.writeFileSync(path.join(content, name), JSON.stringify(value)),
   };
@@ -180,10 +181,10 @@ describe('site.json', () => {
     const { getSite } = await load(previewBuild);
     assert.equal(getSite().address.locality, 'Penrose, Auckland 1061');
     assert.deepEqual(getSite().nav.map(link => link.label), ['Home', 'About Us', 'Events', 'Contact']);
-    assert.deepEqual(getSite().outboundLinks.map(link => link.service), ['Instagram']);
+    assert.deepEqual(getSite().outboundLinks.map(link => link.url), ['https://www.instagram.com/getstrengthgym/']);
     assert.equal(getSite().phone, '09 622 2885');
     assert.deepEqual(getSite().partners.map(partner => partner.name), ['Auckland Powerlifting Association', 'SBD New Zealand', 'New Zealand Powerlifting Federation']);
-    assert.equal(getSite().email, 'info@getstrengthgym.com');
+    assert.equal(getSite().email, 'info@getstrengthgym.co.nz');
     assert.deepEqual(getSite().coaches.map(coach => coach.name), ['Raynan Mishra', 'Joe Mundey']);
     assert.equal(getSite().coaches[1].photo.src, '/images/gym/joe-mundey.jpg');
   });
@@ -201,15 +202,47 @@ describe('site.json', () => {
     assert.throws(getSite, /coaches\[0\]\.photo\.src/);
     write('site.json', { ...site, home: { ...site.home, benefits: [{ ...site.home.benefits[0], photo: '/images/gym/missing.jpg' }] } });
     assert.throws(getSite, /home.benefits\[0\].photo/);
+    write('site.json', { ...site, outboundLinks: [{ ...site.outboundLinks[0], url: 'http://www.instagram.com/getstrengthgym/' }] });
+    assert.throws(getSite, /outboundLinks\[0\]\.url" must be a full address starting with https/);
+    write('site.json', { ...site, home: { ...site.home, testimonials: [{ name: 'A lifter', quote: '' }] } });
+    assert.throws(getSite, /home\.testimonials\[0\].*"quote" must be null or non-empty text/);
+    write('site.json', { ...site, home: { ...site.home, reviewsUrl: '' } });
+    assert.throws(getSite, /home\.reviewsUrl" must be a full address starting with https/);
+  });
+
+  test('a link without an address is never shown', async () => {
+    const { getSite, read, write } = await load(previewBuild);
+    const site = read('site.json');
+    write('site.json', { ...site, outboundLinks: [{ ...site.outboundLinks[0], url: null }] });
+    assert.deepEqual(getSite().outboundLinks, []);
+  });
+});
+
+// Privacy policy and terms (GS-44).
+describe('getLegalHtml', () => {
+  test.each(['privacy', 'terms'])('%s.html shows the site\'s email in place of {email}', async doc => {
+    const { getLegalHtml, getSite, content } = await load(previewBuild);
+    const { email } = getSite();
+    const html = getLegalHtml(doc);
+    assert.ok(html.includes(`<a href="mailto:${email}">${email}</a>`), '{email} becomes the site\'s address');
+    assert.doesNotMatch(html, /\{email\}|draft/i, 'no placeholder or draft label');
+    assert.doesNotMatch(fs.readFileSync(path.join(content, `${doc}.html`), 'utf8'), /info@/, 'write {email}, not the address');
+  });
+
+  test('needs an email in site.json', async () => {
+    const { getLegalHtml, read, write } = await load(previewBuild);
+    write('site.json', { ...read('site.json'), email: null });
+    assert.throws(() => getLegalHtml('privacy'), /needs "email"/);
   });
 });
 
 describe('photos.json', () => {
   test('the photo slots', async () => {
-    const { getPhotos } = await load(previewBuild);
+    const { getPhotos, getSite } = await load(previewBuild);
     assert.equal(getPhotos().aboutGallery.length, 8);
     assert.equal(getPhotos().aboutOffers.length, 3);
     assert.equal(getPhotos().homeMembers.length, 5);
+    assert.equal(getSite().home.testimonials.length, getPhotos().homeMembers.length, 'each testimonial photo has a review');
   });
 
   test('each gym photo fills one slot only', async () => {

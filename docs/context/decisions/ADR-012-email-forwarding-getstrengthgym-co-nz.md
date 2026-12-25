@@ -1,6 +1,8 @@
 # ADR-012: Receive mail on getstrengthgym.co.nz through Cloudflare Email Routing
 
-- **Status:** proposed — 2026-12-15
+- **Status:** not adopted, 2026-12-17. The domain's mail was set up on Google Workspace instead,
+  and Email Routing cannot run beside Google's MX records
+  (`docs/meetings/2026-12-17-email-address-confirmed.md`). Kept for the record. Proposed 2026-12-15.
 - **Date:** 2026-12-15
 - **Deciders:** Johnson Zhang (lead)
 - **Source:** `docs/meetings/2026-12-15-email-domain-correction.md`. Answers ADR-009's
