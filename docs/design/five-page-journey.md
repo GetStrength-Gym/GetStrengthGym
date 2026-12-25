@@ -32,11 +32,12 @@ authority and account access still need recording; ownership alone does not esta
 | 3 | Contact | `/contact/` | Contact GetStrength Gym — Penrose, Auckland | Contact |
 | 4 | Events | `/events/` | Events & Competitions — GetStrength Gym, Penrose | Events & competitions |
 | — | Privacy | `/privacy/` | Privacy Policy — GetStrength Gym | Privacy policy |
+| — | Terms | `/terms/` | Terms and Conditions — GetStrength Gym | Terms and conditions |
 
 No separate `/gym/` page or additional Gym frame is required. Location and membership
 options live on Home; link to `/#memberships` for the comparison. Explore the gym stays on
 Home and moves to its gym-information section. Do not leave links to the unbuilt Gym route.
-The privacy route is outside primary navigation. Use one H1 and a unique title per
+The privacy and terms routes are outside primary navigation, linked from every footer (GS-44). Use one H1 and a unique title per
 page, and retain trailing slashes (ADR-005/007).
 
 ## 3. Global shell, layout and accessibility
@@ -50,14 +51,16 @@ page, and retain trailing slashes (ADR-005/007).
   Join band directly above it and the pinned header already carry one
   (`docs/meetings/2026-11-23-visual-polish.md` D7). There are no per-plan buttons.
 - Instagram: `https://www.instagram.com/getstrengthgym/`, recorded in Figma's current-gym
-  source update. Remove Facebook. Publish YouTube links/embeds only after the exact
+  source update. It is the only outbound social link (GS-39), and every footer has a "Message us on
+  Instagram" button. Remove Facebook. Publish YouTube embeds only after the exact
   current-gym destination and ownership are confirmed; an old-owner channel is not proof.
 - Address: **20/10 Olive Road, Penrose, Auckland 1061**. Figma's 2026-10-12 notes record
   confirmation by Kevin and the current gym's Instagram. Use it in site data, directions,
   Contact, footer and metadata; do not reuse the Onehunga or factory address.
 - Member access and staffed/viewing hours remain separate fields. Member access is 24/7
   (confirmed 2026-11-11) and the phone is 09 622 2885; viewing is by appointment (2026-11-16). The
-  enquiry email is info@getstrengthgym.com (2026-11-16); the privacy wording remains unconfirmed.
+  enquiry email is info@getstrengthgym.co.nz (2026-12-17; it was info@getstrengthgym.com on
+  2026-11-16); the gym supplied the privacy wording on 2026-12-13 (GS-44).
 - Match the 1280px desktop content width and 24px mobile gutters. Check 320, 375, 390 and
   430px plus desktop. Three mobile nav links sit below logo/Join and wrap if needed; no
   menu system is required by this design. Keep H1 and hero Join visible at the target
@@ -161,14 +164,12 @@ D13); the gym still has to confirm them before launch.
 
 ## 8. Contact — `/contact/`
 
-Follow Contact (`1:145`) and mobile (`45:786`): visible labels for required name, email and
-message; optional phone; enquiry type if confirmed; Send enquiry; privacy notice; current
-address, approved contacts and hours; map/social links; Join CTA.
+No form: enquiries go through Instagram (GS-39, `docs/meetings/2026-12-18-instagram-contact.md`).
+Figma's form (`1:145`, mobile `45:786`) is not built.
 
-Figma's form is a prototype. Recipient, privacy wording, spam protection and delivery
-remain GS-13 decisions. Static export cannot process submissions itself. Define idle,
-submitting, success and visible error states, with field errors tied to inputs. Do not
-imply delivery works until tested, or invent an inbox, number or data-retention promise.
+The details card opens with "Message us on Instagram" (red) and "Call the gym", then phone, email,
+address and hours. The map sits beside it, with "Get directions" underneath. On phones the card
+comes first, so both contact buttons are on the first screen. Join CTA below.
 
 ## 9. Assets and implementation conventions
 
@@ -194,7 +195,8 @@ reopen resolved page or button decisions.
 | Area | Migration decision |
 |---|---|
 | Testimonials | Video; preview placeholders until approved footage arrives |
-| Social links | Remove Facebook; Instagram plus confirmed current-gym YouTube only |
+| Social links | Remove Facebook; Instagram only (GS-39, 2026-12-18) |
+| Contact form | Removed; enquiries go through Instagram (GS-39, 2026-12-18) |
 | Blog | Removed (2026-10-18 meeting); Figma's Blog and article frames are not built |
 
 Penrose location, the three-page structure and Home membership cards follow Figma.
@@ -242,7 +244,8 @@ this section is current. Brand colours, Inter and the page list are unchanged.
   dot's red bar fills over 6 seconds and then the cycle moves on and loops. Clicking a side card, a
   dot, the always-visible previous/next arrows, the arrow keys or a swipe move it too. It waits while
   the mouse or focus is on it, a swipe stops it for good, a pause button sits in the section's
-  top-right corner, and nothing fills or moves by itself under reduced motion.
+  top-right corner, and nothing fills or moves by itself under reduced motion. Since 2026-12-18 the
+  cards carry Google reviews (`docs/meetings/2026-12-18-google-reviews.md`), still preview-only.
 - **Map:** the Google embed loads by itself when scrolled near, as before. Until it paints, the
   slot shows the address instead of an empty box.
 - **Contact:** phone, address, hours, Call the gym and Get directions come before the form on

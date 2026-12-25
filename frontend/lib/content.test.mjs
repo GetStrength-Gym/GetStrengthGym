@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { beforeAll, beforeEach, describe, test } from 'vitest';
 import { load, previewBuild, productionBuild, cleanUpContentFixtures } from './content-fixture.mjs';
 import * as ev from './events.ts';
@@ -149,15 +151,38 @@ describe('site.json', () => {
     assert.throws(getSite, /coaches\[0\]\.photo\.src/);
     write('site.json', { ...site, home: { ...site.home, benefits: [{ ...site.home.benefits[0], photo: '/images/gym/missing.jpg' }] } });
     assert.throws(getSite, /home.benefits\[0\].photo/);
+    write('site.json', { ...site, home: { ...site.home, testimonials: [{ name: 'A lifter', quote: '' }] } });
+    assert.throws(getSite, /home\.testimonials\[0\].*"quote" must be null or non-empty text/);
+    write('site.json', { ...site, home: { ...site.home, reviewsUrl: '' } });
+    assert.throws(getSite, /home\.reviewsUrl" must be a full address starting with https/);
+  });
+});
+
+// Privacy policy and terms (GS-44).
+describe('getLegalHtml', () => {
+  test.each(['privacy', 'terms'])('%s.html shows the site\'s email in place of {email}', async doc => {
+    const { getLegalHtml, getSite, fixture } = await load(previewBuild);
+    const { email } = getSite();
+    const html = getLegalHtml(doc);
+    assert.ok(html.includes(`<a href="mailto:${email}">${email}</a>`), '{email} becomes the site\'s address');
+    assert.doesNotMatch(html, /\{email\}|draft/i, 'no placeholder or draft label');
+    assert.doesNotMatch(fs.readFileSync(path.join(fixture, 'content', `${doc}.html`), 'utf8'), /info@/, 'write {email}, not the address');
+  });
+
+  test('needs an email in site.json', async () => {
+    const { getLegalHtml, read, write } = await load(previewBuild);
+    write('site.json', { ...read('site.json'), email: null });
+    assert.throws(() => getLegalHtml('privacy'), /needs "email"/);
   });
 });
 
 describe('photos.json', () => {
   test('the photo slots', async () => {
-    const { getPhotos } = await load(previewBuild);
+    const { getPhotos, getSite } = await load(previewBuild);
     assert.equal(getPhotos().aboutGallery.length, 8);
     assert.equal(getPhotos().aboutOffers.length, 3);
     assert.equal(getPhotos().homeMembers.length, 5);
+    assert.equal(getSite().home.testimonials.length, getPhotos().homeMembers.length, 'each testimonial photo has a review');
   });
 
   test('each gym photo fills one slot only', async () => {

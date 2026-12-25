@@ -31,7 +31,7 @@ export default function About() {
       {/* The story photo doubles as the page header, so About opens with one dark band, not two.
           It is the first thing on screen, so it preloads like PageHero's photo. */}
       <section aria-labelledby="about-heading" className="together story">
-        <Image src={photos.aboutStory.src} alt={photos.aboutStory.alt} width={2880} height={1920} className="together-photo" preload />
+        <Image src={photos.aboutStory.src} alt={photos.aboutStory.alt} width={1920} height={1280} className="together-photo" preload />
         <div className="page-width together-inner">
           <div className="together-copy section-stack">
             <p className="page-hero-kicker">Since 2001 · Penrose</p>

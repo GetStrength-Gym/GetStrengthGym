@@ -21,6 +21,11 @@ export const metadata: Metadata = {
     template: "%s — GetStrength Gym",
     default: "GetStrength Gym",
   },
+  // Link previews (GS-55). Next fills in each page's own title and description, "./" is the page's
+  // own address, and the photo is app/opengraph-image.jpg. A page that sets its own openGraph
+  // replaces all of this.
+  openGraph: { type: "website", siteName: "GetStrength Gym", locale: "en_NZ", url: "./" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
