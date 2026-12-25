@@ -1,6 +1,6 @@
-// Checks a finished build's robots.txt, sitemap and canonical URLs against SITE_URL (GS-43),
-// each page's structure (one H1, a unique title, a description, lang, alt text, iframe titles),
-// and, in a production build, that no preview-only text is left (ADR-014).
+// Checks a finished build's robots.txt, sitemap, canonical URLs and link preview tags against
+// SITE_URL (GS-43, GS-55), each page's structure (one H1, a unique title, a description, lang, alt
+// text, iframe titles), and, in a production build, that no preview-only text is left (ADR-014).
 // Run after `npm run build`, with the same SITE_URL and SITE_ENV: `npm run check:seo`.
 // Optional argument: the build folder (default out/). Exits 1 and lists every problem found.
 import fs from "node:fs";
@@ -50,6 +50,15 @@ if (problems.length === 0) {
   for (const page of pages) {
     const file = page === "/" ? "index.html" : `${page.slice(1)}index.html`;
     const html = read(file);
+    // Link previews (GS-55). A page that sets its own openGraph drops the layout's, so check each one.
+    const tag = name => html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]+)"`))?.[1];
+    for (const name of ["og:title", "og:description", "twitter:card"]) {
+      if (!tag(name)) problems.push(`${file}: no ${name} tag`);
+    }
+    if (tag("og:url") !== origin + page) problems.push(`${file}: og:url is ${tag("og:url")}, expected ${origin + page}`);
+    const image = tag("og:image");
+    if (!image?.startsWith(`${origin}/`)) problems.push(`${file}: og:image is ${image}, expected a file on ${origin}`);
+    else if (!exists(new URL(image).pathname.slice(1))) problems.push(`${file}: og:image ${image} is not in the build`);
     const canonicals = [...html.matchAll(/<link[^>]*rel="canonical"[^>]*>/g)]
       .map(match => match[0].match(/href="([^"]*)"/)?.[1]);
     urls.push(...canonicals);
@@ -97,5 +106,5 @@ if (problems.length > 0) {
   console.error(`check-seo: ${problems.length} problem(s) in ${out}/\n- ${problems.join("\n- ")}`);
   process.exitCode = 1;
 } else {
-  console.log(`check-seo: robots.txt, sitemap.xml, canonicals and page structure in ${out}/ all match ${origin}`);
+  console.log(`check-seo: robots.txt, sitemap.xml, canonicals, link previews and page structure in ${out}/ all match ${origin}`);
 }

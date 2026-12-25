@@ -46,7 +46,7 @@ export async function load(env = {}) {
       fs.writeFileSync(path.join(fixture, 'public', dir, name), '');
     }
   }
-  for (const name of ['site.json', 'prices.json', 'prices.sample.json', 'photos.json', 'events.json', 'events.sample.json']) {
+  for (const name of ['site.json', 'prices.json', 'prices.sample.json', 'photos.json', 'events.json', 'events.sample.json', 'privacy.html', 'terms.html']) {
     fs.copyFileSync(path.join(frontend, 'content', name), path.join(content, name));
   }
   for (const name of ['SITE_URL', 'CI', 'SITE_ENV']) delete process.env[name];
