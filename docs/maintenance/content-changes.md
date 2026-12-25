@@ -14,9 +14,11 @@ All commands run from the repo root, through Docker.
 | What | File |
 |---|---|
 | Address, hours, contact details, nav, social links, Home copy | `frontend/content/site.json` |
+| Privacy policy; terms and conditions | `frontend/content/privacy.html`; `frontend/content/terms.html` |
 | Membership prices (the only place prices live) | `frontend/content/prices.json` |
 | Sample prices for the preview site only | `frontend/content/prices.sample.json` |
 | Which photo or video fills each slot | `frontend/content/photos.json` |
+| Photo shown when a link is shared, and its alt text | `frontend/app/opengraph-image.jpg`; `frontend/app/opengraph-image.alt.txt` |
 | Events and competitions on `/events/` | `frontend/content/events.json` |
 | Sample events for the preview site only | `frontend/content/events.sample.json` |
 | Loader and validation | `frontend/lib/content.ts` |
@@ -73,12 +75,29 @@ About's `about.story`, and the `coaches` list shown on Home and About: each coac
 `bio` and `photo` (`src` and `alt`, sized like the other 1600×1067 photos). Coaches appear in list
 order, and on wide screens every second photo sits on the right.
 Each Home benefit has a `photo` path under `public/images/`; the build fails if the photo file is missing.
-Use only the current gym's confirmed external destinations; a null social URL is omitted.
-Instagram shows as its logo (`frontend/components/SocialIcon.tsx`); a service without a logo there
-shows its name instead.
-Missing testimonial (written quote) content stays labelled in preview and is hidden in
-production. The map on Home and Contact is a Google Maps embed built from `name` and `address`. The supplied Figma logo is stored locally in
+Use only the current gym's confirmed external destinations. The Instagram link in `outboundLinks`
+drives the "Message us on Instagram" buttons on Contact and in every footer
+(`frontend/components/InstagramButton.tsx`). It is the only outbound link the site shows (GS-39): an
+entry for another service appears nowhere until a component uses it.
+The "What our lifters say" slides come from `home.testimonials`: each has a reviewer's `name` and a
+`quote` copied word for word from their Google review, without quote marks. Use one or two sentences,
+up to about 140 characters. While `quote` is null the slide shows a labelled gap. Keep one entry for
+each `homeMembers` photo, in the same order, and pick photos where nobody can be recognised, so no
+one takes the person pictured for the reviewer. The slides show in preview only, until the reviewers
+agree (`docs/meetings/2026-12-18-google-reviews.md`); `frontend/app/page.tsx` holds that check.
+`home.reviewsUrl` is the "Read all our Google reviews" link under them. Copy it whole from the
+Reviews tab on Google Maps and open it to check: a shortened one opens a blank place.
+The map on Home and Contact is a Google Maps embed built from `name` and `address`. The supplied Figma logo is stored locally in
 `frontend/public/images/brand/`; confirm current-owner usage rights before launch.
+
+## Update the privacy policy or the terms
+
+Edit `frontend/content/privacy.html` (shown at `/privacy/`) or `frontend/content/terms.html` (`/terms/`).
+Both are plain HTML. **The wording is the gym's:** change it only when the gym sends new wording, and
+record that in `docs/meetings/`. Write `{email}` for the gym's address; the build fills it in from
+`site.json`. Clause numbers are typed into the headings, so renumber by hand if a clause is added.
+If the site starts using a new outside service (an embed, analytics, a form), ask the gym to add it to
+the policy's table first.
 
 ## Swap a photo or the hero video
 
@@ -93,7 +112,7 @@ The build fails if a file is missing, its path's case differs from the file, or 
    anything showing a number plate. Give each slot its own shot: a different crop of a photo
    already on the site still reads as a repeat. `npm test` fails if one file fills two slots.
 2. Resize before adding, as JPEG:
-   - 2880px wide for the full-width Train together and About story photos (about 400–700 KB);
+   - 1920×1280 for the full-width Train together and About story photos, under 250 KB each;
    - 1600×800 for the member photos (`homeMembers`) and the Events and Contact headers; pick a sharp
      header photo with little detail on the left, where the text sits;
    - 1200×800 for the About gallery;
@@ -103,6 +122,13 @@ The build fails if a file is missing, its path's case differs from the file, or 
 3. Remove location data. Keep the photographer's copyright (`qbkl.media` for the
    2026-11-09 album).
 4. Put the file in `frontend/public/images/gym/` and point the slot at it.
+
+The link preview photo, shown when someone shares a page, is a 1200×630 crop of About's story photo,
+`gym-floor-banners.jpg`, framed to leave out the large getstrength.com sign. The gym's logo,
+`frontend/public/images/brand/getstrength-primary.png`, sits top left on a dark fade, over a banner logo
+that a rack half hides. It isn't a slot on the site, so it may repeat a photo.
+To change it, replace both files named in the table above and keep it under 300 KB.
+Every page shares it; the title and description are the page's own.
 
 The hero video lives in `frontend/public/videos/`; keep it short, muted-friendly and about
 5 MB or less, with a matching still frame as its `poster`.

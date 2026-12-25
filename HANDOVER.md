@@ -40,9 +40,8 @@ There is no blog; the events calendar page at `/events/` replaces it (brief Q14)
 and a drone video from the client's 2026-11-09 album run through Home and About (GS-23).
 
 The site is gym-only: no merch, harness, Record Board or Amazon links. Instagram is
-`https://www.instagram.com/getstrengthgym/`; Facebook is removed and YouTube requires a
-confirmed current-gym destination. Maintenance-team content changes, Instagram contact CTA and form removal (GS-39),
-domain set-up on getstrengthgym.co.nz (ADR-009), client change-request guide and developer handover remain.
+`https://www.instagram.com/getstrengthgym/` and takes enquiries in place of a contact form (GS-39); Facebook is removed and YouTube requires a
+confirmed current-gym destination. Maintenance-team content changes, domain set-up on getstrengthgym.co.nz (ADR-009), client change-request guide and developer handover remain.
 No store, checkout, member login, payments, booking or timetable is built here.
 
 ## Remaining content/access confirmations
@@ -76,8 +75,7 @@ No store, checkout, member login, payments, booking or timetable is built here.
 - **ADR-005 (accepted):** **Next.js with static export.** Lead's decision, taken against an
   Eleventy recommendation — the dissent is recorded in the ADR, not hidden.
 
-**Still open — GS-13, don't guess:** whether a backend exists at all (none planned), what
-replaces Netlify Forms (must stay free — the client doc promises it), the week-1 preview
+**Still open — GS-13, don't guess:** whether a backend exists at all (none planned), the week-1 preview
 mechanism on AWS, and the ongoing content-update terms.
 
 ✅ **Both wrong promises are now fixed in `docs/requirements.md` (2026-10-05):**
@@ -110,17 +108,19 @@ Constraints the build still has to satisfy:
 
 ## Watch-outs
 - 🔴 **Do not cancel WPX, remove getstrengthgym.com's DNS there, or let getstrengthgym.com
-  lapse.** The gym's Google Workspace (`info@getstrengthgym.com`) is on getstrengthgym.com,
-  and its MX records are in WPX's DNS. Raised 2026-10-11: the client wants rid of the
-  ~$40/month WPX bill. Corrected 2026-12-15: this used to name getstrength.com, which the gym
-  has no access to (`docs/meetings/2026-12-15-email-domain-correction.md`).
+  lapse** until the gym confirms its old mail is retired (brief Q26). The gym's older Google
+  Workspace mail is on getstrengthgym.com, and its MX records are in WPX's DNS. Raised
+  2026-10-11: the client wants rid of the ~$40/month WPX bill. Corrected 2026-12-15: this used to
+  name getstrength.com, which the gym has no access to
+  (`docs/meetings/2026-12-15-email-domain-correction.md`).
   TODO(confirm): who at the gym has the WPX login.
+- **The official address is `info@getstrengthgym.co.nz`**, on Google Workspace, with its mail
+  records in the Cloudflare zone; the site shows it (confirmed 2026-12-17,
+  `docs/meetings/2026-12-17-email-address-confirmed.md`). Never change those records.
 - **The site launches on getstrengthgym.co.nz**, not getstrength.com (decided by Johnson, GS-27,
   2026-11-19; ADR-009). Q10 in the brief. Client sign-off minutes TODO(confirm).
-- **Email.** getstrengthgym.co.nz carries no mail yet (SPF `-all`, DMARC `reject`). Plan:
-  Cloudflare Email Routing forwards it to a Gmail inbox Joe chooses, then the site's contact
-  email switches to the new address, only after a test passes (ADR-012, proposed).
-  The quote line "Moving getstrength.com across, keeping your email working" in
+- **The quote's email line.** For the address and its mail records, see the official-address
+  bullet above. The quote line "Moving getstrength.com across, keeping your email working" in
   `docs/requirements.md` may no longer apply: TODO(confirm) with Johnson before changing it,
   because the client's Google Doc must change with it.
 - **"Unlimited feedback" pulls against "5 weeks".** The two-week checkpoints are the

@@ -12,6 +12,10 @@
   gym has no access to `getstrength.com` (`docs/meetings/2026-12-15-email-domain-correction.md`).
   Read this ADR's `getstrength.com` email lines as applying to `getstrengthgym.com`. Mail on
   `getstrengthgym.co.nz` is proposed in ADR-012.
+- **Note 2026-12-17 (change of fact, not of this decision):** `getstrengthgym.co.nz` now receives
+  mail on Google Workspace, and `info@getstrengthgym.co.nz` is the gym's official address
+  (`docs/meetings/2026-12-17-email-address-confirmed.md`). This ADR's "no mail on this domain"
+  rows (`v=spf1 -all`, DMARC `p=reject`) no longer describe the zone; ADR-012 was not adopted.
 - **Note 2026-12-15 (open items, not this decision):** the sitemap, `robots.txt` and canonical
   URL open item was resolved by PR #46 (built from the `SITE_URL` variable), and the production
   deploy mechanism by ADR-010 (proposed) and PR #53. Both items are kept as written under Open

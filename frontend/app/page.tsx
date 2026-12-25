@@ -83,7 +83,7 @@ export default function Home() {
       } />
 
       <section aria-labelledby="together-heading" className="together">
-        <Image src={photos.homeTogether.src} alt={photos.homeTogether.alt} width={2880} height={1920} className="together-photo" />
+        <Image src={photos.homeTogether.src} alt={photos.homeTogether.alt} width={1920} height={1280} className="together-photo" />
         <div className="page-width together-inner">
           <div className="together-copy section-stack">
             <h2 id="together-heading" className="section-heading">Train together. Grow stronger.</h2>
@@ -93,6 +93,7 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Preview only until each reviewer has agreed to their name and words being used. */}
       {preview && (
         <section aria-labelledby="testimonials-heading" className="bg-neutral members">
           <h2 id="testimonials-heading" className="page-width section-heading">What our lifters say</h2>
@@ -100,11 +101,12 @@ export default function Home() {
             {photos.homeMembers.map((photo, i) => (
               <li key={i} className="member-card">
                 <Image src={photo.src} alt={photo.alt} width={1600} height={800} className="member-photo" />
-                <p>[Member testimonial to be supplied]</p>
-                <h3>Member {i + 1}</h3>
+                <p>{site.home.testimonials[i].quote ?? "[Paste a sentence from this Google review]"}</p>
+                <h3>{site.home.testimonials[i].name} · Google&nbsp;review</h3>
               </li>
             ))}
           </MemberRow>
+          <p className="members-more"><a href={site.home.reviewsUrl} className="gs-button gs-button-secondary">Read all our Google reviews</a></p>
         </section>
       )}
 
