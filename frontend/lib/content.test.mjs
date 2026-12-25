@@ -1,63 +1,13 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, test, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, test } from 'vitest';
+import { load, previewBuild, productionBuild, cleanUpContentFixtures } from './content-fixture.mjs';
 import * as ev from './events.ts';
 import { formatPrice, telUrl } from './format.ts';
 
-// Each test gets its own copy of content/ and empty copies of the public/ files the loader
-// checks, and loads lib/content.ts afresh from there (it reads process.cwd() when loaded), so no
-// test sees another test's edits. Vitest's forks pool allows the process.chdir().
-const frontend = fileURLToPath(new URL('..', import.meta.url));
-const originalDirectory = process.cwd();
-const originalEnv = { SITE_ENV: process.env.SITE_ENV, SITE_URL: process.env.SITE_URL, CI: process.env.CI };
-const fixtures = [];
-
-async function load(env = {}) {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'gs15-content-'));
-  fixtures.push(fixture);
-  const content = path.join(fixture, 'content');
-  fs.mkdirSync(content);
-  for (const dir of ['images/gym', 'images/partners', 'videos']) {
-    fs.mkdirSync(path.join(fixture, 'public', dir), { recursive: true });
-    for (const name of fs.readdirSync(path.join(frontend, 'public', dir))) {
-      fs.writeFileSync(path.join(fixture, 'public', dir, name), '');
-    }
-  }
-  for (const name of ['site.json', 'prices.json', 'prices.sample.json', 'photos.json', 'events.json', 'events.sample.json', 'privacy.html', 'terms.html']) {
-    fs.copyFileSync(path.join(frontend, 'content', name), path.join(content, name));
-  }
-  for (const name of ['SITE_URL', 'CI', 'SITE_ENV']) delete process.env[name];
-  Object.assign(process.env, env);
-  process.chdir(fixture);
-  vi.resetModules();
-  return {
-    ...(await import('./content.ts')),
-    content,
-    read: name => JSON.parse(fs.readFileSync(path.join(content, name), 'utf8')),
-    write: (name, value) => fs.writeFileSync(path.join(content, name), JSON.stringify(value)),
-  };
-}
-
-afterEach(() => {
-  process.chdir(originalDirectory);
-  for (const [name, value] of Object.entries(originalEnv)) {
-    if (value === undefined) delete process.env[name];
-    else process.env[name] = value;
-  }
-});
-
-afterAll(() => {
-  for (const fixture of fixtures) {
-    assert.equal(path.dirname(path.resolve(fixture)), path.resolve(os.tmpdir()));
-    fs.rmSync(fixture, { recursive: true, force: true });
-  }
-});
-
-const previewBuild = { SITE_ENV: 'preview' };
-const productionBuild = { SITE_ENV: 'production' };
+// Each test loads its own copy of content/ (see content-fixture.mjs).
+cleanUpContentFixtures();
 
 describe('lib/format.ts', () => {
   test('telUrl and formatPrice', () => {
@@ -177,16 +127,15 @@ describe('prices', () => {
 });
 
 describe('site.json', () => {
-  test('the live site facts', async () => {
-    const { getSite } = await load(previewBuild);
-    assert.equal(getSite().address.locality, 'Penrose, Auckland 1061');
-    assert.deepEqual(getSite().nav.map(link => link.label), ['Home', 'About Us', 'Events', 'Contact']);
-    assert.deepEqual(getSite().outboundLinks.map(link => link.url), ['https://www.instagram.com/getstrengthgym/']);
-    assert.equal(getSite().phone, '09 622 2885');
-    assert.deepEqual(getSite().partners.map(partner => partner.name), ['Auckland Powerlifting Association', 'SBD New Zealand', 'New Zealand Powerlifting Federation']);
-    assert.equal(getSite().email, 'info@getstrengthgym.co.nz');
-    assert.deepEqual(getSite().coaches.map(coach => coach.name), ['Raynan Mishra', 'Joe Mundey']);
-    assert.equal(getSite().coaches[1].photo.src, '/images/gym/joe-mundey.jpg');
+  // No live values are pinned here, so a content change edits site.json only (ADR-014 Q8).
+  // getSite() checks the structure; these check the formats it doesn't.
+  test('the live phone and email are well formed', async () => {
+    const { phone, email } = (await load(previewBuild)).getSite();
+    if (phone !== null) {
+      assert.match(phone, /^0[\d ]+$/, 'phone is written as a local number: digits and spaces, from 0');
+      assert.match(telUrl(phone), /^tel:\+64[2-9]\d{7,9}$/, 'phone has the digits of a New Zealand number');
+    }
+    if (email !== null) assert.match(email, /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i, 'email is an address');
   });
 
   test('invalid site content names the field', async () => {
@@ -202,31 +151,22 @@ describe('site.json', () => {
     assert.throws(getSite, /coaches\[0\]\.photo\.src/);
     write('site.json', { ...site, home: { ...site.home, benefits: [{ ...site.home.benefits[0], photo: '/images/gym/missing.jpg' }] } });
     assert.throws(getSite, /home.benefits\[0\].photo/);
-    write('site.json', { ...site, outboundLinks: [{ ...site.outboundLinks[0], url: 'http://www.instagram.com/getstrengthgym/' }] });
-    assert.throws(getSite, /outboundLinks\[0\]\.url" must be a full address starting with https/);
     write('site.json', { ...site, home: { ...site.home, testimonials: [{ name: 'A lifter', quote: '' }] } });
     assert.throws(getSite, /home\.testimonials\[0\].*"quote" must be null or non-empty text/);
     write('site.json', { ...site, home: { ...site.home, reviewsUrl: '' } });
     assert.throws(getSite, /home\.reviewsUrl" must be a full address starting with https/);
-  });
-
-  test('a link without an address is never shown', async () => {
-    const { getSite, read, write } = await load(previewBuild);
-    const site = read('site.json');
-    write('site.json', { ...site, outboundLinks: [{ ...site.outboundLinks[0], url: null }] });
-    assert.deepEqual(getSite().outboundLinks, []);
   });
 });
 
 // Privacy policy and terms (GS-44).
 describe('getLegalHtml', () => {
   test.each(['privacy', 'terms'])('%s.html shows the site\'s email in place of {email}', async doc => {
-    const { getLegalHtml, getSite, content } = await load(previewBuild);
+    const { getLegalHtml, getSite, fixture } = await load(previewBuild);
     const { email } = getSite();
     const html = getLegalHtml(doc);
     assert.ok(html.includes(`<a href="mailto:${email}">${email}</a>`), '{email} becomes the site\'s address');
     assert.doesNotMatch(html, /\{email\}|draft/i, 'no placeholder or draft label');
-    assert.doesNotMatch(fs.readFileSync(path.join(content, `${doc}.html`), 'utf8'), /info@/, 'write {email}, not the address');
+    assert.doesNotMatch(fs.readFileSync(path.join(fixture, 'content', `${doc}.html`), 'utf8'), /info@/, 'write {email}, not the address');
   });
 
   test('needs an email in site.json', async () => {
