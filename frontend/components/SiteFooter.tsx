@@ -2,8 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { getSite, isPreviewBuild } from "@/lib/content";
 import { telUrl } from "@/lib/format";
+import InstagramButton from "./InstagramButton";
 import NavLinks from "./NavLinks";
-import SocialIcon from "./SocialIcon";
 
 export default function SiteFooter() {
   const site = getSite();
@@ -40,19 +40,18 @@ export default function SiteFooter() {
             <h2 id="footer-contact">Get in touch</h2>
             {site.phone && <p><a href={telUrl(site.phone)} className="footer-contact-link">{site.phone}</a></p>}
             {site.email && <p><a href={"mailto:" + site.email} className="footer-contact-link">{site.email}</a></p>}
-            {/* In a <p> like the phone and email, so it reads as a link, not as a heading over the icons. */}
+            {/* In a <p> like the phone and email, so it reads as a link, not as a heading over the button. */}
             <p><Link href="/contact/" className="footer-contact-link">Contact the team<span aria-hidden="true">&nbsp;→</span></Link></p>
-            {site.outboundLinks.length > 0 && (
-              <ul className="footer-socials">
-                {site.outboundLinks.map(link => <li key={link.url}><a href={link.url} aria-label={link.label} className="social-icon"><SocialIcon service={link.service} /></a></li>)}
-              </ul>
-            )}
+            <InstagramButton className="gs-button-secondary" />
           </section>
         </div>
         <div className="footer-legal">
           <p>© {new Date().getFullYear()} GetStrength</p>
-          {site.privacyPolicyUrl ? <a href={site.privacyPolicyUrl}>Privacy policy</a> :
-            preview && <p>Privacy policy — awaiting confirmation</p>}
+          <div className="footer-legal-links">
+            {site.privacyPolicyUrl ? <a href={site.privacyPolicyUrl}>Privacy policy</a> :
+              preview && <p>Privacy policy — awaiting confirmation</p>}
+            <Link href="/terms/">Terms and conditions</Link>
+          </div>
         </div>
       </div>
     </footer>

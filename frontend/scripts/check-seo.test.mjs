@@ -11,7 +11,10 @@ import { afterAll, describe, test } from 'vitest';
 const frontend = fileURLToPath(new URL('..', import.meta.url));
 const origin = 'https://example.test';
 const pages = ['/', '/about/', '/events/', '/contact/'];
-const head = url => `<title>GetStrength ${url}</title><meta name="description" content="About ${url}"/><link rel="canonical" href="${origin}${url}"/>`;
+const preview = url => '<meta property="og:title" content="Page"/><meta property="og:description" content="About it"/>'
+  + `<meta property="og:url" content="${origin}${url}"/><meta property="og:image" content="${origin}/share.jpg?1"/>`
+  + '<meta name="twitter:card" content="summary_large_image"/>';
+const head = url => `<title>GetStrength ${url}</title><meta name="description" content="About ${url}"/><link rel="canonical" href="${origin}${url}"/>${preview(url)}`;
 const page = (url, body = '<h1>Heading</h1>') => `<html lang="en-NZ"><head>${head(url)}</head><body>${body}</body></html>`;
 const sitemap = urls => `<urlset>${urls.map(url => `<url><loc>${origin}${url}</loc></url>`).join('')}</urlset>`;
 const fixtures = [];
@@ -23,6 +26,7 @@ function build(files, extraEnv = {}) {
   const all = {
     'robots.txt': `User-Agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`,
     'sitemap.xml': sitemap(pages),
+    'share.jpg': '',
     '404/index.html': '<meta name="robots" content="noindex"/>', // Next marks 404s noindex; allowed
     '_not-found/index.html': '<meta name="robots" content="noindex"/>',
     ...Object.fromEntries(pages.map(url => [`${url.slice(1)}index.html`, page(url)])),
@@ -128,6 +132,25 @@ describe('scripts/check-seo.mjs', () => {
     const run = build({ 'index.html': null });
     assert.equal(run.status, 1);
     assert.match(run.stderr, /no .*\/index\.html: run npm run build first/);
+  });
+
+  // Link previews (GS-55).
+  test('a page with no link preview tags fails', () => {
+    const run = build({ 'about/index.html': page('/about/').replace(preview('/about/'), '') });
+    assert.equal(run.status, 1);
+    for (const name of ['og:title', 'og:description', 'twitter:card', 'og:url', 'og:image']) assert.match(run.stderr, new RegExp(name));
+  });
+
+  test("a page with another page's og:url fails", () => {
+    const run = build({ 'about/index.html': page('/about/').replace(preview('/about/'), preview('/')) });
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /about\/index\.html: og:url is https:\/\/example\.test\/, expected/);
+  });
+
+  test('a link preview photo missing from the build fails', () => {
+    const run = build({ 'share.jpg': null });
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /og:image .* is not in the build/);
   });
 
   // Production mode: the good build passes, and a leftover preview URL is reported as one.

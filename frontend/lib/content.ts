@@ -248,6 +248,8 @@ export type Site = {
     whyIntroduction: string;
     benefits: { title: string; description: string; photo: string }[];
     togetherIntroduction: string;
+    testimonials: { name: string; quote: string | null }[]; // Google reviews, one per homeMembers photo; null until pasted in
+    reviewsUrl: string; // all the gym's reviews on Google Maps
   };
   about: { story: string };
   coaches: { name: string; bio: string; photo: Photo }[]; // Home and About, in this order; photos alternate sides
@@ -344,13 +346,21 @@ export function getSite(): Site {
   });
 
   if (!isObject(data.home)) fail(file, '"home" must be an object');
-  rejectUnknownFields(file + " home", data.home, ["introduction", "whyIntroduction", "benefits", "togetherIntroduction"]);
+  rejectUnknownFields(file + " home", data.home, ["introduction", "whyIntroduction", "benefits", "togetherIntroduction", "testimonials", "reviewsUrl"]);
   const benefits = data.home.benefits;
   if (!Array.isArray(benefits) || benefits.length === 0) fail(file, '"home.benefits" must be a non-empty list');
+  if (!Array.isArray(data.home.testimonials)) fail(file, '"home.testimonials" must be a list');
   const home = {
     introduction: requireString(file, data.home, "introduction", "home.introduction"),
     whyIntroduction: requireString(file, data.home, "whyIntroduction", "home.whyIntroduction"),
     togetherIntroduction: requireString(file, data.home, "togetherIntroduction", "home.togetherIntroduction"),
+    reviewsUrl: requireUrl(file, data.home.reviewsUrl, "home.reviewsUrl"),
+    testimonials: data.home.testimonials.map((item: unknown, i: number) => {
+      const where = `home.testimonials[${i}]`;
+      if (!isObject(item)) fail(file, `"${where}" must be an object with "name" and "quote"`);
+      rejectUnknownFields(`${file} ${where}`, item, ["name", "quote"]);
+      return { name: requireString(file, item, "name", `${where}.name`), quote: optionalString(`${file} ${where}`, item, "quote") };
+    }),
     benefits: benefits.map((benefit: unknown, i: number) => {
       const where = "home.benefits[" + i + "]";
       if (!isObject(benefit)) fail(file, where + " must be an object");
@@ -407,6 +417,21 @@ export function getSite(): Site {
 }
 
 // ---------------------------------------------------------------------------
+// Privacy policy and terms (GS-44)
+// ---------------------------------------------------------------------------
+
+export type LegalDoc = "privacy" | "terms";
+
+/** The gym's wording, content/privacy.html or terms.html, with {email} as a link to the site's address. */
+export function getLegalHtml(doc: LegalDoc): string {
+  const file = `content/${doc}.html`;
+  const { email } = getSite();
+  if (!email) fail(file, `needs "email" in content/site.json: the gym's wording tells people to write to it`);
+  return fs.readFileSync(path.join(CONTENT_DIR, `${doc}.html`), "utf8")
+    .replaceAll("{email}", `<a href="mailto:${email}">${email}</a>`);
+}
+
+// ---------------------------------------------------------------------------
 // Photos
 // ---------------------------------------------------------------------------
 
@@ -418,7 +443,7 @@ export type Photos = {
   aboutStory: Photo;
   aboutGallery: Photo[];
   aboutOffers: Photo[]; // same order as OFFERS in app/about/page.tsx
-  homeMembers: Photo[]; // testimonial row, preview-only until testimonials are supplied
+  homeMembers: Photo[]; // testimonial row, same order as site.json home.testimonials
   eventsHero: Photo;
   contactHero: Photo; // dark photo header on Contact
 };
