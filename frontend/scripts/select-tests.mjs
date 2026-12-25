@@ -30,15 +30,17 @@ const MAP = [
   { name: "layout, styles, site details or routing", specs: SPECS,
     path: /^(app\/(layout\.tsx|globals\.css|not-found\.tsx)|lib\/content\.ts|content\/site\.json|cloudfront\/)/ },
   { name: "header or footer", specs: ["navigation", "join", "pages"],
-    path: /^components\/(HeaderNav|NavLinks|SiteHeader|SiteFooter)\.tsx$/ },
+    path: /^components\/(HeaderNav|NavLinks|SiteHeader|SiteFooter|InstagramButton)\.tsx$/ },
+  { name: "privacy policy or terms", specs: ["navigation", "join", "pages"],
+    path: /^(app\/(privacy|terms)\/|components\/LegalPage\.tsx$|content\/(privacy|terms)\.html$)/ },
   { name: "Home, prices, photos or media", specs: ["pages", "join"],
     path: /^(app\/page\.tsx|components\/(HeroVideo|PriceList|JoinButton|JoinCta|Marquee|MemberRow|Coaches|GymMap)\.tsx|content\/(prices|prices\.sample|photos)\.json|lib\/format\.ts|public\/)/ },
   { name: "About Us or Contact", specs: ["pages", "join"],
     path: /^(app\/(about|contact)\/|components\/(PageHero|SocialIcon|Placeholder)\.tsx)/ },
   { name: "events", specs: ["events", "pages"],
     path: /^(app\/events\/|components\/EventsCalendar\.tsx|lib\/events\.ts|content\/(events|events\.sample)\.json|scripts\/write-ics\.mjs)/ },
-  { name: "robots, sitemap or a static check", specs: [],
-    path: /^(app\/(robots|sitemap)\.ts|scripts\/check-(seo|links)\.mjs)$/ },
+  { name: "robots, sitemap, link preview photo or a static check", specs: [],
+    path: /^(app\/((robots|sitemap)\.ts|opengraph-image\.(jpg|alt\.txt))|scripts\/check-(seo|links)\.mjs)$/ },
 ];
 
 /** One changed file's rule: docs, full, or the end-to-end specs it needs. */

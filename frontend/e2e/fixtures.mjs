@@ -9,7 +9,8 @@ export const prices = read("prices.json");
 // A production build lists the real events, by date and then title, as lib/content.ts does.
 export const events = read("events.json").events
   .sort((a, b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title));
-export const pages = site.nav.map(link => link.href);
+// The nav's pages plus the two linked only from the footer, as in app/sitemap.ts.
+export const pages = [...site.nav.map(link => link.href), "/privacy/", "/terms/"];
 
 // The clock is pinned to the day before the first event, so every event in the file is upcoming
 // and the tests do not change as dates pass. With no events, any fixed day will do.
