@@ -1,4 +1,6 @@
-// Checks a finished build's robots.txt, sitemap, canonical URLs and link preview tags against SITE_URL (GS-43, GS-55).
+// Checks a finished build's robots.txt, sitemap, canonical URLs and link preview tags against
+// SITE_URL (GS-43, GS-55), each page's structure (one H1, a unique title, a description, lang, alt
+// text, iframe titles), and, in a production build, that no preview-only text is left (ADR-014).
 // Run after `npm run build`, with the same SITE_URL and SITE_ENV: `npm run check:seo`.
 // Optional argument: the build folder (default out/). Exits 1 and lists every problem found.
 import fs from "node:fs";
@@ -25,6 +27,7 @@ if (problems.length === 0) {
     .filter(entry => exists(`${entry.name}/index.html`))
     .map(entry => `/${entry.name}/`)];
   const urls = [];
+  const titles = new Map();
 
   if (!exists("robots.txt")) problems.push("robots.txt is missing");
   else if (!read("robots.txt").includes(`Sitemap: ${origin}/sitemap.xml`)) {
@@ -64,10 +67,38 @@ if (problems.length === 0) {
       problems.push(`${file}: canonical is ${canonicals[0]}, expected ${origin + page}`);
     }
     if (/noindex/i.test(html)) problems.push(`${file}: contains noindex`);
+
+    // Structure every page needs (CLAUDE.md: WCAG 2.2 AA basics, a unique title, one H1).
+    const h1s = (html.match(/<h1[\s>]/g) ?? []).length;
+    if (h1s !== 1) problems.push(`${file}: ${h1s} <h1> elements, expected 1`);
+    const title = html.match(/<title>([^<]*)<\/title>/)?.[1].trim() ?? "";
+    if (title === "") problems.push(`${file}: no <title>`);
+    else if (titles.has(title)) problems.push(`${file}: same <title> as ${titles.get(title)}: "${title}"`);
+    else titles.set(title, file);
+    if (!/<meta name="description" content="[^"]+"/.test(html)) problems.push(`${file}: no meta description`);
+    if (!/<html[^>]*\slang="en-NZ"/.test(html)) problems.push(`${file}: <html> is not lang="en-NZ"`);
+    for (const img of html.match(/<img\b[^>]*>/g) ?? []) {
+      if (!/\salt="/.test(img)) problems.push(`${file}: <img> with no alt attribute: ${img.slice(0, 100)}`);
+    }
+    for (const iframe of html.match(/<iframe\b[^>]*>/g) ?? []) {
+      if (!/\stitle="[^"]+"/.test(iframe)) problems.push(`${file}: <iframe> with no title`);
+    }
   }
 
   if (!isPreviewBuild()) {
     for (const url of urls) if (url?.includes("preview.")) problems.push(`production build points at ${url}`);
+
+    // Preview-only text must never reach a production build (ADR-006). This widens ADR-007's
+    // "preview only" guard, which stays as it is in the deploy job.
+    const markers = [/preview only/i, /awaiting confirmation/i, /to be supplied/i, /\[confirm\]/i, /class="(?:[^"]*\s)?placeholder[\s"]/];
+    const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
+      entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)]);
+    for (const file of walk(out).filter(name => /\.(html|txt)$/.test(name))) {
+      const text = fs.readFileSync(file, "utf8");
+      for (const marker of markers) {
+        if (marker.test(text)) problems.push(`${path.relative(out, file)}: preview-only text ${marker} in a production build`);
+      }
+    }
   }
 }
 
@@ -75,5 +106,5 @@ if (problems.length > 0) {
   console.error(`check-seo: ${problems.length} problem(s) in ${out}/\n- ${problems.join("\n- ")}`);
   process.exitCode = 1;
 } else {
-  console.log(`check-seo: robots.txt, sitemap.xml, canonicals and link previews in ${out}/ all match ${origin}`);
+  console.log(`check-seo: robots.txt, sitemap.xml, canonicals, link previews and page structure in ${out}/ all match ${origin}`);
 }

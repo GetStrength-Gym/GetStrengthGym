@@ -14,7 +14,8 @@ const pages = ['/', '/about/', '/events/', '/contact/'];
 const preview = url => '<meta property="og:title" content="Page"/><meta property="og:description" content="About it"/>'
   + `<meta property="og:url" content="${origin}${url}"/><meta property="og:image" content="${origin}/share.jpg?1"/>`
   + '<meta name="twitter:card" content="summary_large_image"/>';
-const page = url => `<html><head><link rel="canonical" href="${origin}${url}"/>${preview(url)}</head></html>`;
+const head = url => `<title>GetStrength ${url}</title><meta name="description" content="About ${url}"/><link rel="canonical" href="${origin}${url}"/>${preview(url)}`;
+const page = (url, body = '<h1>Heading</h1>') => `<html lang="en-NZ"><head>${head(url)}</head><body>${body}</body></html>`;
 const sitemap = urls => `<urlset>${urls.map(url => `<url><loc>${origin}${url}</loc></url>`).join('')}</urlset>`;
 const fixtures = [];
 
@@ -164,5 +165,64 @@ describe('scripts/check-seo.mjs', () => {
     const run = build({ 'about/index.html': page('/about/').replace(origin, 'https://preview.example.test') }, production);
     assert.equal(run.status, 1);
     assert.match(run.stderr, /production build points at https:\/\/preview\./);
+  });
+});
+
+// Page structure (ADR-014): each rule has one broken page, and the error names the page.
+describe('scripts/check-seo.mjs page structure', () => {
+  test.each([
+    ['two H1s', page('/about/', '<h1>One</h1><h1>Two</h1>'), /about\/index\.html: 2 <h1> elements, expected 1/],
+    ['no H1', page('/about/', '<h2>Not a heading one</h2>'), /about\/index\.html: 0 <h1> elements, expected 1/],
+    ['an empty title', page('/about/').replace('GetStrength /about/', ' '), /about\/index\.html: no <title>/],
+    ['the same title as another page', page('/about/').replace('GetStrength /about/', 'GetStrength /contact/'), /contact\/index\.html: same <title> as about\/index\.html/],
+    ['no meta description', page('/about/').replace(/<meta name="description"[^>]*>/, ''), /about\/index\.html: no meta description/],
+    ['an empty meta description', page('/about/').replace('About /about/', ''), /about\/index\.html: no meta description/],
+    ['the wrong lang', page('/about/').replace('en-NZ', 'en'), /about\/index\.html: <html> is not lang="en-NZ"/],
+    ['an image with no alt', page('/about/', '<h1>About</h1><img src="/a.jpg">'), /about\/index\.html: <img> with no alt attribute/],
+    ['an iframe with no title', page('/about/', '<h1>About</h1><iframe src="https://maps.example.test/"></iframe>'), /about\/index\.html: <iframe> with no title/],
+  ])('a page with %s fails', (_, html, error) => {
+    const run = build({ 'about/index.html': html });
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, error);
+  });
+
+  test('an empty alt (a decorative image) and a titled iframe pass', () => {
+    const run = build({ 'about/index.html': page('/about/', '<h1>About</h1><img alt="" src="/a.jpg"><iframe title="Map" src="https://maps.example.test/"></iframe>') });
+    assert.equal(run.status, 0, run.stderr);
+  });
+});
+
+// Preview-only text (ADR-006) must not reach a production build, in a page or in its .txt payload.
+describe('scripts/check-seo.mjs preview-only text', () => {
+  const production = { SITE_ENV: 'production' };
+  const markers = [
+    ['preview only', 'Sample events, preview only'],
+    ['awaiting confirmation', 'Phone: Awaiting confirmation'],
+    ['to be supplied', 'Photo to be supplied'],
+    ['[confirm]', 'Opening hours [confirm]'],
+    ['a placeholder class', '<span class="placeholder box">Logo</span>'],
+    ['a placeholder class after another', '<span class="box placeholder">Logo</span>'],
+  ];
+
+  test.each(markers)('"%s" in a production page fails', (_, text) => {
+    const run = build({ 'about/index.html': page('/about/', `<h1>About</h1><p>${text}</p>`) }, production);
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /about\/index\.html: preview-only text .* in a production build/);
+  });
+
+  test('a class that only contains the word, such as placeholder-image, passes in production', () => {
+    const run = build({ 'about/index.html': page('/about/', '<h1>About</h1><img alt="" class="placeholder-image" src="/a.jpg"><p class="photo-placeholder">x</p>') }, production);
+    assert.equal(run.status, 0, run.stderr);
+  });
+
+  test('preview-only text in a production .txt payload fails', () => {
+    const run = build({ 'about/index.txt': 'Sample events, preview only' }, production);
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /about\/index\.txt: preview-only text \/preview only\/i in a production build/);
+  });
+
+  test.each(markers)('"%s" is allowed in a preview build', (_, text) => {
+    const run = build({ 'about/index.html': page('/about/', `<h1>About</h1><p>${text}</p>`) });
+    assert.equal(run.status, 0, run.stderr);
   });
 });

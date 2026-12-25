@@ -91,8 +91,13 @@ docker compose exec frontend npm install <name>   # add a package (while running
 docker compose up --build -V                      # after pulling changes that add packages
 ```
 
-The [Checks](.github/workflows/checks.yml) workflow runs lint, the tests and a preview build
-on every pull request.
+The [Checks](.github/workflows/checks.yml) workflow runs lint (no warnings allowed), the tests,
+a preview build and a production-mode build on a placeholder origin (`https://example.test`) on
+every pull request. After each build it runs `npm run check:seo` (robots.txt, sitemap, canonicals,
+link previews, one H1, a unique title, a description, `lang`, alt text and iframe titles on every
+page, and no preview-only text in a production build) and `npm run check:links` (every internal
+link and file resolves, and every event has its `.ics` file). Run both after a build with the same
+`SITE_ENV` and `SITE_URL` as the build.
 
 Tests live next to the code they test, as `*.test.mjs` files, and run with
 [Vitest](https://vitest.dev). `npx vitest run lib/` runs one folder, and `npx vitest run -t
