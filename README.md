@@ -99,9 +99,11 @@ page, and no preview-only text in a production build) and `npm run check:links` 
 link and file resolves, and every event has its `.ics` file). Run both after a build with the same
 `SITE_ENV` and `SITE_URL` as the build.
 
-Tests live next to the code they test, as `*.test.mjs` files, and run with
-[Vitest](https://vitest.dev). `npx vitest run lib/` runs one folder, and `npx vitest run -t
-"getSiteUrl"` runs the tests whose names match. How the tests are layered is in
+Tests live next to the code they test and run with [Vitest](https://vitest.dev): unit tests as
+`*.test.mjs` files in Node, and component tests as `*.test.jsx` files in jsdom with
+[Testing Library](https://testing-library.com/docs/react-testing-library/intro/).
+`npx vitest run --project components` runs only the component tests, `npx vitest run lib/` runs
+one folder, and `npx vitest run -t "getSiteUrl"` runs the tests whose names match. How the tests are layered is in
 [ADR-014](docs/context/decisions/ADR-014-test-pyramid-and-test-gates.md).
 
 ## How it works
