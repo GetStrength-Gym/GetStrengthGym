@@ -2,8 +2,11 @@ import { render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import Home from "../app/page";
 import Contact from "../app/contact/page";
+import Privacy from "../app/privacy/page";
+import Terms from "../app/terms/page";
 import Coaches from "./Coaches";
 import GymMap from "./GymMap";
+import InstagramButton from "./InstagramButton";
 import Placeholder from "./Placeholder";
 import PriceList from "./PriceList";
 import SiteFooter from "./SiteFooter";
@@ -84,17 +87,15 @@ describe("SiteFooter", () => {
 });
 
 describe("Contact page", () => {
-  test("a preview labels unconfirmed details and shows the unsent form; production leaves both out", () => {
+  test("a preview labels unconfirmed details; production leaves them out", () => {
     content.site = unconfirmed;
     const { unmount } = render(<Contact />);
     expect(screen.getAllByText("Awaiting confirmation")).toHaveLength(2); // phone and email
-    expect(screen.getByRole("form", { name: "Send us a message" })).toBeTruthy();
-    expect(screen.getByText(/privacy policy \(awaiting confirmation\)/)).toBeTruthy();
+    expect(screen.getByText("Member access: awaiting confirmation")).toBeTruthy();
     unmount();
     production();
     render(<Contact />);
     expect(screen.queryByText(/awaiting confirmation/i)).toBeNull();
-    expect(screen.queryByRole("form")).toBeNull();
     expect(screen.queryByText("Call the gym")).toBeNull();
   });
 
@@ -104,6 +105,32 @@ describe("Contact page", () => {
     expect(screen.getByRole("link", { name: "09 123 4567" }).getAttribute("href")).toBe("tel:+6491234567");
     expect(screen.getByRole("link", { name: "info@example.test" }).getAttribute("href")).toBe("mailto:info@example.test");
     expect(screen.getByRole("link", { name: "Call the gym" }).getAttribute("href")).toBe("tel:+6491234567");
+  });
+});
+
+// The gym takes enquiries through Instagram, not a form (GS-39).
+describe("InstagramButton", () => {
+  const facebook = { label: "Facebook", service: "Facebook", url: "https://example.test/facebook" };
+  const instagram = { label: "Instagram", service: "Instagram", url: "https://example.test/instagram" };
+
+  test("goes to the gym's Instagram, whatever else is listed", () => {
+    content.site = { outboundLinks: [facebook, instagram] };
+    render(<InstagramButton className="gs-button-primary" />);
+    expect(screen.getByRole("link", { name: "Message us on Instagram" }).getAttribute("href")).toBe(instagram.url);
+  });
+
+  test("is left out when site.json has no Instagram address", () => {
+    content.site = { outboundLinks: [facebook] };
+    expect(render(<InstagramButton className="gs-button-primary" />).container.innerHTML).toBe("");
+  });
+});
+
+describe("Privacy and Terms pages", () => {
+  test.each([["Privacy policy", Privacy], ["Terms and conditions", Terms]])("%s is one H1 over the gym's wording, shown as HTML", (title, Page) => {
+    const { container } = render(<Page />);
+    expect(screen.getAllByRole("heading", { level: 1 }).map(heading => heading.textContent)).toEqual([title]);
+    expect(container.querySelectorAll(".legal h2").length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('.legal a[href^="mailto:"]').length).toBeGreaterThan(0);
   });
 });
 
