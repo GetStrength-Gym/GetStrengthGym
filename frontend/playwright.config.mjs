@@ -10,7 +10,8 @@ export default defineConfig({
   testMatch: "**/*.spec.mjs",
   forbidOnly: !!process.env.CI, // a stray test.only fails CI
   retries: process.env.CI ? 1 : 0, // a test that passes on retry is reported as flaky
-  reporter: process.env.CI ? [["list"], ["github"]] : "list",
+  // In CI, also a JSON report: scripts/e2e-summary.mjs puts its counts in the job summary.
+  reporter: process.env.CI ? [["list"], ["github"], ["json", { outputFile: "playwright-report/e2e.json" }]] : "list",
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     browserName: "chromium",
