@@ -60,4 +60,13 @@ test.describe("navigation", () => {
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     }
   });
+
+  test("the footer's legal links reach the privacy policy and the terms", async ({ page }) => {
+    for (const [name, href] of [["Privacy policy", "/privacy/"], ["Terms and conditions", "/terms/"]]) {
+      await page.goto("/");
+      await page.getByRole("contentinfo").getByRole("link", { name }).click();
+      await expect(page).toHaveURL(href);
+      await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    }
+  });
 });

@@ -74,8 +74,7 @@ Read the ADRs; this is a summary, not the decision.
   `next/image` needs `unoptimized: true` or a custom loader — there is no optimizer at runtime.
 
 **Open, tracked in GS-13 — do not assume either way:** whether any backend exists at all
-(none planned), the contact-form mechanism now that Netlify Forms is gone (the client doc
-still promises the form is free), the week-1 preview mechanism on AWS, and the ongoing
+(none planned), the week-1 preview mechanism on AWS, and the ongoing
 content-update terms.
 
 **The client agreed to AWS running costs** (reported 2026-12-14,
@@ -94,13 +93,13 @@ Binding constraints the build has to keep satisfying:
 - Mobile-first at 375px, WCAG 2.2 AA basics, unique page title and one H1 per page
 
 ## Hard hazard — DNS and email
-The gym's email is Google Workspace on **getstrengthgym.com**, with its MX records in WPX's DNS
-panel, which we do not control; nothing we do touches it. Do not cancel WPX, remove that DNS
-or let getstrengthgym.com lapse while the gym uses it: `info@getstrengthgym.com` depends on it.
-(Corrected 2026-12-15: the docs used to say getstrength.com, which the gym has no access to;
-`docs/meetings/2026-12-15-email-domain-correction.md`.)
-getstrengthgym.co.nz refuses mail until Cloudflare Email Routing goes live (ADR-012, proposed);
-switch the site's contact email only after forwarding is tested.
+The gym's official address is **`info@getstrengthgym.co.nz`**, on Google Workspace (confirmed
+2026-12-17, `docs/meetings/2026-12-17-email-address-confirmed.md`); the site shows it. Its mail
+records are in the Cloudflare zone: never change or remove them. ADR-012's Email Routing plan was
+not adopted. The gym's older Google Workspace mail is on **getstrengthgym.com**, with its MX
+records in WPX's DNS panel, which we do not control. Whether that mail is being retired is
+TODO(confirm) (brief Q26): until it is, do not cancel WPX, remove that DNS or let
+getstrengthgym.com lapse.
 
 ## Client-facing docs are duplicated
 `docs/requirements.md` also lives as a Google Doc (link in `HANDOVER.md`). Change one,
