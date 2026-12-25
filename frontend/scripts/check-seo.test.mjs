@@ -85,6 +85,54 @@ describe('scripts/check-seo.mjs', () => {
     assert.match(run.stderr, /robots\.txt is missing/);
   });
 
+  test('a sitemap URL on another origin fails', () => {
+    const run = build({ 'sitemap.xml': sitemap(pages).replace('</urlset>', '<url><loc>https://other.example.test/</loc></url></urlset>') });
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /sitemap\.xml: https:\/\/other\.example\.test\/ is not on https:\/\/example\.test/);
+  });
+
+  test('a sitemap URL without a trailing slash fails', () => {
+    const run = build({ 'sitemap.xml': sitemap([...pages, '/about']) });
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /sitemap\.xml: https:\/\/example\.test\/about does not end with \//);
+  });
+
+  test('a sitemap entry for a page that was not built fails', () => {
+    const run = build({ 'sitemap.xml': sitemap([...pages, '/gallery/']) });
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /sitemap\.xml lists https:\/\/example\.test\/gallery\/, which is not a built page/);
+  });
+
+  test('a canonical pointing at another page fails', () => {
+    const run = build({ 'about/index.html': page('/contact/') });
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /about\/index\.html: canonical is https:\/\/example\.test\/contact\/, expected https:\/\/example\.test\/about\//);
+  });
+
+  test('two canonicals on one page fail', () => {
+    const run = build({ 'about/index.html': page('/about/') + page('/about/') });
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /about\/index\.html: 2 canonical links, expected 1/);
+  });
+
+  test('a missing sitemap.xml fails', () => {
+    const run = build({ 'sitemap.xml': null });
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /sitemap\.xml is missing/);
+  });
+
+  test('an invalid SITE_URL fails', () => {
+    const run = build({}, { SITE_URL: 'http://example.test' });
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /SITE_URL: "http:\/\/example\.test" must start with https:\/\//);
+  });
+
+  test('a folder with no index.html fails', () => {
+    const run = build({ 'index.html': null });
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /no .*\/index\.html: run npm run build first/);
+  });
+
   // Link previews (GS-55).
   test('a page with no link preview tags fails', () => {
     const run = build({ 'about/index.html': page('/about/').replace(preview('/about/'), '') });
