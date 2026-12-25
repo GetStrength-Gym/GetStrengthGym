@@ -4,9 +4,10 @@ How the site's domain, DNS and certificate are set up and checked. Why it works 
 ADR-009 (domain and DNS at Cloudflare) and ADR-007 (CloudFront, OAC, the function).
 
 The site launches on **`getstrengthgym.co.nz`**. The bare domain is canonical and `www`
-returns 301 to it. The gym's email is Google Workspace on `getstrengthgym.com`, whose DNS is
-at WPX; nothing here touches it. (Corrected 2026-12-15: this used to say `getstrength.com`,
-which the gym has no access to.)
+returns 301 to it. The gym's official address is `info@getstrengthgym.co.nz`, on Google
+Workspace, with its mail records in this zone (confirmed 2026-12-17). Its older mail is Google Workspace on
+`getstrengthgym.com`, whose DNS is at WPX; nothing here touches it. (Corrected 2026-12-15: this
+used to say `getstrength.com`, which the gym has no access to.)
 
 Every value in `<...>` is a placeholder. **Never commit the real values**: the repo is public.
 
@@ -29,10 +30,11 @@ this repo.
 - **Certificate:** ACM in **us-east-1**, for `getstrengthgym.co.nz` and
   `*.getstrengthgym.co.nz`, DNS-validated. Renews automatically while its validation CNAME
   stays in the Cloudflare zone; the expiry date is kept in the private access record. **Never delete that record.**
-- **No mail** on this domain: `TXT @ "v=spf1 -all"` and `TXT _dmarc "v=DMARC1; p=reject"`.
-  If mail is ever wanted, replace both and add MX before anyone uses an address.
-  Planned: Cloudflare Email Routing (ADR-012, proposed). When it goes live, update this line
-  and the `dig` checks below that expect `-all`.
+- **Mail is Google Workspace** (confirmed 2026-12-17, `docs/meetings/2026-12-17-email-address-confirmed.md`).
+  Seen in the zone on 2026-12-16 (GS-45, GS-36): MX `smtp.google.com`, an SPF record that
+  includes `_spf.google.com`, DMARC `p=none`, a Google DKIM key (selector `google`) and Google
+  site-verification records. **Never change or remove them** with a site change. ADR-012's
+  Email Routing plan was not adopted.
 
 ## Preview: `preview.getstrengthgym.co.nz`
 
@@ -54,8 +56,8 @@ Checks (ticket owner):
 dig +short CNAME preview.getstrengthgym.co.nz       # <preview-distribution-domain>.
 curl -sI https://preview.getstrengthgym.co.nz/      # 200, and an x-robots-tag line with noindex
 curl -sI https://preview.getstrengthgym.co.nz/about # 301, location: /about/
-dig +short TXT getstrengthgym.co.nz                 # "v=spf1 -all"
-dig +short TXT _dmarc.getstrengthgym.co.nz          # "v=DMARC1; p=reject"
+dig +short MX getstrengthgym.co.nz                  # smtp.google.com. (mail, unchanged)
+dig +short TXT _dmarc.getstrengthgym.co.nz          # "v=DMARC1; p=none..." (unchanged)
 curl -sI https://<preview-distribution-domain>/     # still 200
 ```
 
@@ -94,16 +96,16 @@ curl -s https://getstrengthgym.co.nz/sitemap.xml    # every <loc> starts https:/
 # Query strings survive both redirects. Run at launch: the preview has no www name.
 curl -sI 'https://www.getstrengthgym.co.nz/?q=a%20b'          # 301, location exactly: https://getstrengthgym.co.nz/?q=a%20b (still %20, not a space or +)
 curl -sI 'https://getstrengthgym.co.nz/contact?utm_source=flyer' # 301, location: /contact/?utm_source=flyer
-dig +short TXT getstrengthgym.co.nz                 # still "v=spf1 -all"
-dig +short TXT _dmarc.getstrengthgym.co.nz          # still "v=DMARC1; p=reject"
+dig +short MX getstrengthgym.co.nz                  # still smtp.google.com. (mail untouched)
+dig +short TXT getstrengthgym.co.nz                 # SPF still includes _spf.google.com
 curl -sI https://preview.getstrengthgym.co.nz/      # preview still 200, still noindex
 ```
 
 ## Rollback
 
 Delete the records you added at Cloudflare. The distributions keep working on their
-CloudFront addresses, and the gym's email on `getstrengthgym.com` is unaffected because
-nothing here touched it.
+CloudFront addresses. The gym's mail is unaffected as long as its records in this zone were not
+touched; never delete them in a rollback. Mail on `getstrengthgym.com` is at WPX, outside this.
 Never delete the certificate's validation CNAME as part of a rollback.
 
 ## Common problems
@@ -123,5 +125,7 @@ Never delete the certificate's validation CNAME as part of a rollback.
 - **No access keys.** Deploys use OIDC (ADR-008).
 - **No IDs in the repo**: no account ID, distribution ID, certificate ARN, CloudFront address
   or bucket name. Use placeholders.
-- Do not let `getstrengthgym.com` lapse or its WPX DNS be removed while the gym uses its
-  Google Workspace email.
+- **Never change or remove the zone's mail records** (MX, SPF, DKIM, DMARC, Google
+  verification) as part of a site change.
+- Do not let `getstrengthgym.com` lapse or its WPX DNS be removed until the gym confirms its
+  old mail is retired (project brief Q26).

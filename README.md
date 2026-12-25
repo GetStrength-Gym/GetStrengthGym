@@ -36,8 +36,8 @@ maintenance team, who change a file here and redeploy
 > [!NOTE]
 > **Status (December 2026): pre-launch.** The preview site is live and redeploys on merge.
 > The first production deploy ran on 2026-12-16 (ADR-010). The site launches on
-> getstrengthgym.co.nz with no DNS move (ADR-009), and the contact form is being removed in
-> favour of Instagram (GS-39). What's left is on the
+> getstrengthgym.co.nz with no DNS move (ADR-009), and enquiries go
+> through Instagram instead of a contact form (GS-39). What's left is on the
 > [roadmap](https://github.com/GetStrength-Gym/GetStrengthGym/wiki/Roadmap).
 
 ## Getting started
@@ -94,10 +94,10 @@ docker compose up --build -V                      # after pulling changes that a
 The [Checks](.github/workflows/checks.yml) workflow runs lint (no warnings allowed), the tests,
 a preview build and a production-mode build on a placeholder origin (`https://example.test`) on
 every pull request. After each build it runs `npm run check:seo` (robots.txt, sitemap, canonicals,
-one H1, a unique title, a description, `lang`, alt text and iframe titles on every page, and no
-preview-only text in a production build) and `npm run check:links` (every internal link and file
-resolves, and every event has its `.ics` file). Run both after a build with the same `SITE_ENV`
-and `SITE_URL` as the build.
+link previews, one H1, a unique title, a description, `lang`, alt text and iframe titles on every
+page, and no preview-only text in a production build) and `npm run check:links` (every internal
+link and file resolves, and every event has its `.ics` file). Run both after a build with the same
+`SITE_ENV` and `SITE_URL` as the build.
 
 Tests live next to the code they test and run with [Vitest](https://vitest.dev): unit tests as
 `*.test.mjs` files in Node, and component tests as `*.test.jsx` files in jsdom with
@@ -167,9 +167,10 @@ read it from a GitHub variable, then check the result with `npm run check:seo`.
 - AWS identifiers live in the repository's secrets and variables, never in files here.
 
 > [!WARNING]
-> The gym's email depends on getstrengthgym.com's DNS records at WPX. Nothing here
-> moves that domain; never let it lapse or its DNS be removed while the gym uses it. See
-> [HANDOVER.md](HANDOVER.md#watch-outs).
+> The gym's email is `info@getstrengthgym.co.nz`, and its mail records are in the Cloudflare
+> zone: never change them. The older mail on getstrengthgym.com depends on its DNS at WPX;
+> never let that domain lapse or its DNS be removed until the gym confirms that mail is
+> retired. See [HANDOVER.md](HANDOVER.md#watch-outs).
 
 Both diagrams are generated from [`docs/diagrams/architecture.py`](docs/diagrams/architecture.py)
 with the official AWS icons. The command to regenerate them is at the top of that file.

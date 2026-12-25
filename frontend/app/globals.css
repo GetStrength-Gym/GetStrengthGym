@@ -116,15 +116,16 @@ html { scroll-padding-top: 88px; }
 .eyebrow { display: flex; align-items: center; gap: 10px; margin-bottom: -12px; color: var(--color-red); font-size: 13px; font-weight: 700; line-height: 18px; letter-spacing: 0.08em; text-transform: uppercase; }
 .eyebrow::before { content: ""; flex: none; width: 24px; height: 3px; background: var(--color-red); }
 .gs-button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 14px 24px; border: 1px solid transparent; border-radius: 4px; font-size: 16px; font-weight: 600; line-height: 22px; text-align: center; transition: background-color 150ms, color 150ms, transform 160ms var(--motion-ease-out); }
-.gs-button > [aria-hidden="true"] { display: inline-block; transition: transform 200ms var(--motion-ease-out); }
+.gs-button > span[aria-hidden="true"] { display: inline-block; transition: transform 200ms var(--motion-ease-out); }
 /* Buttons press in slightly when clicked, and a trailing arrow nudges forward on hover. */
 @media (prefers-reduced-motion: no-preference) {
-  .gs-button:active:not(:disabled) { transform: scale(0.97); }
+  .gs-button:active { transform: scale(0.97); }
 }
 /* Only a real pointer hovers: on a phone, a tap would leave the arrow stuck forward. */
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  .gs-button:hover > [aria-hidden="true"] { transform: translateX(3px); }
+  .gs-button:hover > span[aria-hidden="true"] { transform: translateX(3px); }
 }
+.gs-button > svg { flex: none; width: 20px; height: 20px; margin-right: 10px; }
 .gs-button-primary { color: var(--color-white); background: var(--color-red); }
 .gs-button-primary:hover { background: var(--color-red-dark); }
 .gs-button-secondary { color: var(--color-charcoal); border-color: currentColor; background: var(--color-white); }
@@ -192,8 +193,8 @@ html { scroll-padding-top: 88px; }
 .hero-copy > p { max-width: 560px; }
 .hero-actions, .coach-actions { display: flex; flex-direction: column; gap: 12px; }
 /* On the dark hero the second button is an outline, so the red Join stays the loudest action. */
-.hero-actions .gs-button-secondary { color: var(--color-white); background: transparent; }
-.hero-actions .gs-button-secondary:hover { color: var(--color-charcoal); background: var(--color-white); }
+:is(.hero-actions, .footer-details) .gs-button-secondary { color: var(--color-white); background: transparent; }
+:is(.hero-actions, .footer-details) .gs-button-secondary:hover { color: var(--color-charcoal); background: var(--color-white); }
 .benefit-grid { display: grid; gap: 20px; }
 /* Benefit card: a small photo beside the title and description on phones, photo on top from 600px.
    The description is always shown; nothing waits for hover. */
@@ -223,6 +224,7 @@ html { scroll-padding-top: 88px; }
 .members { position: relative; padding-block: 48px; container-type: inline-size; overflow: hidden; }
 /* Side padding keeps the centred heading clear of the pause button in the top-right corner. */
 .members .section-heading { margin-bottom: 24px; padding-inline: 56px; text-align: center; }
+.members-more { margin-top: 24px; text-align: center; }
 .member-carousel { --member-gap: 16px; }
 .member-stage { position: relative; }
 .member-row { display: grid; justify-items: center; padding-block: 12px; }
@@ -345,14 +347,31 @@ html { scroll-padding-top: 88px; }
 .footer-details h2 { margin-bottom: 8px; font-size: 15px; font-weight: 600; line-height: 22px; }
 .footer-details p, .footer-details address { color: var(--color-footer-muted); font-style: normal; }
 .footer-contact-link { display: inline-flex; min-height: 44px; align-items: center; font-size: 15px; font-weight: 600; }
-.footer-contact-link:hover, .footer-socials a:hover, .footer-legal a:hover { text-decoration: underline; }
-.footer-socials { display: flex; gap: 16px; }
-.footer-socials a { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; font-size: 15px; }
-.social-icon { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 50%; transition: background-color 150ms, color 150ms; }
-.social-icon svg { width: 24px; height: 24px; }
-.footer-socials .social-icon:hover { color: var(--color-charcoal); background: var(--color-footer-text); }
+.footer-details .gs-button { margin-top: 12px; padding-inline: 18px; }
+.footer-contact-link:hover, .footer-legal a:hover { text-decoration: underline; }
 .footer-legal { display: flex; flex-direction: column; gap: 16px; font-size: 13px; font-weight: 600; line-height: 18px; color: var(--color-footer-muted); }
 .footer-legal a { display: inline-flex; min-height: 44px; align-items: center; }
+.footer-legal-links { display: flex; flex-wrap: wrap; align-items: center; column-gap: 24px; }
+
+/* Privacy and Terms: plain HTML from content/, styled by element. */
+.legal { max-width: 70ch; overflow-wrap: break-word; }
+.legal > * + * { margin-top: 16px; }
+.legal > h2 { margin-top: 48px; font-size: 24px; font-weight: 800; line-height: 30px; }
+.legal > h2:first-child { margin-top: 8px; }
+.legal > h3 { margin-top: 28px; font-size: 18px; font-weight: 700; line-height: 26px; }
+.legal > h2 + h3 { margin-top: 16px; }
+.legal ul, .legal ol { padding-left: 24px; }
+.legal ul { list-style: disc; }
+.legal ol { list-style: decimal; }
+.legal ol[type="a"] { list-style: lower-alpha; }
+.legal li + li, .legal li > ol { margin-top: 8px; }
+.legal a { color: var(--color-red); text-decoration: underline; text-underline-offset: 3px; }
+.legal a:hover { color: var(--color-red-dark); }
+/* Fixed columns: otherwise the email address in the table makes phones scroll sideways. */
+.legal table { width: 100%; table-layout: fixed; font-size: 14px; line-height: 20px; }
+.legal th, .legal td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--color-line); text-align: left; vertical-align: top; }
+.legal th { font-weight: 700; }
+.legal th:first-child { width: 28%; }
 .section-heading.page-title { font-size: 36px; line-height: 42px; }
 .bg-neutral .placeholder { background: var(--color-white); }
 .gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: 8px; }
@@ -369,17 +388,12 @@ html { scroll-padding-top: 88px; }
   .gallery-grid > :first-child, .gallery-grid > :last-child { aspect-ratio: auto; }
   .gallery-grid > :first-child { grid-row: span 2; }
 }
-/* Markup order is details, form, map: the phone order. Desktop puts the form on the left. */
 .contact-row { display: grid; align-items: start; gap: 32px; }
-.enquiry-form, .contact-map { display: flex; flex-direction: column; gap: 20px; }
-.details-actions { display: flex; flex-direction: column; gap: 12px; }
-.field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; line-height: 21px; }
-/* Grey, not --color-line: an input's only boundary needs 3:1 (visual-direction.md §2). */
-.field input, .field select, .field textarea { min-height: 48px; padding: 12px 14px; border: 1px solid var(--color-grey); border-radius: 4px; background: var(--color-white); font-size: 16px; font-weight: 400; }
-.field textarea { min-height: 140px; }
-.gs-button:disabled { opacity: 0.6; cursor: not-allowed; }
-.form-note { font-size: 13px; color: var(--color-grey); }
-.form-note a, .details-card a:not(.gs-button) { text-decoration: underline; }
+.contact-map { display: flex; flex-direction: column; gap: 20px; }
+.details-actions { display: flex; flex-direction: column; gap: 12px; margin-bottom: 8px; }
+/* Narrow sides keep "Message us on Instagram" on one line on a 360px phone. */
+.details-actions .gs-button { padding-inline: 12px; }
+.details-card a:not(.gs-button) { text-decoration: underline; }
 .details-card { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 24px; border: 1px solid var(--color-line); border-radius: 4px; }
 .details-card h2 { font-size: 22px; font-weight: 700; line-height: 33px; }
 .details-card dl { display: flex; flex-direction: column; gap: 12px; }
@@ -387,11 +401,6 @@ html { scroll-padding-top: 88px; }
 /* The phone and email are full-height tap targets, not 19px lines of text. */
 .details-card dd a { display: inline-flex; min-height: 44px; align-items: center; }
 .details-card address { font-style: normal; }
-.social-links { display: flex; gap: 12px; }
-/* Contact's social links name themselves ("Instagram"), so the icon is not left on its own under the map. */
-.social-link { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px 0 14px; border: 1px solid currentColor; border-radius: 999px; font-weight: 600; transition: background-color 150ms, color 150ms; }
-.social-link svg { width: 24px; height: 24px; }
-.social-link:hover { color: var(--color-white); background: var(--color-charcoal); }
 
 /* Events (/events/): list, month calendar and event details. On phones the list and calendar
    columns dissolve (display: contents) so filter → calendar → list stack in that order, and the
@@ -582,13 +591,10 @@ button.calendar-day:hover { background: var(--color-neutral); }
   .membership-cta .section-stack { align-items: center; text-align: center; }
   .membership-cta .gs-button { align-self: center; }
   .gallery-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .contact-row { grid-template-columns: minmax(0, 640fr) minmax(0, 560fr); grid-template-rows: auto 1fr; grid-template-areas: "form details" "form map"; gap: 32px 80px; }
-  .contact-row:not(:has(.enquiry-form)) { grid-template-rows: auto; grid-template-areas: "details map"; }
-  .enquiry-form { grid-area: form; }
-  .details-card { grid-area: details; }
-  .contact-map { grid-area: map; }
+  .contact-row { grid-template-columns: minmax(0, 640fr) minmax(0, 560fr); gap: 80px; }
   .details-actions { flex-direction: row; flex-wrap: wrap; }
-  .enquiry-form .gs-button, .details-card .gs-button { align-self: flex-start; }
+  .details-actions .gs-button { flex: 1 1 auto; }
+  .contact-map .gs-button { align-self: flex-start; }
   .site-footer { border-top: 2px solid var(--color-red); }
   .footer-inner { gap: 48px; padding-block: 48px 32px; }
   .footer-logo { width: 120px; }
@@ -598,7 +604,7 @@ button.calendar-day:hover { background: var(--color-neutral); }
   .footer-invitation nav { padding-left: 32px; border-left: 1px solid var(--color-footer-divider); }
   .footer-nav { display: flex; flex-direction: column; gap: 8px; }
   .footer-nav a { justify-content: flex-start; min-height: 48px; padding: 0; font-size: 28px; line-height: 36px; }
-  .footer-details { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; padding-block: 48px; }
+  .footer-details { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(max-content, 1fr); gap: 48px; padding-block: 48px; }
   .footer-legal { flex-direction: row; align-items: center; justify-content: space-between; }
   .page-hero::after { background: linear-gradient(90deg, rgb(13 11 9 / 0.9), rgb(13 11 9 / 0.78) 50%, rgb(13 11 9 / 0.2)); }
   .page-hero-inner { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 48px; padding-block: 72px 56px; }
