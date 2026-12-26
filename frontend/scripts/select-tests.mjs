@@ -39,8 +39,8 @@ const MAP = [
     path: /^(app\/(about|contact)\/|components\/(PageHero|SocialIcon|Placeholder)\.tsx)/ },
   { name: "events", specs: ["events", "pages"],
     path: /^(app\/events\/|components\/EventsCalendar\.tsx|lib\/events\.ts|content\/(events|events\.sample)\.json|scripts\/write-ics\.mjs)/ },
-  { name: "robots, sitemap, link preview photo or a static check", specs: [],
-    path: /^(app\/((robots|sitemap)\.ts|opengraph-image\.(jpg|alt\.txt))|scripts\/check-(seo|links)\.mjs)$/ },
+  { name: "robots, sitemap, link preview photo, site icon or a static check", specs: [],
+    path: /^(app\/((robots|sitemap)\.ts|opengraph-image\.(jpg|alt\.txt)|favicon\.ico|icon\.png)|scripts\/check-(seo|links)\.mjs)$/ },
 ];
 
 /** One changed file's rule: docs, full, or the end-to-end specs it needs. */

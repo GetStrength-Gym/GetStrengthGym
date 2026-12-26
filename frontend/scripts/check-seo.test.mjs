@@ -14,7 +14,8 @@ const pages = ['/', '/about/', '/events/', '/contact/'];
 const preview = url => '<meta property="og:title" content="Page"/><meta property="og:description" content="About it"/>'
   + `<meta property="og:url" content="${origin}${url}"/><meta property="og:image" content="${origin}/share.jpg?1"/>`
   + '<meta name="twitter:card" content="summary_large_image"/>';
-const head = url => `<title>GetStrength ${url}</title><meta name="description" content="About ${url}"/><link rel="canonical" href="${origin}${url}"/>${preview(url)}`;
+const icon = '<link rel="icon" href="/favicon.ico?1" sizes="48x48" type="image/x-icon"/>';
+const head = url => `<title>GetStrength ${url}</title><meta name="description" content="About ${url}"/><link rel="canonical" href="${origin}${url}"/>${icon}${preview(url)}`;
 const page = (url, body = '<h1>Heading</h1>') => `<html lang="en-NZ"><head>${head(url)}</head><body>${body}</body></html>`;
 const sitemap = urls => `<urlset>${urls.map(url => `<url><loc>${origin}${url}</loc></url>`).join('')}</urlset>`;
 const fixtures = [];
@@ -27,6 +28,7 @@ function build(files, extraEnv = {}) {
     'robots.txt': `User-Agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`,
     'sitemap.xml': sitemap(pages),
     'share.jpg': '',
+    'favicon.ico': '',
     '404/index.html': '<meta name="robots" content="noindex"/>', // Next marks 404s noindex; allowed
     '_not-found/index.html': '<meta name="robots" content="noindex"/>',
     ...Object.fromEntries(pages.map(url => [`${url.slice(1)}index.html`, page(url)])),
@@ -151,6 +153,26 @@ describe('scripts/check-seo.mjs', () => {
     const run = build({ 'share.jpg': null });
     assert.equal(run.status, 1);
     assert.match(run.stderr, /og:image .* is not in the build/);
+  });
+
+  // The site icon (GS-24).
+  test('a build with no favicon.ico fails, even if the pages link another icon', () => {
+    const run = build({ 'favicon.ico': null, 'icon.png': '', ...Object.fromEntries(pages.map(url =>
+      [`${url.slice(1)}index.html`, page(url).replace('/favicon.ico?1', '/icon.png?1')])) });
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /1 problem\(s\).*\n- favicon\.ico is missing/);
+  });
+
+  test('a page with no icon link fails', () => {
+    const run = build({ 'about/index.html': page('/about/').replace(icon, '') });
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /about\/index\.html: no icon link/);
+  });
+
+  test('an icon link to a file that is not in the build fails', () => {
+    const run = build({ 'about/index.html': page('/about/').replace('/favicon.ico?1', '/icon.png?1') });
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /about\/index\.html: icon \/icon\.png\?1 is not in the build/);
   });
 
   // Production mode: the good build passes, and a leftover preview URL is reported as one.

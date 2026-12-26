@@ -106,7 +106,7 @@ Run both checks with the same `SITE_ENV` and `SITE_URL` as the build.
 | Lint | Common mistakes. No warnings allowed. | `npm run lint` |
 | Unit tests | Content rules, event dates, the CloudFront function and the scripts | `npx vitest run --project unit` |
 | Component tests | Interactive parts such as the menu and the events calendar, in jsdom | `npx vitest run --project components` |
-| Build checks | `robots.txt`, the sitemap, link previews, page titles, headings, alt text and every internal link | `npm run check:seo` and `npm run check:links`, after a build |
+| Build checks | `robots.txt`, the sitemap, link previews, the site icon, page titles, headings, alt text and every internal link | `npm run check:seo` and `npm run check:links`, after a build |
 | End-to-end tests | The built site in Chromium, at phone (375 px) and desktop (1280 px) sizes, with accessibility checks | `npm run test:e2e`, after a production-mode build |
 
 Unit tests (`*.test.mjs`) and component tests (`*.test.jsx`) sit next to the code they test and

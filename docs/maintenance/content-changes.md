@@ -19,6 +19,7 @@ All commands run from the repo root, through Docker.
 | Sample prices for the preview site only | `frontend/content/prices.sample.json` |
 | Which photo or video fills each slot | `frontend/content/photos.json` |
 | Photo shown when a link is shared, and its alt text | `frontend/app/opengraph-image.jpg`; `frontend/app/opengraph-image.alt.txt` |
+| Site icon, on browser tabs and in Google results | `frontend/app/favicon.ico`; `frontend/app/icon.png` |
 | Events and competitions on `/events/` | `frontend/content/events.json` |
 | Sample events for the preview site only | `frontend/content/events.sample.json` |
 | Loader and validation | `frontend/lib/content.ts` |
@@ -131,6 +132,12 @@ The link preview photo, shown when someone shares a page, is a 1200×630 crop of
 that a rack half hides. It isn't a slot on the site, so it may repeat a photo.
 To change it, replace both files named in the table above and keep it under 300 KB.
 Every page shares it; the title and description are the page's own.
+
+The site icon is the shield from the gym's logo, on the header's charcoal. To change it, replace both
+files named in the table above and keep their names. `favicon.ico` holds 16, 32, 48 and 96 px versions
+with a narrow margin, so the shield is clear on a browser tab; `icon.png` is 512×512. Save the `.ico`
+sizes as PNGs with an alpha channel (RGBA), or the build fails. Browsers keep an old icon for a while,
+and Google shows a new one only after it visits the site again, which can take days or weeks.
 
 The hero video lives in `frontend/public/videos/`; keep it short, muted-friendly and about
 5 MB or less, with a matching still frame as its `poster`.
