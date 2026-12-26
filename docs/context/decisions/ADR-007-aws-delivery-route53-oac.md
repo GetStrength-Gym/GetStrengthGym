@@ -6,6 +6,9 @@
   **Note 2026-11-30:** the DNS and domain parts are superseded by ADR-009.
   **Note 2026-12-26:** the viewer-request function now normalises leading slashes and backslashes before it redirects.
   Both deployed copies (preview and production) must be updated by hand from `frontend/cloudfront/viewer-request.js`.
+  **Note 2026-12-27:** the code snapshot further down predates the 2026-12-26 change. That change was published by hand
+  before its PR was merged, a one-off exception agreed on GS-59. ADR-010's order still applies: review and merge, then
+  publish.
 - **Deciders:** Johnson Zhang (lead), with the development team
 - **Source:** the lead's deployment architecture, 2026-10-10 (Users → Route 53 → CloudFront →
   S3, with ACM). Extends `ADR-004-hosting-on-aws.md`, which said any AWS service beyond S3 and

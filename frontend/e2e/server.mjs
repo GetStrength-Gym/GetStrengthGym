@@ -25,7 +25,7 @@ const types = {
 // No prototype, so a name like __proto__ is an ordinary key. A value keeps any "=" after the first.
 function querystring(search) {
   const qs = Object.create(null);
-  for (const part of search.replace(/^\?/, "").split("&").filter(Boolean)) {
+  for (const part of search.split("&").filter(Boolean)) {
     const at = part.indexOf("=");
     const [name, value] = at === -1 ? [part, ""] : [part.slice(0, at), part.slice(at + 1)];
     const entry = { value };
@@ -42,9 +42,11 @@ function send(res, status, file, method) {
 }
 
 const server = http.createServer((req, res) => {
-  const url = new URL(req.url, "http://localhost");
+  // The raw path, as CloudFront passes it: new URL() would read //x/y as host x and path /y.
+  const at = req.url.indexOf("?");
+  const [uri, search] = at === -1 ? [req.url, ""] : [req.url.slice(0, at), req.url.slice(at + 1)];
   const result = context.handler({
-    request: { method: req.method, uri: url.pathname, querystring: querystring(url.search), headers: { host: { value: req.headers.host ?? "" } } },
+    request: { method: req.method, uri, querystring: querystring(search), headers: { host: { value: req.headers.host ?? "" } } },
   });
   if (result.statusCode) { // a redirect from the function
     res.writeHead(result.statusCode, { location: result.headers.location.value });
