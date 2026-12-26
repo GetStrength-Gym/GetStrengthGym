@@ -1,7 +1,8 @@
 # ADR-014: Test pyramid, change-based test selection and test gates on both deploys
 
-- **Status:** proposed, 2026-12-16. To be accepted after the first Deploy production run that
-  passes the full suite, as ADR-010 was accepted after its first run.
+- **Status:** accepted, 2026-12-26, decided by Johnson
+  (`docs/meetings/2026-12-26-adr-014-accepted.md` D1), after Deploy production run #3 passed the
+  full suite on `4e21ccf`. Proposed 2026-12-16.
 - **Date:** 2026-12-16
 - **Deciders:** Johnson Zhang (lead), with the development team
 - **Source:** GS-58; `docs/meetings/2026-12-16-test-pyramid-request.md`; Duet Bot's plan
@@ -10,10 +11,11 @@
 - **Answers 2026-12-16:** Q1 to Q4 were answered in the GS-58 build session
   (`docs/meetings/2026-12-16-test-pyramid-request.md`, D5 to D8). The text below follows them.
 - **Answers 2026-12-17:** Q5, Q6, Q8 and Q10, in the same session
-  (`docs/meetings/2026-12-17-test-pyramid-answers.md`, D1 to D4).
-- **Will supersede one sentence of ADR-010** once accepted: the rollback floor ("It must be
-  `b4d3f2a` … or later"), because Q3 was answered "raise it". ADR-008 and ADR-010 then get dated
-  notes. Neither is edited.
+  (`docs/meetings/2026-12-17-test-pyramid-answers.md`, D1 to D4). Johnson confirmed on
+  2026-12-26 that they are Johnson's.
+- **Supersedes one sentence of ADR-010:** the rollback floor ("It must be `b4d3f2a` … or later"),
+  because Q3 was answered "raise it". ADR-008 and ADR-010 have dated notes. Their decisions are
+  not edited.
 
 ## Context
 
@@ -122,7 +124,7 @@ environment and no secrets. `deploy` keeps its own build with the real `SITE_URL
 only in URLs derived from `SITE_URL`, which `deploy`'s `check:seo` checks. Costs: two builds per
 deploy (seconds each), and two Google Fonts fetches, so an outage can fail either (ADR-008).
 
-## Decision (proposed)
+## Decision
 
 **D1. Layers and tools.** Each behaviour is tested once, at the lowest layer that can see it.
 
@@ -186,9 +188,9 @@ Vitest runs, which is every site change (D3). Proposed start: 90% of lines and b
 Enforced at these numbers from PR 7, at Duet Bot's review on 2026-12-16; Q7 can still change them.
 
 **D9. Rollback floor.** Deploy production runs the tests of the SHA it deploys, and a SHA from
-before the full suite has none to run. Proposed: the floor moves from `b4d3f2a` to the first
-commit with the full suite, and `test` fails with a message naming it (Q3, answered
-2026-12-16).
+before the full suite has none to run. The floor moves from `b4d3f2a` to the first commit on
+`main` with the full suite, **`50d781b`** (the PR #66 merge), and `test` fails with a message
+naming it (Q3, answered 2026-12-16).
 
 **D10. Checks' push-to-main trigger is removed** once D5 is in place, because Deploy preview's
 `test` job then tests every site merge. The README's Checks badge changes with it (Q2,
@@ -228,7 +230,8 @@ excluded), and is reviewed before the next opens.
   the production run. Falling back to the full suite limits this, and Dependabot's weekly npm PRs
   and manual Deploy preview runs are full runs.
 - **Slower deploys.** The preview updates about 2 to 3 min after a merge instead of about 35 s.
-  Production asks for approval after up to 6 min instead of about 10 s.
+  Production asks for approval after up to 6 min instead of about 10 s. The first run took
+  6 min 29 s, 4 min 13 s of it one slow download of Ubuntu packages for Chromium.
 - **More outside services at deploy time.** Playwright's browser download joins npm and Google
   Fonts. An outage blocks a deploy until it is re-run, or until the manual fallback runs the
   suite on the host.

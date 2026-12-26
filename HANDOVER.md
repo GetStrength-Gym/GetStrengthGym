@@ -74,6 +74,12 @@ No store, checkout, member login, payments, booking or timetable is built here.
   steps in `docs/maintenance/domain-and-dns.md`.
 - **ADR-005 (accepted):** **Next.js with static export.** Lead's decision, taken against an
   Eleventy recommendation — the dissent is recorded in the ADR, not hidden.
+- **ADR-008 and ADR-010 (accepted):** the preview deploys itself on merge to `main`; the live site
+  deploys from a workflow that someone starts and a different reviewer approves. Steps in
+  `docs/maintenance/content-changes.md`.
+- **ADR-014 (accepted 2026-12-26):** pull requests and merges run the tests the change can affect,
+  and every production deploy runs the full suite before anyone is asked to approve. Production
+  cannot roll back past `50d781b`.
 
 **Still open — GS-13, don't guess:** whether a backend exists at all (none planned), the week-1 preview
 mechanism on AWS, and the ongoing content-update terms.
@@ -138,7 +144,7 @@ Constraints the build still has to satisfy:
 | `docs/requirements.md` | **Client-facing requirements + quote.** Single source of truth. |
 | `docs/context/project-brief.md` | Scope, constraints, third-party systems, open questions |
 | `docs/context/current-site-audit.md` | Technical audit of the old site — evidence behind the decisions |
-| `docs/context/decisions/` | ADR-001 to ADR-009 — read the index `README.md` there |
+| `docs/context/decisions/` | ADR-001 to ADR-014 — read the index `README.md` there |
 | `docs/maintenance/` | Change-request guide (client) and content-changes runbook (developers) — ADR-006 |
 | `docs/context/stakeholders.md` | Team and client roles |
 | `docs/pricing.md` | **Internal.** Market research, per-person split, effective rate. Do not share. |
