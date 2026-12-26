@@ -1,7 +1,7 @@
 # Project brief — GetStrength Gym website
 
-**Status (December 2026): live** at <https://getstrengthgym.co.nz>. The first production deploy ran on
-2026-12-16; the date of the DNS switch is TODO(confirm). The design scope was updated on 2026-10-28
+**Status (December 2026): live** at <https://getstrengthgym.co.nz>. DNS was switched on 2026-12-15 and
+the first production deploy ran on 2026-12-16. The design scope was updated on 2026-10-28
 and follows the GetStrength MVP Figma file: see `../meetings/2026-10-28-design-reconciliation.md`.
 Historical infrastructure/audit notes below are not a fresh live check.
 
@@ -156,6 +156,7 @@ contacts or account ownership without current-owner confirmation.
   WPX and that domain's DNS stay (same minutes, Q3).
 
 ## Changelog
+- 2026-12-26: Added the date of the DNS switch, 2026-12-15 (GS-33).
 - 2026-12-26: Q16, Q18, Q20 and Q21 resolved: Johnson reported that the gym has confirmed them. Q22
   settled: 14 days' notice on every plan. The gym's written confirmation is still to come.
 - 2026-12-26: The brief now says the site is live (first production deploy 2026-12-16) and has four
