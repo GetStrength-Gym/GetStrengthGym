@@ -93,11 +93,21 @@ docker compose up --build -V                      # after pulling changes that a
 
 The [Checks](.github/workflows/checks.yml) workflow runs lint (no warnings allowed), the tests,
 a preview build and a production-mode build on a placeholder origin (`https://example.test`) on
-every pull request. After each build it runs `npm run check:seo` (robots.txt, sitemap, canonicals,
-link previews, one H1, a unique title, a description, `lang`, alt text and iframe titles on every
-page, and no preview-only text in a production build) and `npm run check:links` (every internal
-link and file resolves, and every event has its `.ics` file). Run both after a build with the same
-`SITE_ENV` and `SITE_URL` as the build.
+every pull request. `frontend/scripts/select-tests.mjs` first chooses what the change needs:
+
+- a pull request that changes only documentation or tooling runs nothing and passes in seconds;
+- a site change runs lint, all unit and component tests, both builds and their checks, and the
+  end-to-end specs its files map to;
+- a shared file (packages, configs, workflows, test set-up) or any file the map doesn't know runs
+  everything.
+
+Its decision, and the rule each file matched, are in the job's summary.
+
+After each build, Checks runs `npm run check:seo` (robots.txt, sitemap, canonicals, link
+previews, one H1, a unique title, a description, `lang`, alt text and iframe titles on every page,
+and no preview-only text in a production build) and `npm run check:links` (every internal link and file
+resolves, and every event has its `.ics` file). Run both after a build with the same `SITE_ENV`
+and `SITE_URL` as the build.
 
 Tests live next to the code they test and run with [Vitest](https://vitest.dev): unit tests as
 `*.test.mjs` files in Node, and component tests as `*.test.jsx` files in jsdom with

@@ -9,7 +9,7 @@ inputs:
     description: SITE_URL for the preview build (the repository variable SITE_URL)
     required: true
   e2e:
-    description: Which end-to-end specs to run, "all" or "none"
+    description: Which end-to-end specs to run, "all", "none" or spec paths (e2e/events.spec.mjs ...), as scripts/select-tests.mjs writes them
     default: all
 
 runs:
@@ -80,7 +80,10 @@ runs:
       if: inputs.e2e != 'none'
       shell: bash
       working-directory: frontend
-      run: npm run test:e2e
+      env:
+        SPECS: ${{ inputs.e2e }}
+      run: |
+        if [ "$SPECS" = all ]; then npm run test:e2e; else npm run test:e2e -- $SPECS; fi
 
     # Vitest writes its own counts to the summary; this adds Playwright's, from the JSON report
     # that playwright.config.mjs writes in CI.
