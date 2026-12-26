@@ -107,4 +107,13 @@ describe('cloudfront/viewer-request.js', () => {
     assert.equal(www('/about', 'www.example.test', { x: { value: '1' } }), 'https://example.test/about?x=1');
     assert.equal(slash('/about', 'example.test', { x: { value: '1' } }), '/about/?x=1');
   });
+
+  test('leading slashes and backslashes are normalised to one slash', () => {
+    for (const uri of ['//example.com/x', '///example.com/x', '/\\example.com/x']) {
+      assert.equal(slash(uri), '/example.com/x/', uri);
+    }
+    assert.equal(slash('//example.com/x', undefined, { a: { value: '1' } }), '/example.com/x/?a=1');
+    assert.equal(www('//example.com/x', 'www.example.test'), 'https://example.test/example.com/x');
+    assert.equal(run('//').uri, '/index.html');
+  });
 });
