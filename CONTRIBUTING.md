@@ -5,8 +5,8 @@
 1. Branch from `main`. Name the branch after the Jira ticket, e.g.
    `feature/GS-19-about-contact-pages`, or `content/<short-description>` for a content change.
 2. Run lint, the tests and a build before you push. The commands are in the
-   [README](README.md#commands), and the Checks workflow runs the same three on your pull
-   request.
+   [README](README.md#commands). The Checks workflow runs them on your pull request, along with
+   any [other tests](README.md#testing) the change needs.
 3. Open a PR with the ticket key in the title. `main` needs one approval, and pushing new
    commits dismisses earlier approvals.
 4. A decision that is expensive to reverse gets an ADR: copy
