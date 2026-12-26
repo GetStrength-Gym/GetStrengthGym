@@ -7,8 +7,11 @@ of the DNS switch is TODO(confirm). Open work is tracked in Jira, project `GS`; 
 [roadmap](https://github.com/GetStrength-Gym/GetStrengthGym/wiki/Roadmap) is the plan up to the date
 at its top.
 
-**Some of what is live still needs the gym's confirmation:** brief Q16, Q18, Q20 and Q21, and Q22,
-where the terms and the prices give different cancellation notice.
+**Before the next production deploy**, the gym has to confirm in writing that every plan needs 14
+days' notice to cancel, and change the 30 days on its sign-up form for Flexible (brief Q22). Its
+approval of 2026-12-14 says 30 days, and so does the live site. The gym has confirmed the claims in
+brief Q16, Q18, Q20 and Q21 (reported by Johnson on 2026-12-26). Both are recorded in
+`docs/meetings/2026-12-26-gym-confirmations-and-cancellation-notice.md`.
 
 The design follows the GetStrength MVP Figma file and `docs/design/five-page-journey.md`. Decisions
 and evidence are in `docs/meetings/2026-10-28-design-reconciliation.md`. **The blog was
