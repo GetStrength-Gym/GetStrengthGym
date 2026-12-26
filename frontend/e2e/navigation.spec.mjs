@@ -1,4 +1,17 @@
+import http from "node:http";
 import { expect, site, test } from "./fixtures.mjs";
+
+// Sends the path exactly as given and does not follow redirects. new URL() and Playwright's
+// request client would rewrite a path that starts with // or /\ before sending it.
+function getRaw(baseURL, path) {
+  const { hostname, port } = new URL(baseURL);
+  return new Promise((resolve, reject) => {
+    http.get({ hostname, port, path }, res => {
+      res.resume();
+      resolve({ status: res.statusCode, location: res.headers.location });
+    }).on("error", reject);
+  });
+}
 
 test.describe("navigation", () => {
   test("the header links reach every page and mark it current", async ({ page, isMobile }) => {
@@ -67,6 +80,18 @@ test.describe("navigation", () => {
       await page.getByRole("contentinfo").getByRole("link", { name }).click();
       await expect(page).toHaveURL(href);
       await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    }
+  });
+
+  test("a path starting with extra slashes redirects within the site, not to another host", async ({ baseURL, isMobile }) => {
+    test.skip(isMobile, "no browser involved, so one project is enough");
+    for (const [path, location] of [
+      ["//example.com/x", "/example.com/x/"],
+      ["///example.com/x", "/example.com/x/"],
+      ["/\\example.com/x", "/example.com/x/"],
+      ["//example.com/x?a=1", "/example.com/x/?a=1"],
+    ]) {
+      expect.soft(await getRaw(baseURL, path), path).toEqual({ status: 301, location });
     }
   });
 });
