@@ -10,6 +10,11 @@
   fingerprinted assets get different `Cache-Control` headers; the bucket is still an exact
   mirror of the build. Dependabot is now configured (`.github/dependabot.yml`), and a Checks
   workflow runs lint, tests and a build on every pull request.
+- **Note 2026-12-26:** ADR-014 is accepted, so a `test` job now runs before `deploy`, and nothing
+  uploads unless the tests the merge needs pass. Lines below that call review the only gate are
+  history. `id-token: write` is now granted to the `deploy` job only; `test` cannot sign in to
+  AWS. A change to `.github/actions/test-suite/` also starts a run. The trigger on merge, the
+  role, its trust policy and the rule against a GitHub `environment:` are unchanged.
 
 ## Context
 ADR-007 makes deploys manual: build, upload `frontend/out/` to S3, invalidate CloudFront. Every

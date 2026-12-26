@@ -20,6 +20,11 @@
   so the sign-in and permissions are tested
   (`docs/meetings/2026-12-16-production-deploy-followups.md` D2). Lines below that put the first
   run in the future, or say production serves only a placeholder page, are history.
+- **Note 2026-12-26:** ADR-014 is accepted and changes two things here. A `test` job runs the full
+  suite on the exact commit between `verify` and the approval, with no environment and no AWS
+  access. The **rollback floor** under "Rollback" below, `b4d3f2a`, is superseded: it is now
+  **`50d781b`** (the PR #66 merge), the first commit on `main` with the test suite. The approval,
+  the role, the "preview only" guard and the upload are unchanged.
 
 ## Context
 The preview has deployed automatically since ADR-008. The live site has a production bucket

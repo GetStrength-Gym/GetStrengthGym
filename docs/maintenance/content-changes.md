@@ -296,9 +296,9 @@ third run cancels the second: check the **Actions** tab before starting another.
 
 **Roll back:** run the workflow again with the full SHA of the last good commit. It must have the
 test suite (`.github/actions/test-suite`, added by GS-58), because the test job runs that commit's
-own tests. For an older commit the job fails and names the first commit on `main` that has the
-suite (ADR-014; this replaces ADR-010's floor, `b4d3f2a`). Then revert the bad change on `main`,
-or the next deploy brings it back.
+own tests. The oldest commit that has it is `50d781b` (the PR #66 merge); for anything older the
+job fails and names that commit (ADR-014; this replaces ADR-010's floor, `b4d3f2a`). Then revert
+the bad change on `main`, or the next deploy brings it back.
 
 ### Live site: manual fallback
 
@@ -307,8 +307,8 @@ or the next deploy brings it back.
 - **Only Desmond and Johnson may run it.** Post on GS-43 before starting, and again once the launch
   checks pass.
 - **Only deploy a commit that has already deployed to preview** (a green **Deploy preview** run
-  for that commit), and nothing older than the rollback floor (the first commit on `main` with
-  `.github/actions/test-suite`, ADR-014).
+  for that commit), and nothing older than the rollback floor, `50d781b` (the first commit on
+  `main` with `.github/actions/test-suite`, ADR-014).
 - **A production build fails while `confirmedWithClient` is `null`.** Prices were confirmed
   2026-12-14 (GS-46).
 - Sign in with IAM Identity Center (SSO), never access keys. The profile is
