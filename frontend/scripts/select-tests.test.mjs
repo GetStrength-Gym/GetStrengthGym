@@ -55,6 +55,7 @@ describe('scripts/select-tests.mjs rules', () => {
     ['frontend/scripts/write-ics.mjs', 'e2e/events.spec.mjs e2e/pages.spec.mjs'],
     ['frontend/app/robots.ts', 'none'], ['frontend/scripts/check-seo.mjs', 'none'],
     ['frontend/app/opengraph-image.jpg', 'none'], ['frontend/app/opengraph-image.alt.txt', 'none'],
+    ['frontend/app/favicon.ico', 'none'], ['frontend/app/icon.png', 'none'],
     ['frontend/components/EventsCalendar.test.jsx', 'none'], ['frontend/lib/events.test.mjs', 'none'],
     ['frontend/e2e/events.spec.mjs', 'e2e/events.spec.mjs'],
   ])('%s runs the static checks, all of Vitest and end-to-end: %s', (file, specs) => {
