@@ -1,11 +1,11 @@
-# Lint, tests, a preview build and a production-mode build on every pull request and on main.
+# Lint, tests, a preview build and a production-mode build on every pull request.
 # No AWS access: this workflow only reads the repo.
+# Merges to main are tested by Deploy preview's test job, before it uploads (ADR-014), so this
+# workflow no longer runs on push.
 name: Checks
 
 on:
   pull_request:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
