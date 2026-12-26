@@ -2,8 +2,8 @@
 
 ## Project
 The static website for GetStrength Gym, Penrose, Auckland. **Status (December 2026): live** at
-<https://getstrengthgym.co.nz>. The first production deploy ran on 2026-12-16; the date of the DNS
-switch is TODO(confirm). Open work is tracked in Jira, project `GS`. A merge to `main` deploys the
+<https://getstrengthgym.co.nz>. DNS was switched on 2026-12-15 and the first production deploy ran on
+2026-12-16. Open work is tracked in Jira, project `GS`. A merge to `main` deploys the
 preview only; someone starts a live deploy by hand, and a different person approves it (ADR-010).
 The old WordPress site was lost (no admin or hosting access) and abandoned, not migrated.
 **Scope, price and stack are agreed** (ADR-003/004/005/007). Dependabot security updates are on.

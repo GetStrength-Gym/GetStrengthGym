@@ -67,9 +67,10 @@ curl -sI https://<preview-distribution-domain>/     # still 200
 
 ## Launch: `getstrengthgym.co.nz` and `www`
 
-Done. The first production deploy ran on 2026-12-16, and Desmond's checks that day record the bare
-domain and `www` serving the production site (GS-36, GS-43). The date of the DNS switch (step 3) is
-TODO(confirm). Production deploys are a deliberate step, never a side effect of a merge.
+Done. The DNS switch (step 3) was on 2026-12-15 at 12:46, Auckland time: Cloudflare shows both
+records created then (read on 2026-12-26, GS-33). The first production deploy ran on 2026-12-16, and
+Desmond's checks that day record the bare domain and `www` serving the production site (GS-36,
+GS-43). Production deploys are a deliberate step, never a side effect of a merge.
 
 The steps are kept as the record of the set-up. Run the checks below after every production deploy,
 and after any change to DNS or to the CloudFront Function.

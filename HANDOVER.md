@@ -2,14 +2,14 @@
 
 **Status (December 2026): live** at <https://getstrengthgym.co.nz>. The first production deploy ran
 on 2026-12-16 (commit `2a08c83`) and the second on 2026-12-25 (commit `0d5b938`). Desmond's checks
-of 2026-12-16 record the bare domain and `www` serving the production site (GS-36, GS-43). The date
-of the DNS switch is TODO(confirm). Open work is tracked in Jira, project `GS`; the
+of 2026-12-16 record the bare domain and `www` serving the production site (GS-36, GS-43). DNS was
+switched on 2026-12-15, Auckland time (GS-33). Open work is tracked in Jira, project `GS`; the
 [roadmap](https://github.com/GetStrength-Gym/GetStrengthGym/wiki/Roadmap) is the plan up to the date
 at its top.
 
 **Before the next production deploy**, the gym has to confirm in writing that every plan needs 14
-days' notice to cancel, and change the 30 days on its sign-up form for Flexible (brief Q22). Its
-approval of 2026-12-14 says 30 days, and so does the live site. The gym has confirmed the claims in
+days' notice to cancel, and change the 30 days on its sign-up form for Flexible (GS-60, brief Q22).
+Its approval of 2026-12-14 says 30 days, and so does the live site. The gym has confirmed the claims in
 brief Q16, Q18, Q20 and Q21 (reported by Johnson on 2026-12-26). Both are recorded in
 `docs/meetings/2026-12-26-gym-confirmations-and-cancellation-notice.md`.
 
@@ -107,8 +107,8 @@ privately, `docs/meetings/2026-12-15-production-deploy-decisions.md`). Whether a
 figure was agreed is TODO(confirm). **Prices confirmed 2026-12-14** (GS-46), now in
 `frontend/content/prices.json`.
 
-⚠️ **Open:** Johnson will update `docs/requirements.md` and the client's Google Doc (GS-50,
-2026-12-16).
+⚠️ **Open:** Johnson will update `docs/requirements.md` and the client's Google Doc (GS-30;
+Johnson said so on GS-50, 2026-12-16).
 
 ⚠️ **Still owed:** the client's agreement to the **$110 guide change** is not recorded.
 Re-upload the Google Doc and get a yes on it. **Silence is not agreement.** Also still
