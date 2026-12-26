@@ -138,11 +138,13 @@ contacts or account ownership without current-owner confirmation.
   minutes, D1).
 - **Q21 (resolved 2026-12-26):** the biographies of Raynan Mishra and Joe Mundey are confirmed as
   shown on the site (reported by Johnson, Q16's minutes, D1).
-- **Q22** Cancellation notice. **Settled for the 12-month plans on 2026-12-26:** 14 days' notice,
-  plus an early cancellation fee in the first 12 months (Johnson, Q16's minutes, D2). Home had said
-  30 days. Two points are open. Flexible, which has no minimum term, is 30 days on Home and on the
-  sign-up form but 14 in the terms (needs: Johnson). And the terms let a member inside the 12 months
-  leave with immediate effect once the fee is paid, without the 14 days (needs: client).
+- **Q22** Cancellation notice. **Settled 2026-12-26:** 14 days on every plan, as in the gym's
+  terms, plus an early cancellation fee in the first 12 months on the three 12-month plans (Johnson,
+  Q16's minutes, D2, D3). Home had said 30 days. **Before the next production deploy**, the gym
+  confirms this in writing, because its approval of 2026-12-14 says 30 days, and changes Flexible's
+  notice on its sign-up form, which also said 30 when last read on 2026-12-15 (same minutes, A1, A2).
+  One point is open: the terms let a member inside the 12 months leave with immediate effect once
+  the fee is paid, without the 14 days (needs: client).
 - **Q23** Google reviews as testimonials (GS-47) — does each reviewer agree to their name and words
   being shown, and has any of them worked at the gym? The slides stay preview-only until then
   (`docs/meetings/2026-12-18-google-reviews.md` Q1, Q2). Needs: client.
@@ -155,7 +157,7 @@ contacts or account ownership without current-owner confirmation.
 
 ## Changelog
 - 2026-12-26: Q16, Q18, Q20 and Q21 resolved: Johnson reported that the gym has confirmed them. Q22
-  settled for the 12-month plans (14 days' notice), open for Flexible.
+  settled: 14 days' notice on every plan. The gym's written confirmation is still to come.
 - 2026-12-26: The brief now says the site is live (first production deploy 2026-12-16) and has four
   menu pages. Q16, Q18, Q20, Q21 and Q22 stay open; what they ask about is on the live site.
 - 2026-12-18 — Q23 added: Google reviews fill the preview's testimonial slides until the reviewers agree.
