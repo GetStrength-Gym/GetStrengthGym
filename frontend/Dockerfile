@@ -1,4 +1,6 @@
 FROM node:22-alpine
+# npm test runs git (scripts/select-tests.test.mjs), and Alpine doesn't include it.
+RUN apk add --no-cache git
 WORKDIR /app
 RUN chown node:node /app
 USER node
