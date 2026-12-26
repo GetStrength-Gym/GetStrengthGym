@@ -3,7 +3,7 @@
 How the site's domain, DNS and certificate are set up and checked. Why it works this way:
 ADR-009 (domain and DNS at Cloudflare) and ADR-007 (CloudFront, OAC, the function).
 
-The site launches on **`getstrengthgym.co.nz`**. The bare domain is canonical and `www`
+The live site is **`getstrengthgym.co.nz`**. The bare domain is canonical and `www`
 returns 301 to it. The gym's official address is `info@getstrengthgym.co.nz`, on Google
 Workspace, with its mail records in this zone (confirmed 2026-12-17). Its older mail is Google Workspace on
 `getstrengthgym.com`, whose DNS is at WPX; nothing here touches it. (Corrected 2026-12-15: this
@@ -67,7 +67,12 @@ curl -sI https://<preview-distribution-domain>/     # still 200
 
 ## Launch: `getstrengthgym.co.nz` and `www`
 
-Not done yet. Production deploys are a deliberate step, never a side effect of a merge.
+Done. The first production deploy ran on 2026-12-16, and Desmond's checks that day record the bare
+domain and `www` serving the production site (GS-36, GS-43). The date of the DNS switch (step 3) is
+TODO(confirm). Production deploys are a deliberate step, never a side effect of a merge.
+
+The steps are kept as the record of the set-up. Run the checks below after every production deploy,
+and after any change to DNS or to the CloudFront Function.
 
 1. **GS-43** (Johnson): build the production bucket and distribution as ADR-010 sets out:
    private bucket, OAC, production's own copy of the CloudFront Function, 403 → `/404.html`,
@@ -93,7 +98,7 @@ curl -sI https://www.getstrengthgym.co.nz/          # 301, location: https://get
 curl -sI https://getstrengthgym.co.nz/about         # 301, location: /about/
 curl -s https://getstrengthgym.co.nz/robots.txt     # Allow: / and Sitemap: https://getstrengthgym.co.nz/sitemap.xml
 curl -s https://getstrengthgym.co.nz/sitemap.xml    # every <loc> starts https://getstrengthgym.co.nz/, none has preview.
-# Query strings survive both redirects. Run at launch: the preview has no www name.
+# Query strings survive both redirects. The preview can't show the first: it has no www name.
 curl -sI 'https://www.getstrengthgym.co.nz/?q=a%20b'          # 301, location exactly: https://getstrengthgym.co.nz/?q=a%20b (still %20, not a space or +)
 curl -sI 'https://getstrengthgym.co.nz/contact?utm_source=flyer' # 301, location: /contact/?utm_source=flyer
 dig +short MX getstrengthgym.co.nz                  # still smtp.google.com. (mail untouched)
@@ -102,6 +107,9 @@ curl -sI https://preview.getstrengthgym.co.nz/      # preview still 200, still n
 ```
 
 ## Rollback
+
+**The site is live, so this takes it off its domain.** Use it only to undo a DNS change. To undo a
+bad deploy, use **Roll back** in `docs/maintenance/content-changes.md` instead.
 
 Delete the records you added at Cloudflare. The distributions keep working on their
 CloudFront addresses. The gym's mail is unaffected as long as its records in this zone were not

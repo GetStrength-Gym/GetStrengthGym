@@ -12,7 +12,7 @@ New here? Read [HANDOVER.md](../HANDOVER.md) first, then the [requirements](requ
 | [Project brief](context/project-brief.md) | Scope, constraints and the open questions still waiting on the gym |
 | [Stakeholders](context/stakeholders.md) | Who is on the team and who decides for the client |
 | [Glossary](context/glossary.md) | Project and gym terms |
-| [Roadmap](https://github.com/GetStrength-Gym/GetStrengthGym/wiki/Roadmap) (wiki) | What's done, what's next |
+| [Roadmap](https://github.com/GetStrength-Gym/GetStrengthGym/wiki/Roadmap) (wiki) | The plan up to the date at its top. Jira has the current work. |
 
 ## Why it's built this way
 
@@ -36,7 +36,7 @@ New here? Read [HANDOVER.md](../HANDOVER.md) first, then the [requirements](requ
 | Document | What it covers |
 |---|---|
 | [Design overview](design/README.md) | Direction, brand tokens and the Figma files |
-| [Page journey](design/five-page-journey.md) | The current three-page design. The filename is older than the scope. |
+| [Page journey](design/five-page-journey.md) | The current four-page design. The filename is older than the scope. |
 | [Visual direction](design/visual-direction.md) | Colour, type, components and contrast checks |
 
 ## History

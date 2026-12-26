@@ -7,7 +7,7 @@ GetStrength MVP and confirmed decisions; see `../meetings/2026-10-28-design-reco
 
 | Document | What it is |
 |---|---|
-| [`five-page-journey.md`](five-page-journey.md) | **Current three-page design.** Home serves as The Gym; nav is Home, About Us, Contact (blog removed per the 2026-10-18 meeting). Covers memberships, joining, content gates and intentional deviations from Figma. Existing filename retained for implementation references. |
+| [`five-page-journey.md`](five-page-journey.md) | **Current four-page design.** Home serves as The Gym; nav is Home, About Us, Events, Contact (blog removed per the 2026-10-18 meeting). Covers memberships, joining, content gates and intentional deviations from Figma. Existing filename retained for implementation references. |
 | [`visual-direction.md`](visual-direction.md) | The look and feel from the Figma file: colour and type tokens, contrast checks, components, and what to show and ask at the week-2 review. GS-14. |
 
 ## Direction

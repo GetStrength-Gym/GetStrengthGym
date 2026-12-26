@@ -1,19 +1,24 @@
 # Handover — GetStrength Gym website
 
-**Design reconciliation as at 2026-10-28.** Use the user's GetStrength MVP and
-`docs/design/five-page-journey.md`. Decisions and evidence are in
-`docs/meetings/2026-10-28-design-reconciliation.md`. Home serves as The Gym; nav is Home,
-About Us, Events, Contact. Keep testimonial placeholders (written quotes are coming from the client, 2026-11-16) and no Facebook. **The blog was
+**Status (December 2026): live** at <https://getstrengthgym.co.nz>. The first production deploy ran
+on 2026-12-16 (commit `2a08c83`) and the second on 2026-12-25 (commit `0d5b938`). Desmond's checks
+of 2026-12-16 record the bare domain and `www` serving the production site (GS-36, GS-43). The date
+of the DNS switch is TODO(confirm). Open work is tracked in Jira, project `GS`; the
+[roadmap](https://github.com/GetStrength-Gym/GetStrengthGym/wiki/Roadmap) is the plan up to the date
+at its top.
+
+**Some of what is live still needs the gym's confirmation:** brief Q16, Q18, Q20 and Q21, and Q22,
+where the terms and the prices give different cancellation notice.
+
+The design follows the GetStrength MVP Figma file and `docs/design/five-page-journey.md`. Decisions
+and evidence are in `docs/meetings/2026-10-28-design-reconciliation.md`. **The blog was
 removed on 2026-11-01** per `docs/meetings/2026-10-18-website-launch-feature-review.md`;
 its replacement is the events calendar page at `/events/` (brief Q14, built 2026-11-14), which
 the client asked for. The maintenance team fills `frontend/content/events.json` by hand from
 the APA calendar (brief Q17); preview builds show sample events. **The client's Google Doc copy
 of `docs/requirements.md` needs re-uploading** with the 2026-11-15 events wording and the 2026-11-16 client-meeting changes. Joe/gym-only is confirmed by Johnson's 2026-10-26 approval on PR #7.
 
-**Status at 2026-11-12:** Home, About Us and Contact are built (GS-15, GS-19), and the preview
-deploys itself on merge to `main` (ADR-008). What's left is on the
-[roadmap](https://github.com/GetStrength-Gym/GetStrengthGym/wiki/Roadmap). Remaining
-infrastructure and commercial notes below are historical planning, not a fresh
+Remaining infrastructure and commercial notes below are historical planning, not a fresh
 operational-status check.
 
 ## Where the project stands
@@ -32,16 +37,18 @@ operational-status check.
 | Status | Quote accepted verbally; signature not yet obtained |
 
 ## What we're building
-Three primary pages: Home, About Us, Contact. Home includes gym/location information,
-four membership cards and a day-pass block, followed by the existing Join CTA; no separate
-Gym page or per-plan buttons. Header/footer Join actions remain. Prices and terms were
-confirmed on 2026-12-14 (GS-46). Testimonials will be written quotes from the client; preview placeholders stay until supplied.
+The menu has four pages: Home (also The Gym page), About Us, Events and Contact. The footer links to
+`/privacy/` and `/terms/` (GS-44). Home includes gym/location information, four membership cards and
+a day-pass block; there is no separate Gym page and no per-plan button, and every Join button goes
+to Debit Success. Prices and terms were confirmed on 2026-12-14 (GS-46). Testimonials are quotes from
+the gym's Google reviews, on the preview only until the reviewers agree (GS-47, brief Q23).
 There is no blog; the events calendar page at `/events/` replaces it (brief Q14). Interim photos
 and a drone video from the client's 2026-11-09 album run through Home and About (GS-23).
 
 The site is gym-only: no merch, harness, Record Board or Amazon links. Instagram is
 `https://www.instagram.com/getstrengthgym/` and takes enquiries in place of a contact form (GS-39); Facebook is removed and YouTube requires a
-confirmed current-gym destination. Maintenance-team content changes, domain set-up on getstrengthgym.co.nz (ADR-009), client change-request guide and developer handover remain.
+confirmed current-gym destination. Domain set-up on getstrengthgym.co.nz (ADR-009) is done.
+Maintenance-team content changes, the client change-request guide and the developer handover remain.
 No store, checkout, member login, payments, booking or timetable is built here.
 
 ## Remaining content/access confirmations
@@ -50,7 +57,7 @@ No store, checkout, member login, payments, booking or timetable is built here.
    <https://oc.debitsuccess.com/DirectEntry/DirectDebitRequest/Form?brandtemplateid=9adb8b79-828d-4c8b-af23-7b7d6b5cabde>
    Verified live the same day — GetStrength's own Debitsuccess form. **Its banner image is
    broken ("Banner Image Missing") — tell the client**, this is the page every join button
-   will point at. Google Doc still needs the re-upload.
+   points at. Google Doc still needs the re-upload.
 2. **Members' login URL** — still unknown, or confirm there isn't one.
 3. ~~**Logo**~~ **received 2026-10-09** — a full logo suite (primary, secondary, icon, word
    mark) plus a brand PDF, in a Drive folder shared by the client: (link held by Johnson — not in the public repo)
@@ -69,8 +76,8 @@ No store, checkout, member login, payments, booking or timetable is built here.
   only. Replaces ADR-002's Netlify hosting and Netlify Forms.
 - **ADR-007 (accepted 2026-10-10):** ACM cert, private S3 + OAC + a CloudFront
   Function for `/x/` → `/x/index.html`. Its Route 53 DNS part is superseded by ADR-009.
-- **ADR-009 (accepted 2026-11-30):** the site launches on `getstrengthgym.co.nz`, DNS at
-  Cloudflare, every record DNS only. The preview already runs at `preview.getstrengthgym.co.nz`;
+- **ADR-009 (accepted 2026-11-30):** the live site is `getstrengthgym.co.nz` and the preview is
+  `preview.getstrengthgym.co.nz`. DNS is at Cloudflare, every record DNS only;
   steps in `docs/maintenance/domain-and-dns.md`.
 - **ADR-005 (accepted):** **Next.js with static export.** Lead's decision, taken against an
   Eleventy recommendation — the dissent is recorded in the ADR, not hidden.
@@ -81,8 +88,8 @@ No store, checkout, member login, payments, booking or timetable is built here.
   and every production deploy runs the full suite before anyone is asked to approve. Production
   cannot roll back past `50d781b`.
 
-**Still open — GS-13, don't guess:** whether a backend exists at all (none planned), the week-1 preview
-mechanism on AWS, and the ongoing content-update terms.
+**Still open, don't guess:** the ongoing content-update terms (GS-22, brief Q6). The other two GS-13
+questions are settled: there is no backend (GS-26), and the preview deploys itself on merge (ADR-008).
 
 ✅ **Both wrong promises are now fixed in `docs/requirements.md` (2026-10-05):**
 - Running costs now say a **small monthly AWS bill on GetStrength's own account**, and say
@@ -123,7 +130,7 @@ Constraints the build still has to satisfy:
 - **The official address is `info@getstrengthgym.co.nz`**, on Google Workspace, with its mail
   records in the Cloudflare zone; the site shows it (confirmed 2026-12-17,
   `docs/meetings/2026-12-17-email-address-confirmed.md`). Never change those records.
-- **The site launches on getstrengthgym.co.nz**, not getstrength.com (decided by Johnson, GS-27,
+- **The site is on getstrengthgym.co.nz**, not getstrength.com (decided by Johnson, GS-27,
   2026-11-19; ADR-009). Q10 in the brief. Client sign-off minutes TODO(confirm).
 - **The quote's email line.** For the address and its mail records, see the official-address
   bullet above. The quote line "Moving getstrength.com across, keeping your email working" in

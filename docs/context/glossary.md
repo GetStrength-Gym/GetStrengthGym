@@ -7,9 +7,9 @@ Add a row the first time a term appears in minutes.
 |------|-------|
 | ADR | Architecture Decision Record: one file per significant decision, in `docs/context/decisions/`. |
 | Preview build | Any build without `SITE_ENV=production`. Shows labelled placeholders, and sample prices until the gym has confirmed the real ones. Never goes to the live site. |
-| Production build | A build with `SITE_ENV=production`. Shows only confirmed content, and fails until the prices are confirmed. |
+| Production build | A build with `SITE_ENV=production`. Leaves out sample events, member reviews and labelled placeholders, and fails while the prices have no confirmation date. It doesn't prove the gym confirmed everything else it shows: see the project brief's open questions. |
 | Preview site | The copy of the site that deploys automatically on every merge to `main` (ADR-008). Its public address is `preview.` plus the domain, with a `noindex` header so search engines skip it. It is not password protected (ADR-009). |
-| Live site | The public site on the gym's domain. Not launched yet. |
+| Live site | The public site at `getstrengthgym.co.nz`. The first production deploy ran on 2026-12-16. A merge never changes it: someone starts each deploy by hand, and a different person approves it (ADR-010). |
 | `confirmedWithClient` | The date in `prices.json` on which the gym confirmed the prices. `null` blocks a production build. |
 | `TODO(confirm)` | A fact we don't have from the gym in writing yet. Never replace it with a guess. |
 | Debit Success | The gym's membership signup and billing provider. Every Join button links to its form. |
