@@ -12,7 +12,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    "cloudfront/viewer-request.js", // CloudFront calls handler() by name; kept identical to ADR-007 and the live function
+    "cloudfront/viewer-request.js", // CloudFront calls handler() by name; keep identical to the live function (ADR-007 has the original, see its 2026-12-26 note)
   ]),
 ]);
 

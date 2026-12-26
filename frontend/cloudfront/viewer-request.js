@@ -1,6 +1,6 @@
 function handler(event) {
   var request = event.request;
-  var uri = request.uri;
+  var uri = request.uri.replace(/^[\/\\]+/, '/'); // normalise leading slashes and backslashes: //x -> /x
   var host = request.headers.host && request.headers.host.value;
   if (host && host.toLowerCase().indexOf('www.') === 0) {  // www.x/p -> 301 https://x/p
     return { statusCode: 301, statusDescription: 'Moved Permanently',
