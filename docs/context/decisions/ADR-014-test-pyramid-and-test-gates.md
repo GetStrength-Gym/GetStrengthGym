@@ -10,6 +10,8 @@
   `a14551a`). Related: GS-57 (Desmond), ADR-007, ADR-008, ADR-010.
 - **Answers 2026-12-16:** Q1 to Q4 were answered in the GS-58 build session
   (`docs/meetings/2026-12-16-test-pyramid-request.md`, D5 to D8). The text below follows them.
+  Johnson confirmed on 2026-12-26 that they are Johnson's
+  (`docs/meetings/2026-12-26-test-pyramid-first-answers.md`).
 - **Answers 2026-12-17:** Q5, Q6, Q8 and Q10, in the same session
   (`docs/meetings/2026-12-17-test-pyramid-answers.md`, D1 to D4). Johnson confirmed on
   2026-12-26 that they are Johnson's.
