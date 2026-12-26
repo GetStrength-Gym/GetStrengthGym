@@ -32,7 +32,7 @@ The build mode comes from the `SITE_ENV` environment variable.
 | Prices | `prices.json` once `confirmedWithClient` has a date; until then `prices.sample.json`, labelled "Unconfirmed prices and terms — preview only" | `prices.json` |
 | Events | `events.sample.json`, labelled "Sample events — preview only" | `events.json` |
 | Unconfirmed content (email, staffed hours) | labelled placeholders | left out |
-| Launch check | — | build **fails** if `confirmedWithClient` is `null` |
+| Price check | none | build **fails** if `confirmedWithClient` is `null` |
 
 **Anything other than `SITE_ENV=production` counts as preview**, including a plain
 `npm run build`. Never upload a build made without `SITE_ENV=production` to the live site,
@@ -55,7 +55,8 @@ the client sent. Don't fill gaps; ask them.
 3. Don't rename a plan's `id`. Plan names come from the client's sign-up form (GS-8), so
    change a `name` only if the client has changed it there too. They were last lined up with the
    form on 2026-12-16 (`docs/meetings/2026-12-16-plan-names-match-form.md`).
-4. Update `confirmedWithClient` to the date the client confirmed the new price (next section).
+4. Update `confirmedWithClient` to the date the client confirmed the new price
+   ([Confirm prices with the gym](#confirm-prices-with-the-gym)).
 5. Each plan's `details` is a list of display lines for billing, minimum term, fees and
    inclusions. Keep facts in this file rather than in the card component. `dayPass` and
    `weeklyPass` each hold a positive `price` (or `null`) and `howToBuy` text (or `null`).
@@ -88,7 +89,8 @@ agree (`docs/meetings/2026-12-18-google-reviews.md`); `frontend/app/page.tsx` ho
 `home.reviewsUrl` is the "Read all our Google reviews" link under them. Copy it whole from the
 Reviews tab on Google Maps and open it to check: a shortened one opens a blank place.
 The map on Home and Contact is a Google Maps embed built from `name` and `address`. The supplied Figma logo is stored locally in
-`frontend/public/images/brand/`; confirm current-owner usage rights before launch.
+`frontend/public/images/brand/` and is on the live site; the current owner's right to use it is still
+TODO(confirm).
 
 ## Update the privacy policy or the terms
 
@@ -172,18 +174,23 @@ ones whenever the list gets long.
 - Each event's "Add to calendar" file (`public/events/<id>.ics`) is written automatically before
   `npm run dev` and `npm run build` by `frontend/scripts/write-ics.mjs`. Don't edit or commit them.
 
-## Confirm prices before launch
+## Confirm prices with the gym
 
-Production builds fail until `confirmedWithClient` in `prices.json` is a date:
+The gym confirmed the current prices on 2026-12-14 (GS-46). Every price change needs its own
+confirmation **in writing** before it goes live. Once you have it, enter the new prices and set
+`"confirmedWithClient": "YYYY-MM-DD"` to the date they confirmed. Never set the date just to get
+a build through. Keep the client's written confirmation with the project records, **not in this
+repo**, which is public.
+
+The build's price check (the launch check in ADR-006) stops a production build only while
+`confirmedWithClient` in `prices.json` is `null`:
 
 ```
 content/prices.json: prices not confirmed with the client. "confirmedWithClient" is null ...
 ```
 
-This is the launch check. Once the client has confirmed the prices **in writing**, enter
-them and set `"confirmedWithClient": "YYYY-MM-DD"` to the date they confirmed. Never set
-the date just to get a build through. Keep the client's written confirmation with the project
-records, **not in this repo**, which is public.
+It has a date now, so the check won't notice a price that changed without a new date. Look for that
+in review.
 
 ## Check it locally
 

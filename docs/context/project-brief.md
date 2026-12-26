@@ -1,8 +1,9 @@
 # Project brief — GetStrength Gym website
 
-**Design scope updated 2026-10-28.** See `../meetings/2026-10-28-design-reconciliation.md`.
-GS-15 contains a partial implementation; the current migration reference is the user's
-GetStrength MVP. Historical infrastructure/audit notes below are not a fresh live check.
+**Status (December 2026): live** at <https://getstrengthgym.co.nz>. The first production deploy ran on
+2026-12-16; the date of the DNS switch is TODO(confirm). The design scope was updated on 2026-10-28
+and follows the GetStrength MVP Figma file: see `../meetings/2026-10-28-design-reconciliation.md`.
+Historical infrastructure/audit notes below are not a fresh live check.
 
 ## One-liner
 Replace the lost GetStrength website with a small, fast, maintainable site that puts the
@@ -20,19 +21,19 @@ fourth in the navigation, and its homepage has no title tag and no H1.
 - TODO(confirm) — a number the client cares about (enquiries? trial sign-ups?). Never established.
 
 ## Scope (in)
-Three primary pages in order: Home, About Us, Contact. Home serves as The Gym and
-contains location and four membership cards plus the day-pass block; cards have no
-per-plan buttons. One shared bottom Join CTA and header/footer Join actions use Debit
-Success. Member testimonials are written quotes the client will send (2026-11-16); placeholders
-stay in preview until then. There is
+The menu has four pages, in this order: Home, About Us, Events, Contact. The footer links to
+`/privacy/` and `/terms/`. Home serves as The Gym and contains location and four membership
+cards plus the day-pass block; cards have no per-plan buttons, and every Join button goes to
+Debit Success. Testimonials are quotes from the gym's Google reviews, on the preview only until
+the reviewers agree (Q23). There is
 no blog (removed per the 2026-10-18 meeting); its replacement is the events calendar page at
 `/events/` (Q14), filled by hand from the APA calendar (Q17).
 
 The current address is **20/10 Olive Road, Penrose, Auckland 1061**, confirmed in Figma's
 2026-10-12 notes. Instagram is `https://www.instagram.com/getstrengthgym/`. Remove Facebook;
 YouTube needs a confirmed current-gym destination. The site is gym-only, without merch,
-harness, Record Board or Amazon links. Domain set-up on getstrengthgym.co.nz (ADR-009),
-change-request guide and developer handover remain in scope.
+harness, Record Board or Amazon links. Domain set-up on getstrengthgym.co.nz (ADR-009) is
+done; the change-request guide and developer handover remain in scope.
 
 ## Scope (out)
 Shop, cart, checkout, member login, payments, class booking, timetable, phone app,
@@ -119,7 +120,7 @@ contacts or account ownership without current-owner confirmation.
 - **Q15 — resolved 2026-12-14:** the 2026-10-18 meeting summary's price line was garbled. The gym
   has since confirmed its prices (`docs/meetings/2026-12-14-price-and-running-cost-confirmation.md` D1).
 - **Q16** "#1 ranked powerlifting team in Auckland" (gym's Instagram bio) and "since 2001"
-  (per Kevin) are on About; get a source the gym approves before launch
+  (per Kevin) are on About, which is live. Still needed: a source the gym approves
   (`docs/meetings/2026-11-12-gs23-review-follow-up.md` Q2).
 - **Q17 — resolved 2026-11-15:** where the events calendar's events come from
   (`docs/meetings/2026-11-11-gs23-content-decisions.md` Q6). The maintenance team fills
@@ -129,19 +130,20 @@ contacts or account ownership without current-owner confirmation.
 - **Q18** Does the gym confirm Auckland Powerlifting Association, SBD New Zealand and New Zealand
   Powerlifting Federation as its partners and sponsors, with their exact names, and permission to
   show each logo? Since 2026-11-23 Home's partners band shows on the live site, not only in
-  preview (`docs/meetings/2026-11-23-visual-polish.md` D12), so confirm before launch.
+  preview (`docs/meetings/2026-11-23-visual-polish.md` D12). Still to confirm.
 - **Q19 — resolved 2026-11-30:** the preview's sample prices are labelled "Unconfirmed … preview
   only" again, per ADR-006 (`docs/meetings/2026-11-25-join-under-pricing.md` D4). The label was
   removed on 2026-11-25 (same minutes, D3) and restored in Johnson's review.
 - **Q20** About's three "What we offer" services (gym membership, personal training and coaching,
   competition prep) show on the live site since 2026-11-23 but the gym has not confirmed them;
-  `requirements.md` says About shows confirmed services. Confirm before launch
+  `requirements.md` says About shows confirmed services. Still to confirm
   (`docs/meetings/2026-11-23-visual-polish.md` D13, Q3).
 - **Q21** Raynan Mishra and Joe Mundey to confirm their biographies, and Raynan the spelling of
-  "Mishra", before launch (`docs/meetings/2026-11-23-head-coach-profile.md` Q1, Q2;
+  "Mishra". Both biographies are live and still unconfirmed
+  (`docs/meetings/2026-11-23-head-coach-profile.md` Q1, Q2;
   `docs/meetings/2026-11-23-coach-joe-profile.md` Q1).
 - **Q22** Cancellation notice — the gym's terms say 14 days; its confirmed prices, shown on Home, say
-  30 (`docs/meetings/2026-12-18-privacy-and-terms.md` Q1). Needs: client.
+  30 (`docs/meetings/2026-12-18-privacy-and-terms.md` Q1). Both are live. Needs: client.
 - **Q23** Google reviews as testimonials (GS-47) — does each reviewer agree to their name and words
   being shown, and has any of them worked at the gym? The slides stay preview-only until then
   (`docs/meetings/2026-12-18-google-reviews.md` Q1, Q2). Needs: client.
@@ -153,6 +155,8 @@ contacts or account ownership without current-owner confirmation.
   WPX and that domain's DNS stay (same minutes, Q3).
 
 ## Changelog
+- 2026-12-26: The brief now says the site is live (first production deploy 2026-12-16) and has four
+  menu pages. Q16, Q18, Q20, Q21 and Q22 stay open; what they ask about is on the live site.
 - 2026-12-18 — Q23 added: Google reviews fill the preview's testimonial slides until the reviewers agree.
 - 2026-12-17 — The official address is `info@getstrengthgym.co.nz`, on Google Workspace, and the site shows it; ADR-012's Email Routing plan is not adopted. Q24 to Q26 added (`docs/meetings/2026-12-17-email-address-confirmed.md`).
 - 2026-12-16 — Q19 follow-up: with the prices confirmed (2026-12-14), the preview shows them instead of the labelled sample prices (ADR-013).

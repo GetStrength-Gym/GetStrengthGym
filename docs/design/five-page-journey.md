@@ -8,9 +8,9 @@
 - **Scope:** `../requirements.md`; build decisions: ADR-003/004/005/006/007.
 - **Decision record:** `../meetings/2026-10-28-design-reconciliation.md`.
 - **Blog removed 2026-11-01:** per `../meetings/2026-10-18-website-launch-feature-review.md`
-  (D1), which supersedes the 2026-10-28 D5. Its replacement is still open (A2).
+  (D1), which supersedes the 2026-10-28 D5. The Events page replaces it (§5).
 
-The existing filename is retained for implementation references. This is a three-page
+The existing filename is retained for implementation references. This is a four-page
 journey: Home serves as The Gym. Unconfirmed current-gym facts stay `TODO(confirm)`;
 legacy getstrength.com content is historical evidence only.
 
@@ -29,8 +29,8 @@ authority and account access still need recording; ownership alone does not esta
 |---|---|---|---|---|
 | 1 | Home / The Gym | `/` | GetStrength Gym — Strength Gym in Penrose, Auckland | Build strength. Find your community. |
 | 2 | About Us | `/about/` | About GetStrength Gym — Our Story and Coaching | About Us |
-| 3 | Contact | `/contact/` | Contact GetStrength Gym — Penrose, Auckland | Contact |
-| 4 | Events | `/events/` | Events & Competitions — GetStrength Gym, Penrose | Events & competitions |
+| 3 | Events | `/events/` | Events & Competitions — GetStrength Gym, Penrose | Events & competitions |
+| 4 | Contact | `/contact/` | Contact GetStrength Gym — Penrose, Auckland | Contact |
 | — | Privacy | `/privacy/` | Privacy Policy — GetStrength Gym | Privacy policy |
 | — | Terms | `/terms/` | Terms and Conditions — GetStrength Gym | Terms and conditions |
 
@@ -160,7 +160,7 @@ on the right and the biography on the left. Optional team content stays hidden u
 Strachan's portrait/credentials or manufacturing history as current-gym facts. The three "What
 we offer" cards (gym membership, personal training and coaching, competition prep) show on the
 live site since 2026-11-23 without the preview-only label (`docs/meetings/2026-11-23-visual-polish.md`
-D13); the gym still has to confirm them before launch.
+D13); the gym still has to confirm them (brief Q20).
 
 ## 8. Contact — `/contact/`
 
@@ -199,7 +199,8 @@ reopen resolved page or button decisions.
 | Contact form | Removed; enquiries go through Instagram (GS-39, 2026-12-18) |
 | Blog | Removed (2026-10-18 meeting); Figma's Blog and article frames are not built |
 
-Penrose location, the three-page structure and Home membership cards follow Figma.
+Penrose location, the Home, About Us and Contact pages and the Home membership cards follow Figma.
+Events isn't in Figma; it takes the place of the Blog page there.
 
 ## 12. Promotion and acceptance
 

@@ -1,19 +1,19 @@
 # CLAUDE.md — GetStrength Gym website refurbishment
 
 ## Project
-Building a new static website for GetStrength Gym, Penrose, Auckland. The old WordPress
-site was lost (no admin or hosting access) and is being abandoned, not migrated.
-**Scope, price and stack are agreed** (ADR-003/004/005/007). The Next.js scaffold is merged
-(PR #1, 2026-10-10); no site pages are built yet. Dependabot security updates are on.
+The static website for GetStrength Gym, Penrose, Auckland. **Status (December 2026): live** at
+<https://getstrengthgym.co.nz>. The first production deploy ran on 2026-12-16; the date of the DNS
+switch is TODO(confirm). Open work is tracked in Jira, project `GS`. A merge to `main` deploys the
+preview only; someone starts a live deploy by hand, and a different person approves it (ADR-010).
+The old WordPress site was lost (no admin or hosting access) and abandoned, not migrated.
+**Scope, price and stack are agreed** (ADR-003/004/005/007). Dependabot security updates are on.
 
-Design update 2026-10-28: use the user's GetStrength MVP and
-`docs/design/five-page-journey.md`. Three primary pages: Home (also The Gym), About Us,
-Contact. Decisions are recorded in `docs/meetings/2026-10-28-design-reconciliation.md`;
-GS-15 has the partial implementation. **No blog:** removed 2026-11-01 per
-`docs/meetings/2026-10-18-website-launch-feature-review.md`; an events calendar page at
-`/events/` replaces it (decided 2026-11-11, brief Q14). Events live in
-`frontend/content/events.json`, filled by hand from the APA calendar (brief Q17); preview
-builds show `events.sample.json`.
+The menu has four pages: Home (also The Gym page, with the memberships and prices), About Us,
+Events and Contact. The footer links to `/privacy/` and `/terms/`. The design follows the
+GetStrength MVP Figma file and `docs/design/five-page-journey.md`. **No blog:** removed
+2026-11-01 per `docs/meetings/2026-10-18-website-launch-feature-review.md`; the events page
+replaces it (brief Q14). Events live in `frontend/content/events.json`, filled by hand from the
+APA calendar (brief Q17); preview builds show `events.sample.json`.
 
 ## Context sources — read in this order
 1. `HANDOVER.md` — current status, what's blocked, next decision.
@@ -62,7 +62,7 @@ Read the ADRs; this is a summary, not the decision.
 - **ADR-007 (accepted):** **ACM** cert in `us-east-1`, private S3 behind
   OAC plus a **CloudFront Function** that maps `/x/` to `/x/index.html` (a default root object
   only covers `/`), and 403 → `/404.html`. Its Route 53 DNS part is superseded by ADR-009.
-- **ADR-009 (accepted):** launch on **`getstrengthgym.co.nz`**, DNS at **Cloudflare**, every
+- **ADR-009 (accepted):** the site is on **`getstrengthgym.co.nz`**, DNS at **Cloudflare**, every
   record DNS only; no Route 53. Runbook: `docs/maintenance/domain-and-dns.md`.
 - **ADR-006 (accepted):** content as files — prices in `frontend/content/prices.json`, site
   details in `frontend/content/site.json`, events in `frontend/content/events.json`, validated at build time (its blog-post parts are
@@ -73,9 +73,9 @@ Read the ADRs; this is a summary, not the decision.
   No server runtime. Needs `trailingSlash: true` for clean URLs on S3/CloudFront, and
   `next/image` needs `unoptimized: true` or a custom loader — there is no optimizer at runtime.
 
-**Open, tracked in GS-13 — do not assume either way:** whether any backend exists at all
-(none planned), the week-1 preview mechanism on AWS, and the ongoing
-content-update terms.
+**Still open, do not assume either way:** the ongoing content-update terms (GS-22, brief Q6).
+The other two GS-13 questions are settled: there is no backend (GS-26), and the preview deploys
+itself on merge to `main` (ADR-008).
 
 **The client agreed to AWS running costs** (reported 2026-12-14,
 `docs/meetings/2026-12-14-price-and-running-cost-confirmation.md`; whether a monthly figure was
