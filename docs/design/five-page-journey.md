@@ -131,7 +131,9 @@ says Join GS Gym and goes to Debit Success; the header Join action remains (the 
 removed 2026-11-23, D7).
 
 The gym confirmed the prices, joining fee, minimum terms and cancellation period on 2026-12-14
-(`docs/meetings/2026-12-14-price-and-running-cost-confirmation.md`). They live only in
+(`docs/meetings/2026-12-14-price-and-running-cost-confirmation.md`). On 2026-12-26 the 12-month
+plans' notice was corrected from 30 to 14 days, with an early cancellation fee in the first 12 months
+(`docs/meetings/2026-12-26-gym-confirmations-and-cancellation-notice.md` D2). They live only in
 `frontend/content/prices.json`, and preview and production both show them (ADR-013). A price change
 still needs the gym's confirmation; do not set `confirmedWithClient` from a Figma observation.
 
@@ -160,7 +162,7 @@ on the right and the biography on the left. Optional team content stays hidden u
 Strachan's portrait/credentials or manufacturing history as current-gym facts. The three "What
 we offer" cards (gym membership, personal training and coaching, competition prep) show on the
 live site since 2026-11-23 without the preview-only label (`docs/meetings/2026-11-23-visual-polish.md`
-D13); the gym still has to confirm them (brief Q20).
+D13); the gym has confirmed them (brief Q20).
 
 ## 8. Contact — `/contact/`
 

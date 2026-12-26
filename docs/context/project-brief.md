@@ -119,31 +119,30 @@ contacts or account ownership without current-owner confirmation.
   the drone video from the client's 2026-11-09 album now run through Home and About (GS-23).
 - **Q15 — resolved 2026-12-14:** the 2026-10-18 meeting summary's price line was garbled. The gym
   has since confirmed its prices (`docs/meetings/2026-12-14-price-and-running-cost-confirmation.md` D1).
-- **Q16** "#1 ranked powerlifting team in Auckland" (gym's Instagram bio) and "since 2001"
-  (per Kevin) are on About, which is live. Still needed: a source the gym approves
-  (`docs/meetings/2026-11-12-gs23-review-follow-up.md` Q2).
+- **Q16 (resolved 2026-12-26):** the gym has confirmed "#1 ranked powerlifting team in Auckland" and
+  "since 2001", both on About (reported by Johnson,
+  `docs/meetings/2026-12-26-gym-confirmations-and-cancellation-notice.md` D1).
 - **Q17 — resolved 2026-11-15:** where the events calendar's events come from
   (`docs/meetings/2026-11-11-gs23-content-decisions.md` Q6). The maintenance team fills
   `frontend/content/events.json` by hand from the APA calendar until an automatic feed exists
   (`docs/meetings/2026-11-15-events-review-follow-up.md` D2). Feeding it from APA automatically
   is a follow-up, waiting on whether APA's calendar has a public iCal link (same minutes, D3, Q1).
-- **Q18** Does the gym confirm Auckland Powerlifting Association, SBD New Zealand and New Zealand
-  Powerlifting Federation as its partners and sponsors, with their exact names, and permission to
-  show each logo? Since 2026-11-23 Home's partners band shows on the live site, not only in
-  preview (`docs/meetings/2026-11-23-visual-polish.md` D12). Still to confirm.
+- **Q18 (resolved 2026-12-26):** the gym has confirmed the partners in Home's partners band, with
+  their names and logos: Auckland Powerlifting Association, SBD New Zealand and New Zealand
+  Powerlifting Federation (reported by Johnson, Q16's minutes, D1).
 - **Q19 — resolved 2026-11-30:** the preview's sample prices are labelled "Unconfirmed … preview
   only" again, per ADR-006 (`docs/meetings/2026-11-25-join-under-pricing.md` D4). The label was
   removed on 2026-11-25 (same minutes, D3) and restored in Johnson's review.
-- **Q20** About's three "What we offer" services (gym membership, personal training and coaching,
-  competition prep) show on the live site since 2026-11-23 but the gym has not confirmed them;
-  `requirements.md` says About shows confirmed services. Still to confirm
-  (`docs/meetings/2026-11-23-visual-polish.md` D13, Q3).
-- **Q21** Raynan Mishra and Joe Mundey to confirm their biographies, and Raynan the spelling of
-  "Mishra". Both biographies are live and still unconfirmed
-  (`docs/meetings/2026-11-23-head-coach-profile.md` Q1, Q2;
-  `docs/meetings/2026-11-23-coach-joe-profile.md` Q1).
-- **Q22** Cancellation notice — the gym's terms say 14 days; its confirmed prices, shown on Home, say
-  30 (`docs/meetings/2026-12-18-privacy-and-terms.md` Q1). Both are live. Needs: client.
+- **Q20 (resolved 2026-12-26):** the gym has confirmed About's three "What we offer" services: gym
+  membership, personal training and coaching, and competition prep (reported by Johnson, Q16's
+  minutes, D1).
+- **Q21 (resolved 2026-12-26):** the biographies of Raynan Mishra and Joe Mundey are confirmed as
+  shown on the site (reported by Johnson, Q16's minutes, D1).
+- **Q22** Cancellation notice. **Settled for the 12-month plans on 2026-12-26:** 14 days' notice,
+  plus an early cancellation fee in the first 12 months (Johnson, Q16's minutes, D2). Home had said
+  30 days. Two points are open. Flexible, which has no minimum term, is 30 days on Home and on the
+  sign-up form but 14 in the terms (needs: Johnson). And the terms let a member inside the 12 months
+  leave with immediate effect once the fee is paid, without the 14 days (needs: client).
 - **Q23** Google reviews as testimonials (GS-47) — does each reviewer agree to their name and words
   being shown, and has any of them worked at the gym? The slides stay preview-only until then
   (`docs/meetings/2026-12-18-google-reviews.md` Q1, Q2). Needs: client.
@@ -155,6 +154,8 @@ contacts or account ownership without current-owner confirmation.
   WPX and that domain's DNS stay (same minutes, Q3).
 
 ## Changelog
+- 2026-12-26: Q16, Q18, Q20 and Q21 resolved: Johnson reported that the gym has confirmed them. Q22
+  settled for the 12-month plans (14 days' notice), open for Flexible.
 - 2026-12-26: The brief now says the site is live (first production deploy 2026-12-16) and has four
   menu pages. Q16, Q18, Q20, Q21 and Q22 stay open; what they ask about is on the live site.
 - 2026-12-18 — Q23 added: Google reviews fill the preview's testimonial slides until the reviewers agree.
